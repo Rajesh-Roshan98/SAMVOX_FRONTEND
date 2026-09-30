@@ -1,0 +1,157 @@
+/* ==============================================================================
+   SAMVOX DESIGN SYSTEM - DESIGN TOKENS
+   Samvaad + Voice — Where Conversations Connect
+   ============================================================================== */
+
+:root {
+  /* Typography Scale & Families */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing Scale Rhythm */
+  --space-unit: 0.25rem; /* 4px base rhythm */
+
+  /* Radius Tokens - Deliberate & Restrained */
+  --radius-sm: 0.375rem; /* 6px */
+  --radius-md: 0.5rem;   /* 8px */
+  --radius-lg: 0.75rem;  /* 12px */
+  --radius-xl: 1rem;     /* 16px */
+  --radius-full: 9999px;
+
+  /* Motion & Transitions */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 350ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ==========================================
+     LIGHT THEME (Porcelain & Warm Slate)
+     ========================================== */
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f1f5f9;
+  --bg-surface-muted: #e2e8f0;
+  --bg-surface-inset: #f8fafc;
+
+  /* Borders */
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  /* Typography / Foreground */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
+  --text-inverse: #ffffff;
+
+  /* SAMVOX Signature Brand (Samvaad Teal & Resonance Indigo) */
+  --brand-primary: #0d9488;          /* Teal 600 */
+  --brand-primary-hover: #0f766e;    /* Teal 700 */
+  --brand-primary-active: #115e59;   /* Teal 800 */
+  --brand-primary-fg: #ffffff;
+  --brand-primary-subtle: #ccfbf1;   /* Teal 100 */
+
+  --brand-accent: #4f46e5;           /* Indigo 600 */
+  --brand-accent-hover: #4338ca;     /* Indigo 700 */
+  --brand-accent-fg: #ffffff;
+  --brand-accent-subtle: #e0e7ff;    /* Indigo 100 */
+
+  /* Functional Semantic Feedback */
+  --success: #10b981;
+  --success-fg: #ffffff;
+  --success-subtle: #d1fae5;
+
+  --warning: #f59e0b;
+  --warning-fg: #ffffff;
+  --warning-subtle: #fef3c7;
+
+  --destructive: #ef4444;
+  --destructive-hover: #dc2626;
+  --destructive-fg: #ffffff;
+  --destructive-subtle: #fee2e2;
+
+  --info: #0284c7;
+  --info-subtle: #e0f2fe;
+
+  /* Presence & Connection Indicators */
+  --online: #10b981;
+  --offline: #94a3b8;
+  --busy: #f59e0b;
+  --device-active: #0d9488;
+
+  /* Shadows (Restrained, Natural Elevation) */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #0d9488;
+}
+
+/* ==========================================
+   DARK THEME (Obsidian & Deep Carbon)
+   ========================================== */
+.dark {
+  --bg-app: #080c14;
+  --bg-surface: #0f172a;
+  --bg-surface-elevated: #182234;
+  --bg-surface-muted: #1e293b;
+  --bg-surface-inset: #0a0f1d;
+
+  /* Borders */
+  --border-subtle: #1e293b;
+  --border-default: #334155;
+  --border-strong: #475569;
+
+  /* Typography / Foreground */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-disabled: #475569;
+  --text-inverse: #0f172a;
+
+  /* SAMVOX Signature Brand (Vibrant Resonance in Dark Mode) */
+  --brand-primary: #14b8a6;          /* Teal 500 */
+  --brand-primary-hover: #2dd4bf;    /* Teal 400 */
+  --brand-primary-active: #5eead4;   /* Teal 300 */
+  --brand-primary-fg: #042f2e;
+  --brand-primary-subtle: rgba(20, 184, 166, 0.15);
+
+  --brand-accent: #818cf8;           /* Indigo 400 */
+  --brand-accent-hover: #a5b4fc;     /* Indigo 300 */
+  --brand-accent-fg: #1e1b4b;
+  --brand-accent-subtle: rgba(129, 140, 248, 0.15);
+
+  /* Functional Semantic Feedback */
+  --success: #34d399;
+  --success-fg: #064e3b;
+  --success-subtle: rgba(52, 211, 153, 0.15);
+
+  --warning: #fbbf24;
+  --warning-fg: #78350f;
+  --warning-subtle: rgba(251, 191, 36, 0.15);
+
+  --destructive: #f87171;
+  --destructive-hover: #ef4444;
+  --destructive-fg: #450a0a;
+  --destructive-subtle: rgba(248, 113, 113, 0.15);
+
+  --info: #38bdf8;
+  --info-subtle: rgba(56, 189, 248, 0.15);
+
+  /* Presence & Connection Indicators */
+  --online: #34d399;
+  --offline: #64748b;
+  --busy: #fbbf24;
+  --device-active: #14b8a6;
+
+  /* Shadows (Subtle Depth in Dark Mode) */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 2px #080c14, 0 0 0 4px #14b8a6;
+}
