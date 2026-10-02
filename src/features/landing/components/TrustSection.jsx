@@ -1,5 +1,13 @@
 import { Shield, EyeOff, Lock, UserX } from 'lucide-react';
 
+/**
+ * Trust & Security Points
+ * Highlight SAMVOX's privacy guarantees:
+ * 1. Zero Surveillance Telemetry
+ * 2. Dual-Cookie Security Protocol
+ * 3. Rate-Limited & Hardened Endpoints
+ * 4. Complete User Autonomy
+ */
 const TRUST_POINTS = [
   {
     icon: EyeOff,
@@ -27,14 +35,15 @@ const TRUST_POINTS = [
   },
 ];
 
-export default function TrustSection() {
+function TrustSection() {
   return (
     <section id="trust" className="py-20 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
+        {/* ================= SECTION HEADER ================= */}
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)]">
-            Privacy & Trust
+            Privacy &amp; Trust
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             Security built into the protocol, not added as a marketing afterthought.
@@ -44,6 +53,7 @@ export default function TrustSection() {
           </p>
         </div>
 
+        {/* ================= TRUST CARDS GRID ================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {TRUST_POINTS.map((pt) => {
             const Icon = pt.icon;
@@ -70,3 +80,6 @@ export default function TrustSection() {
     </section>
   );
 }
+
+// ================= EXPORTS =================
+export default TrustSection;

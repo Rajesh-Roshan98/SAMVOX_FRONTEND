@@ -1,15 +1,27 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../constants/routes';
 import { ArrowRight, ShieldCheck, Sparkles, LogIn } from 'lucide-react';
+
+// ==========================================
+// Modular Storefront Sections
+// ==========================================
 import ProductPreview from '../features/landing/components/ProductPreview';
 import CapabilityPillars from '../features/landing/components/CapabilityPillars';
 import DeviceContinuitySection from '../features/landing/components/DeviceContinuitySection';
 import TrustSection from '../features/landing/components/TrustSection';
 
-export default function LandingPage() {
+/**
+ * LandingPage
+ * The public product storefront for SAMVOX.
+ * Communicates product vision, real-time capabilities, device continuity, and trust.
+ */
+function LandingPage() {
   return (
     <div className="w-full">
-      {/* Hero Section */}
+      
+      {/* =========================================================================
+          1. HERO SECTION (Value Proposition & Product Preview)
+         ========================================================================= */}
       <section className="pt-12 sm:pt-20 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto space-y-6">
           
@@ -33,7 +45,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               to={ROUTES.REGISTER}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-all shadow-sm focus-visible:ring-2"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <span>Start Your Samvaad</span>
               <ArrowRight className="w-4 h-4" />
@@ -41,7 +53,7 @@ export default function LandingPage() {
 
             <Link
               to={ROUTES.LOGIN}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors focus-visible:ring-2"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <LogIn className="w-4 h-4 text-[var(--text-muted)]" />
               <span>Sign In to Workspace</span>
@@ -66,22 +78,30 @@ export default function LandingPage() {
 
         </div>
 
-        {/* Product Experience Preview */}
+        {/* Product Experience Preview Window */}
         <div className="mt-14 sm:mt-18">
           <ProductPreview />
         </div>
       </section>
 
-      {/* Core Architectural Pillars */}
+      {/* =========================================================================
+          2. CORE CAPABILITY PILLARS
+         ========================================================================= */}
       <CapabilityPillars />
 
-      {/* Multi-Device Continuity Section */}
+      {/* =========================================================================
+          3. MULTI-DEVICE SESSION CONTINUITY DEEP-DIVE
+         ========================================================================= */}
       <DeviceContinuitySection />
 
-      {/* Trust & Privacy Section */}
+      {/* =========================================================================
+          4. ARCHITECTURAL PRIVACY & TRUST
+         ========================================================================= */}
       <TrustSection />
 
-      {/* Bottom Conversion Section */}
+      {/* =========================================================================
+          5. BOTTOM CONVERSION CALL TO ACTION
+         ========================================================================= */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-surface-elevated)]/60 border-t border-[var(--border-subtle)] text-center">
         <div className="max-w-2xl mx-auto space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
@@ -107,6 +127,10 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
     </div>
   );
 }
+
+// ================= EXPORTS =================
+export default LandingPage;

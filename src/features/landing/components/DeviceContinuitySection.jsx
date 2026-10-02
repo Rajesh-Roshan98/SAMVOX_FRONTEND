@@ -1,13 +1,20 @@
 import { Laptop, Smartphone, Tablet, KeyRound, CheckCircle2 } from 'lucide-react';
 
-export default function DeviceContinuitySection() {
+/**
+ * Device Continuity Showcase Section
+ * Explains and visualizes SAMVOX's cryptographic multi-device session engine:
+ * - Independent session refresh cycles
+ * - Hardware terminal transparency
+ * - Instant remote device revocation
+ */
+function DeviceContinuitySection() {
   return (
     <section id="continuity" className="py-20 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
-          {/* Left Text Explanation (5 cols) */}
+          {/* ================= LEFT: TEXT & VALUE PROPOSITION (5 cols) ================= */}
           <div className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider bg-[var(--brand-accent-subtle)] text-[var(--brand-accent)]">
               Multi-Device Engine
@@ -43,10 +50,11 @@ export default function DeviceContinuitySection() {
             </ul>
           </div>
 
-          {/* Right Visual Terminal Representation (7 cols) */}
+          {/* ================= RIGHT: VISUAL ACTIVE SESSIONS TERMINAL (7 cols) ================= */}
           <div className="lg:col-span-7">
             <div className="p-6 sm:p-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-elevated)] space-y-4">
               
+              {/* Terminal Window Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
                 <div className="flex items-center gap-2">
                   <KeyRound className="w-4 h-4 text-[var(--brand-primary)]" />
@@ -59,7 +67,7 @@ export default function DeviceContinuitySection() {
                 </span>
               </div>
 
-              {/* Device 1: Current Desktop */}
+              {/* Device 1: Current Desktop Session */}
               <div className="p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)] flex items-center justify-center">
@@ -82,7 +90,7 @@ export default function DeviceContinuitySection() {
                 <span className="w-2 h-2 rounded-full bg-[var(--online)]" title="Active now" />
               </div>
 
-              {/* Device 2: Mobile Phone */}
+              {/* Device 2: Mobile Phone Session */}
               <div className="p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-[var(--brand-accent-subtle)] text-[var(--brand-accent)] flex items-center justify-center">
@@ -110,7 +118,7 @@ export default function DeviceContinuitySection() {
                 </button>
               </div>
 
-              {/* Device 3: Tablet */}
+              {/* Device 3: Tablet Browser Session */}
               <div className="p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] flex items-center justify-center">
@@ -147,3 +155,6 @@ export default function DeviceContinuitySection() {
     </section>
   );
 }
+
+// ================= EXPORTS =================
+export default DeviceContinuitySection;

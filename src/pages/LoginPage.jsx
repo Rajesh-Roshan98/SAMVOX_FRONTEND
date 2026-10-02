@@ -2,7 +2,12 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../constants/routes';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 
-export default function LoginPage() {
+/**
+ * LoginPage
+ * Provides the public credential entry form for SAMVOX workspace users.
+ * Note: Authentic authentication handshake and cookie issuance connect in Phase 3.
+ */
+function LoginPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     // Phase 1: Routing & UI only. Authentication logic is scheduled for Phase 3.
@@ -10,6 +15,8 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-6">
+      
+      {/* ================= HEADER ================= */}
       <div className="space-y-1 text-center">
         <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
           Sign In
@@ -19,7 +26,10 @@ export default function LoginPage() {
         </p>
       </div>
 
+      {/* ================= FORM ================= */}
       <form onSubmit={handleSubmit} className="space-y-4">
+        
+        {/* Identifier Field (Email or Username) */}
         <div className="space-y-1">
           <label
             htmlFor="login-email"
@@ -35,6 +45,7 @@ export default function LoginPage() {
               id="login-email"
               type="text"
               name="identifier"
+              autoComplete="username"
               placeholder="you@domain.com or @handle"
               className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--border-default)] bg-[var(--bg-app)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus-visible:ring-2 focus-visible:border-[var(--brand-primary)]"
               required
@@ -42,6 +53,7 @@ export default function LoginPage() {
           </div>
         </div>
 
+        {/* Password Field */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <label
@@ -65,6 +77,7 @@ export default function LoginPage() {
               id="login-password"
               type="password"
               name="password"
+              autoComplete="current-password"
               placeholder="••••••••••••"
               className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--border-default)] bg-[var(--bg-app)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus-visible:ring-2 focus-visible:border-[var(--brand-primary)]"
               required
@@ -72,6 +85,7 @@ export default function LoginPage() {
           </div>
         </div>
 
+        {/* Submit Button */}
         <button
           type="submit"
           className="w-full mt-2 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs"
@@ -81,6 +95,7 @@ export default function LoginPage() {
         </button>
       </form>
 
+      {/* ================= FOOTER / SWITCH ROUTE ================= */}
       <div className="text-center pt-2 text-xs text-[var(--text-secondary)]">
         <span>Don&apos;t have an account? </span>
         <Link
@@ -90,6 +105,10 @@ export default function LoginPage() {
           Create account
         </Link>
       </div>
+
     </div>
   );
 }
+
+// ================= EXPORTS =================
+export default LoginPage;

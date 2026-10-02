@@ -1,0 +1,179 @@
+/**
+ * Canonical Axios HTTP Client Gateway
+ * Enforces Double-Submit CSRF protection, multi-device tracing headers, and transparent token rotation.
+ */
+
+import axios from "axios";
+import { API_BASE_URL, API_ENDPOINTS, API_TIMEOUTS, HTTP_STATUS } from "@/constants/apiConstants";
+import { authStore } from "@/features/auth/store/authStore";
+import { deviceStorage } from "@/services/storage/deviceStorage";
+import { handleTokenRefresh } from "./refreshToken";
+import { parseApiError } from "@/utils/errorHandler";
+import { logger } from "@/utils/logger";
+
+/**
+ * Extracts the Double-Submit CSRF cookie value set by the backend.
+ * Checks for __Host-XSRF-TOKEN (production) first, falling back to XSRF-TOKEN (development).
+ * @returns {string|null}
+ */
+export function getCsrfTokenFromCookie() {
+  if (typeof document === "undefined") return null;
+
+  const cookies = document.cookie ? document.cookie.split("; ") : [];
+  const prodCookiePrefix = "__Host-XSRF-TOKEN=";
+  const devCookiePrefix = "XSRF-TOKEN=";
+
+  for (const cookie of cookies) {
+    if (cookie.startsWith(prodCookiePrefix)) {
+      return decodeURIComponent(cookie.slice(prodCookiePrefix.length));
+    }
+    if (cookie.startsWith(devCookiePrefix)) {
+      return decodeURIComponent(cookie.slice(devCookiePrefix.length));
+    }
+  }
+
+  return null;
+}
+
+// Instantiate master Axios client
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: API_TIMEOUTS.DEFAULT,
+  withCredentials: true, // Required for transmitting HTTP-only cookies and XSRF cookies
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
+
+/**
+ * Cold-boot bootstrap to acquire an initial CSRF token if no cookie exists
+ * @returns {Promise<string|null>}
+ */
+export async function bootstrapCsrf() {
+  const existingToken = getCsrfTokenFromCookie();
+  if (existingToken) return existingToken;
+
+  try {
+    logger.debug("Security", "Acquiring initial CSRF token...");
+    const res = await axios.get(`${API_BASE_URL}${API_ENDPOINTS.CSRF.GET_TOKEN}`, {
+      withCredentials: true,
+      headers: {
+        "x-device-id": deviceStorage.getOrCreateDeviceId(),
+      },
+    });
+
+    const token = res.data?.data?.csrfToken || res.data?.csrfToken || getCsrfTokenFromCookie();
+    return token;
+  } catch (error) {
+    logger.error("Security", "Failed to bootstrap CSRF token", error);
+    return null;
+  }
+}
+
+// ==========================================
+// REQUEST INTERCEPTOR PIPELINE
+// ==========================================
+apiClient.interceptors.request.use(
+  async (config) => {
+    // 1. Multi-Device Tracking Headers (Enforced by requestContextMiddleware)
+    config.headers["x-device-id"] = deviceStorage.getOrCreateDeviceId();
+    config.headers["x-device-name"] = deviceStorage.getOrCreateDeviceName();
+
+    // 2. In-Memory JWT Authentication
+    const accessToken = authStore.getState().accessToken;
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    // 3. Double-Submit CSRF Verification for Mutating Requests
+    const mutatingMethods = ["post", "put", "patch", "delete"];
+    if (config.method && mutatingMethods.includes(config.method.toLowerCase())) {
+      let csrfToken = getCsrfTokenFromCookie();
+
+      // If missing on cold boot, attempt quick bootstrap
+      if (!csrfToken) {
+        csrfToken = await bootstrapCsrf();
+      }
+
+      if (csrfToken) {
+        config.headers["x-csrf-token"] = csrfToken;
+      }
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Fallback messages for bare HTTP errors when proxies (Nginx/Cloudflare) or servers drop connections without JSON
+const STATUS_FALLBACK_MESSAGES = {
+  [HTTP_STATUS.BAD_REQUEST]: "Invalid request. Please check your inputs.",
+  [HTTP_STATUS.UNAUTHORIZED]: "Your session has expired. Please sign in again.",
+  [HTTP_STATUS.FORBIDDEN]: "You do not have permission to execute this operation.",
+  [HTTP_STATUS.NOT_FOUND]: "The requested resource was not found.",
+  [HTTP_STATUS.CONFLICT]: "A conflict occurred with the current state of the resource.",
+  [HTTP_STATUS.GONE]: "This link or message has expired and is no longer available.",
+  [HTTP_STATUS.PAYLOAD_TOO_LARGE]: "The file you uploaded is too large.",
+  [HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE]: "This file format is not supported.",
+  [HTTP_STATUS.UNPROCESSABLE_ENTITY]: "Validation failed on the submitted data.",
+  [HTTP_STATUS.TOO_MANY_REQUESTS]: "Too many requests. Please slow down and try again.",
+  [HTTP_STATUS.INTERNAL_SERVER_ERROR]: "An internal server error occurred. Please try again later.",
+  [HTTP_STATUS.BAD_GATEWAY]: "The server is temporarily unreachable. Please try again shortly.",
+  [HTTP_STATUS.SERVICE_UNAVAILABLE]: "SAMVOX is temporarily in maintenance mode. Please wait a moment.",
+  [HTTP_STATUS.GATEWAY_TIMEOUT]: "The server took too long to respond. Please try again.",
+};
+
+// ==========================================
+// RESPONSE INTERCEPTOR PIPELINE
+// ==========================================
+apiClient.interceptors.response.use(
+  (response) => {
+    // Automatically unpack the backend ApiResponse wrapper ({ success, statusCode, message, data })
+    if (response.data && typeof response.data === "object" && "data" in response.data) {
+      return response.data.data;
+    }
+    return response.data;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error.response?.status;
+    const errorCode = error.response?.data?.errorCode;
+
+    // Detect system maintenance mode (SYS_001 or 503)
+    if (status === HTTP_STATUS.SERVICE_UNAVAILABLE || errorCode === "SYS_001") {
+      logger.warn("System", "Backend signaled maintenance mode.");
+    }
+
+    // Exclude public authentication endpoints from automatic token rotation
+    const isAuthRequest =
+      originalRequest?.url?.includes(API_ENDPOINTS.AUTH.LOGIN) ||
+      originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN) ||
+      originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REGISTER);
+
+    // Handle 401 Unauthorized token expiration with automatic refresh
+    if (status === HTTP_STATUS.UNAUTHORIZED && !originalRequest?._retry && !isAuthRequest) {
+      originalRequest._retry = true;
+      try {
+        return await handleTokenRefresh(error, apiClient);
+      } catch (refreshError) {
+        return Promise.reject(parseApiError(refreshError));
+      }
+    }
+
+    // Synthesize a structured response envelope if reverse proxy/Nginx returns HTML or empty body
+    if (status && !error.response?.data?.message) {
+      error.response = error.response || {};
+      error.response.data = {
+        success: false,
+        statusCode: status,
+        message: STATUS_FALLBACK_MESSAGES[status] || "An unexpected error occurred. Please try again.",
+        errorCode: `HTTP_${status}`,
+      };
+    }
+
+    // Normalize error shape before bubbling to TanStack Query / UI callers
+    const normalizedError = parseApiError(error);
+    return Promise.reject(normalizedError);
+  }
+);

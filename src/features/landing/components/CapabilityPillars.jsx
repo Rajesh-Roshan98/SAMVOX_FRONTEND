@@ -1,5 +1,13 @@
 import { MessageSquare, Smartphone, Mic, ShieldCheck } from 'lucide-react';
 
+/**
+ * Architectural Capability Pillars
+ * The 4 core architectural commitments of SAMVOX:
+ * 1. Real-Time Samvaad (WebSocket & message channels)
+ * 2. Device Identity (Multi-device session synchronization)
+ * 3. Authentic Voice (Rich voice notes & audio streaming)
+ * 4. Architectural Trust (Dual-cookie security & zero telemetry)
+ */
 const CAPABILITIES = [
   {
     icon: MessageSquare,
@@ -35,12 +43,12 @@ const CAPABILITIES = [
   },
 ];
 
-export default function CapabilityPillars() {
+function CapabilityPillars() {
   return (
     <section id="capabilities" className="py-20 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
+        {/* ================= SECTION HEADER ================= */}
         <div className="max-w-3xl mb-16 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)]">
             Core Architecture
@@ -53,7 +61,7 @@ export default function CapabilityPillars() {
           </p>
         </div>
 
-        {/* 4 Pillars Grid */}
+        {/* ================= 4 PILLARS GRID ================= */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {CAPABILITIES.map((cap) => {
             const Icon = cap.icon;
@@ -62,6 +70,7 @@ export default function CapabilityPillars() {
                 key={cap.tag}
                 className="p-6 sm:p-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] transition-colors space-y-4"
               >
+                {/* Pillar Header & Tag */}
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-lg bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)] flex items-center justify-center">
                     <Icon className="w-5 h-5" />
@@ -71,6 +80,7 @@ export default function CapabilityPillars() {
                   </span>
                 </div>
 
+                {/* Pillar Title & Description */}
                 <div className="space-y-2">
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">
                     {cap.title}
@@ -80,6 +90,7 @@ export default function CapabilityPillars() {
                   </p>
                 </div>
 
+                {/* Pillar Technical Highlight */}
                 <div className="pt-3 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--brand-primary)]">
                   {cap.detail}
                 </div>
@@ -92,3 +103,6 @@ export default function CapabilityPillars() {
     </section>
   );
 }
+
+// ================= EXPORTS =================
+export default CapabilityPillars;
