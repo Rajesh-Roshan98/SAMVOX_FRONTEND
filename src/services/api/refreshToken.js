@@ -7,6 +7,7 @@ import axios from "axios";
 import { API_BASE_URL, API_ENDPOINTS } from "@/constants/apiConstants";
 import { authStore } from "@/features/auth/store/authStore";
 import { deviceStorage } from "@/services/storage/deviceStorage";
+import { getCsrfTokenFromCookie } from "@/services/api/apiClient";
 import { logger } from "@/utils/logger";
 
 // Concurrency lock and pending request queue
@@ -70,6 +71,8 @@ export async function handleTokenRefresh(error, client) {
 
     logger.debug("Auth", "Attempting silent token refresh...");
 
+    const csrfToken = getCsrfTokenFromCookie(); // 👈 Read active CSRF token
+
     // Isolated raw Axios call to bypass client interceptor loops
     const response = await axios.post(
       `${API_BASE_URL}${API_ENDPOINTS.AUTH.REFRESH_TOKEN}`,
@@ -83,6 +86,7 @@ export async function handleTokenRefresh(error, client) {
           "Content-Type": "application/json",
           "x-device-id": deviceId,
           "x-device-name": deviceStorage.getOrCreateDeviceName(),
+          ...(csrfToken && { "x-csrf-token": csrfToken }), // 👈 Attach CSRF header
         },
       }
     );

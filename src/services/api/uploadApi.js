@@ -14,9 +14,6 @@ import { APP_CONSTANTS } from "@/constants/appConstants";
  */
 const createUploadConfig = (onProgress) => ({
   timeout: API_TIMEOUTS.UPLOAD,
-  headers: {
-    "Content-Type": "multipart/form-data",
-  },
   onUploadProgress: (progressEvent) => {
     if (onProgress && progressEvent.total) {
       const percentCompleted = Math.round(
@@ -109,7 +106,7 @@ export const uploadApi = {
     formData.append("document", file);
 
     return apiClient.post(
-      API_ENDPOINTS.UPLOADS.DOCUMENT,
+      API_ENDPOINTS.UPLOADS.ATTACHMENT,
       formData,
       createUploadConfig(onProgress)
     );
@@ -129,7 +126,7 @@ export const uploadApi = {
     formData.append("groupId", groupId);
 
     return apiClient.post(
-      `/uploads/group-avatar/${groupId}`,
+      API_ENDPOINTS.UPLOADS.GROUP_AVATAR(groupId),
       formData,
       createUploadConfig(onProgress)
     );
@@ -154,7 +151,7 @@ export const uploadApi = {
     });
 
     return apiClient.post(
-      "/uploads/multiple",
+      API_ENDPOINTS.UPLOADS.MULTIPLE,
       formData,
       createUploadConfig(onProgress)
     );

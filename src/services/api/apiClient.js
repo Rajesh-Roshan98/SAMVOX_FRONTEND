@@ -130,7 +130,13 @@ const STATUS_FALLBACK_MESSAGES = {
 apiClient.interceptors.response.use(
   (response) => {
     // Automatically unpack the backend ApiResponse wrapper ({ success, statusCode, message, data })
-    if (response.data && typeof response.data === "object" && "data" in response.data) {
+    if (
+      response.data &&
+      typeof response.data === "object" &&
+      "data" in response.data &&
+      response.data.data !== null &&
+      response.data.data !== undefined
+    ) {
       return response.data.data;
     }
     return response.data;

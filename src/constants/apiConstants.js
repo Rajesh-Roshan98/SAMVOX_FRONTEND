@@ -175,7 +175,7 @@ const API_ENDPOINTS = Object.freeze({
     CHAT_MEDIA: "/uploads/chat-media",
     VOICE: "/uploads/voice",
     ATTACHMENT: "/uploads/attachment",
-    GROUP_AVATAR: "/uploads/group-avatar",
+    GROUP_AVATAR: (groupId) => `/uploads/group-avatar/${groupId}`,
     MULTIPLE: "/uploads/multiple",
   },
 });
