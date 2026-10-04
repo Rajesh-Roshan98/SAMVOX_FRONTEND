@@ -1,37 +1,44 @@
-import { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { ROUTES } from '../../constants/routes';
+/**
+ * Canonical React Router Hierarchy
+ * Declares all client routes, layout bindings, and protection boundaries.
+ * Preserves custom theme tokens and branded chunk loaders.
+ */
+
+import { lazy, Suspense } from "react";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { ROUTES } from "@/constants/routes";
 
 // ==========================================
 // 1. Layout Shells
 // ==========================================
-import LandingLayout from '../layouts/LandingLayout';
-import AuthLayout from '../layouts/AuthLayout';
-import ChatLayout from '../layouts/ChatLayout';
+import LandingLayout from "@/app/layouts/LandingLayout";
+import AuthLayout from "@/app/layouts/AuthLayout";
+import ChatLayout from "@/app/layouts/ChatLayout";
+import MainLayout from "@/app/layouts/MainLayout";
 
 // ==========================================
 // 2. Navigation Guards
 // ==========================================
-import PublicRoute from './PublicRoute';
-import ProtectedRoute from './ProtectedRoute';
+import PublicRoute from "./PublicRoute";
+import ProtectedRoute from "./ProtectedRoute";
 
 // ==========================================
-// 3. Lazy-Loaded Pages (Method A: React.lazy + Suspense)
+// 3. Lazy-Loaded Pages
 // ==========================================
-const LandingPage = lazy(() => import('../../pages/LandingPage'));
-const LoginPage = lazy(() => import('../../pages/LoginPage'));
-const RegisterPage = lazy(() => import('../../pages/RegisterPage'));
-const ForgotPasswordPage = lazy(() => import('../../pages/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('../../pages/ResetPasswordPage'));
-const ChatPage = lazy(() => import('../../pages/ChatPage'));
-const ProfilePage = lazy(() => import('../../pages/ProfilePage'));
-const SettingsPage = lazy(() => import('../../pages/SettingsPage'));
-const NotFoundPage = lazy(() => import('../../pages/NotFoundPage'));
-const UnauthorizedPage = lazy(() => import('../../pages/UnauthorizedPage'));
+const LandingPage = lazy(() => import("@/pages/LandingPage"));
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
+const ChatPage = lazy(() => import("@/pages/ChatPage"));
+const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+const UnauthorizedPage = lazy(() => import("@/pages/UnauthorizedPage"));
 
 /**
  * RouteLoadingFallback
- * Lightweight theme-aware loading indicator for lazy-loaded route chunks.
+ * Lightweight theme-aware loading indicator using semantic design tokens.
  */
 function RouteLoadingFallback() {
   return (
@@ -46,10 +53,6 @@ function RouteLoadingFallback() {
   );
 }
 
-/**
- * Helper to wrap dynamic route components in Suspense
- * @param {React.LazyExoticComponent<React.ComponentType>} Component
- */
 function withSuspense(Component) {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
@@ -58,52 +61,43 @@ function withSuspense(Component) {
   );
 }
 
-/**
- * SAMVOX Core Application Router
- * Configures route tree, guards, layouts, and error boundaries with Method A lazy loading.
- */
 const router = createBrowserRouter([
   // ----------------------------------------------------
-  // PUBLIC STOREFRONT (Accessible to all visitors)
+  // 1. PUBLIC STOREFRONT (Accessible to all visitors)
   // ----------------------------------------------------
   {
-    element: <PublicRoute restricted={false} />,
+    element: <LandingLayout />,
     children: [
       {
-        element: <LandingLayout />,
-        children: [
-          {
-            path: ROUTES.LANDING,
-            element: withSuspense(LandingPage),
-          },
-        ],
+        path: ROUTES.LANDING,
+        element: withSuspense(LandingPage),
       },
     ],
   },
 
   // ----------------------------------------------------
-  // AUTHENTICATION FLOW (Restricted from authenticated users)
+  // 2. AUTHENTICATION FLOW (Restricted from logged-in members)
   // ----------------------------------------------------
   {
-    element: <PublicRoute restricted={true} />,
+    element: <PublicRoute />,
     children: [
       {
         element: <AuthLayout />,
         children: [
           {
-            path: ROUTES.LOGIN,
+            path: ROUTES.AUTH.LOGIN,
             element: withSuspense(LoginPage),
           },
           {
-            path: ROUTES.REGISTER,
+            path: ROUTES.AUTH.REGISTER,
             element: withSuspense(RegisterPage),
           },
           {
-            path: ROUTES.FORGOT_PASSWORD,
+            path: ROUTES.AUTH.FORGOT_PASSWORD,
             element: withSuspense(ForgotPasswordPage),
           },
           {
-            path: ROUTES.RESET_PASSWORD,
+            path: ROUTES.AUTH.RESET_PASSWORD,
             element: withSuspense(ResetPasswordPage),
           },
         ],
@@ -112,34 +106,35 @@ const router = createBrowserRouter([
   },
 
   // ----------------------------------------------------
-  // PROTECTED WORKSPACE (Requires verified authentication)
+  // 3. PROTECTED WORKSPACE (Requires valid session)
   // ----------------------------------------------------
   {
     element: <ProtectedRoute />,
     children: [
+      // 3A. Fullscreen Real-Time Chat Workspace
       {
         element: <ChatLayout />,
         children: [
           {
-            path: ROUTES.CHAT,
+            path: ROUTES.CHAT.BASE,
             element: withSuspense(ChatPage),
           },
           {
-            // Sub-route for active conversation rooms (e.g. /chat/:chatId)
-            path: ROUTES.CHAT_ROOM,
+            path: ROUTES.CHAT.ROOM,
             element: withSuspense(ChatPage),
           },
+        ],
+      },
+      // 3B. Scrollable Account & Management Shell
+      {
+        element: <MainLayout />,
+        children: [
           {
-            path: ROUTES.PROFILE,
+            path: ROUTES.PROFILE.BASE,
             element: withSuspense(ProfilePage),
           },
           {
-            path: ROUTES.SETTINGS,
-            element: withSuspense(SettingsPage),
-          },
-          {
-            // Sub-route for specific settings tabs (e.g. /settings/:tab)
-            path: ROUTES.SETTINGS_TAB,
+            path: ROUTES.SETTINGS.BASE,
             element: withSuspense(SettingsPage),
           },
         ],
@@ -148,7 +143,7 @@ const router = createBrowserRouter([
   },
 
   // ----------------------------------------------------
-  // STATUS & FALLBACK ERROR ROUTES
+  // 4. STATUS & FALLBACK ERROR ROUTES
   // ----------------------------------------------------
   {
     path: ROUTES.UNAUTHORIZED,
@@ -164,13 +159,8 @@ const router = createBrowserRouter([
   },
 ]);
 
-/**
- * AppRouter Component
- * Renders react-router-dom RouterProvider with the configured createBrowserRouter.
- */
-function AppRouter() {
+export function AppRouter() {
   return <RouterProvider router={router} />;
 }
 
-// ================= EXPORTS =================
 export default AppRouter;

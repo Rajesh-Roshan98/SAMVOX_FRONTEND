@@ -1,23 +1,24 @@
 import { describe, it, expect } from 'vitest';
 import { ROUTES, ROUTE_BUILDERS } from '../../constants/routes';
 import { APP_CONFIG } from '../../constants/appConstants';
-import { THEME_STORAGE_KEY } from '../../app/providers/themeContext';
+import { STORAGE_KEYS } from '../../services/storage/localStorage';
 
-describe('Phase 1: Route & Configuration Foundation', () => {
+describe('Route & Configuration Architecture', () => {
   it('defines valid public storefront and auth routes', () => {
+    expect(ROUTES.HOME).toBe('/');
     expect(ROUTES.LANDING).toBe('/');
-    expect(ROUTES.LOGIN).toBe('/login');
-    expect(ROUTES.REGISTER).toBe('/register');
-    expect(ROUTES.FORGOT_PASSWORD).toBe('/forgot-password');
-    expect(ROUTES.RESET_PASSWORD).toBe('/reset-password');
+    expect(ROUTES.AUTH.LOGIN).toBe('/login');
+    expect(ROUTES.AUTH.REGISTER).toBe('/register');
+    expect(ROUTES.AUTH.FORGOT_PASSWORD).toBe('/forgot-password');
+    expect(ROUTES.AUTH.RESET_PASSWORD).toBe('/reset-password');
   });
 
   it('defines valid protected application routes', () => {
-    expect(ROUTES.CHAT).toBe('/chat');
-    expect(ROUTES.CHAT_ROOM).toBe('/chat/:chatId');
-    expect(ROUTES.PROFILE).toBe('/profile');
-    expect(ROUTES.SETTINGS).toBe('/settings');
-    expect(ROUTES.SETTINGS_TAB).toBe('/settings/:tab');
+    expect(ROUTES.CHAT.BASE).toBe('/chat');
+    expect(ROUTES.CHAT.ROOM).toBe('/chat/:chatId');
+    expect(ROUTES.PROFILE.BASE).toBe('/profile');
+    expect(ROUTES.SETTINGS.BASE).toBe('/settings');
+    expect(ROUTES.SETTINGS.TAB).toBe('/settings/:tab');
   });
 
   it('defines valid error fallback and wildcard routes', () => {
@@ -36,8 +37,9 @@ describe('Phase 1: Route & Configuration Foundation', () => {
     expect(APP_CONFIG.TAGLINE).toContain('Where Conversations Connect');
   });
 
-  it('uses the correct local storage key for theme persistence', () => {
-    expect(THEME_STORAGE_KEY).toBe('samvox_theme');
+  it('uses the correct single source of truth storage key for theme persistence', () => {
+    expect(STORAGE_KEYS.THEME).toBe('samvox_theme');
   });
 });
+
 

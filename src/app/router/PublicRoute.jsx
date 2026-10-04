@@ -1,26 +1,29 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import useAuthStore from '../../features/auth/store/authStore';
-import { ROUTES } from '../../constants/routes';
-
 /**
- * PublicRoute Component
- * Manages access to public-facing and authentication routes.
- * 
- * @param {boolean} restricted - When true, prevents authenticated users from re-visiting
- * auth screens (/login, /register, etc.) and redirects them straight to the active workspace (/chat).
+ * Public Authentication Reverse-Guard
+ * Prevents active sessions from re-accessing login, registration, or password reset screens.
  */
-function PublicRoute({ restricted = false }) {
-  const { isAuthenticated } = useAuthStore();
 
-  // If the user is already signed in and attempts to access an auth page,
-  // redirect them directly to the conversation workspace.
-  if (isAuthenticated && restricted) {
-    return <Navigate to={ROUTES.CHAT} replace />;
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { authStore } from "@/features/auth/store/authStore";
+import { ROUTES } from "@/constants/routes";
+
+export function PublicRoute() {
+  const location = useLocation();
+  const isAuthenticated = authStore((state) => state.isAuthenticated);
+  const isInitializing = authStore((state) => state.isInitializing);
+
+  // Await cold-boot silent token verification before deciding route access
+  if (isInitializing) {
+    return null;
   }
 
-  // Otherwise, render public content
+  // Redirect authenticated users back to their intended target or default chat base
+  if (isAuthenticated) {
+    const returnTarget = location.state?.from?.pathname || ROUTES.CHAT.BASE;
+    return <Navigate to={returnTarget} replace />;
+  }
+
   return <Outlet />;
 }
 
-// ================= EXPORTS =================
 export default PublicRoute;

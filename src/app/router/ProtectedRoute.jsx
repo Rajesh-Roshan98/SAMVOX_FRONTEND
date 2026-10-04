@@ -1,44 +1,37 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import useAuthStore from '../../features/auth/store/authStore';
-import { ROUTES } from '../../constants/routes';
-
 /**
- * ProtectedRoute Component
- * Guards private application routes (/chat, /profile, /settings).
- * 
- * Behavior:
- * 1. Shows a loading spinner while session validation is in-flight.
- * 2. Redirects unauthenticated visitors to /login, saving their intended destination in location state.
- * 3. Renders child routes via <Outlet /> if authentication is confirmed.
+ * Protected Route Gatekeeper
+ * Intercepts private route navigation. Awaits cold-boot session hydration
+ * and redirects unauthenticated visitors to /login preserving target location.
  */
-function ProtectedRoute() {
-  const { isAuthenticated, isLoading } = useAuthStore();
-  const location = useLocation();
 
-  // 1. Session verification in-flight
-  if (isLoading) {
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { authStore } from "@/features/auth/store/authStore";
+import { ROUTES } from "@/constants/routes";
+
+export function ProtectedRoute() {
+  const location = useLocation();
+  const isAuthenticated = authStore((state) => state.isAuthenticated);
+  const isInitializing = authStore((state) => state.isInitializing);
+
+  // Prevent flash-of-unauthenticated-redirect while silent refresh evaluates
+  if (isInitializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] text-[var(--text-secondary)]">
+      <div className="flex h-screen w-screen items-center justify-center bg-white dark:bg-neutral-950">
         <div className="flex flex-col items-center gap-3">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent"
-            role="status"
-            aria-label="Loading application session"
-          />
-          <p className="text-sm font-medium">Entering SAMVOX...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900 dark:border-neutral-700 dark:border-t-white" />
+          <span className="text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
+            Verifying session...
+          </span>
         </div>
       </div>
     );
   }
 
-  // 2. Unauthenticated: Redirect to login with return memory
   if (!isAuthenticated) {
-    return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
+    return <Navigate to={ROUTES.AUTH.LOGIN} state={{ from: location }} replace />;
   }
 
-  // 3. Authenticated: Render protected child routes
   return <Outlet />;
 }
 
-// ================= EXPORTS =================
 export default ProtectedRoute;

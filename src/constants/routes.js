@@ -5,20 +5,29 @@
 
 const ROUTES = Object.freeze({
   // Public Storefront
+  HOME: "/",
   LANDING: "/",
 
   // Public Auth Routes
-  LOGIN: "/login",
-  REGISTER: "/register",
-  FORGOT_PASSWORD: "/forgot-password",
-  RESET_PASSWORD: "/reset-password",
+  AUTH: {
+    LOGIN: "/login",
+    REGISTER: "/register",
+    FORGOT_PASSWORD: "/forgot-password",
+    RESET_PASSWORD: "/reset-password",
+  },
 
   // Authenticated Application Shell
-  CHAT: "/chat",
-  CHAT_ROOM: "/chat/:chatId",
-  PROFILE: "/profile",
-  SETTINGS: "/settings",
-  SETTINGS_TAB: "/settings/:tab",
+  CHAT: {
+    BASE: "/chat",
+    ROOM: "/chat/:chatId",
+  },
+  PROFILE: {
+    BASE: "/profile",
+  },
+  SETTINGS: {
+    BASE: "/settings",
+    TAB: "/settings/:tab",
+  },
 
   // Fallback & Error Routes
   UNAUTHORIZED: "/unauthorized",
@@ -36,3 +45,4 @@ const ROUTE_BUILDERS = Object.freeze({
 
 // ================= EXPORTS =================
 export { ROUTES, ROUTE_BUILDERS };
+export default ROUTES;
