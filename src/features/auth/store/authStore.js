@@ -1,82 +1,126 @@
 /**
- * SAMVOX Authentication & In-Memory Token Store
- * Keeps short-lived accessTokens exclusively in memory to defend against XSS.
- * Syncs user snapshots and handles state invalidation on logout or token revocation.
+ * Canonical In-Memory Authentication & Session Store (Zustand)
+ * Protects against XSS attacks by retaining access tokens strictly in RAM.
+ * Matches backend User schema and AuthService response envelopes.
  */
 
 import { create } from "zustand";
+import { devtools } from "zustand/middleware";
+import { logger } from "@/utils/logger";
 
-export const useAuthStore = create((set, get) => ({
-  // In-Memory Authentication State
+const initialState = {
+  // Serialized user profile matching User.js & AuthDTO
   user: null,
+
+  // Ephemeral in-memory JWT tokens (never stored in localStorage)
   accessToken: null,
   refreshToken: null,
+
+  // Active MongoDB hardware session ID
+  sessionId: null,
+
+  // Derived application authentication flags
   isAuthenticated: false,
-  isLoading: true,
-
-  /**
-   * Set or update the active authentication session
-   * @param {{ user: Record<string, any>, accessToken: string, refreshToken?: string }} payload
-   */
-  setAuth: ({ user, accessToken, refreshToken }) => {
-    set({
-      user,
-      accessToken,
-      refreshToken: refreshToken || get().refreshToken,
-      isAuthenticated: Boolean(accessToken && user),
-      isLoading: false,
-    });
-  },
-
-  /**
-   * Update the short-lived access token after silent background rotation
-   * @param {string} accessToken
-   * @param {string} [refreshToken]
-   */
-  setTokens: (accessToken, refreshToken) => {
-    set((state) => ({
-      accessToken,
-      refreshToken: refreshToken || state.refreshToken,
-      isAuthenticated: Boolean(accessToken && state.user),
-    }));
-  },
-
-  /**
-   * Update profile attributes without modifying active tokens
-   * @param {Record<string, any>} updatedUserFields
-   */
-  setUser: (updatedUserFields) => {
-    set((state) => ({
-      user: state.user ? { ...state.user, ...updatedUserFields } : null,
-    }));
-  },
-
-  /**
-   * Toggle initialization loading state
-   * @param {boolean} isLoading
-   */
-  setLoading: (isLoading) => {
-    set({ isLoading });
-  },
-
-  /**
-   * Reset store upon logout, token revocation, or theft detection
-   */
-  logout: () => {
-    set({
-      user: null,
-      accessToken: null,
-      refreshToken: null,
-      isAuthenticated: false,
-      isLoading: false,
-    });
-  },
-}));
-
-// Direct non-reactive getters and setters for Axios interceptors
-export const authStore = {
-  getState: () => useAuthStore.getState(),
-  setState: (state) => useAuthStore.setState(state),
+  isInitializing: true,
 };
 
-export default useAuthStore;
+export const authStore = create(
+  devtools(
+    (set) => ({
+      ...initialState,
+
+      /**
+       * Full atomic authentication payload hydration (e.g., on Login, Register, or Session Hydrate)
+       * @param {{
+       *   user: Record<string, any>,
+       *   tokens: { accessToken: string, refreshToken?: string },
+       *   session?: { _id: string }
+       * }} payload
+       */
+      setAuth: (payload) => {
+        if (!payload) return;
+
+        const { user, tokens, session } = payload;
+        const accessToken = tokens?.accessToken || null;
+        const refreshToken = tokens?.refreshToken || null;
+        const sessionId = session?._id ? session._id.toString() : null;
+
+        logger.debug("AuthStore", `Setting active session for user: ${user?.username || user?._id}`);
+
+        set(
+          {
+            user: user || null,
+            accessToken,
+            refreshToken,
+            sessionId,
+            isAuthenticated: Boolean(accessToken && user),
+            isInitializing: false,
+          },
+          false,
+          "auth/setAuth"
+        );
+      },
+
+      /**
+       * Dedicated JWT rotation updater invoked by refreshToken.js
+       * Preserves active user profile and session identity while rotating token strings
+       * @param {string} newAccessToken
+       * @param {string} [newRefreshToken]
+       */
+      setTokens: (newAccessToken, newRefreshToken = null) => {
+        if (!newAccessToken) return;
+
+        set(
+          (state) => ({
+            accessToken: newAccessToken,
+            refreshToken: newRefreshToken || state.refreshToken,
+            isAuthenticated: true,
+          }),
+          false,
+          "auth/setTokens"
+        );
+      },
+
+      /**
+       * Granular user profile updater (e.g., avatar, bio, statusMessage, presence)
+       * Avoids mutating active token pairs
+       * @param {Partial<Record<string, any>>} updatedFields
+       */
+      setUser: (updatedFields) => {
+        if (!updatedFields) return;
+
+        set(
+          (state) => ({
+            user: state.user ? { ...state.user, ...updatedFields } : updatedFields,
+          }),
+          false,
+          "auth/setUser"
+        );
+      },
+
+      /**
+       * Toggles initial bootstrap loading flag
+       * @param {boolean} isInitializing
+       */
+      setInitializing: (isInitializing) => {
+        set({ isInitializing }, false, "auth/setInitializing");
+      },
+
+      /**
+       * Resets in-memory authentication state (e.g., logout or token rejection)
+       */
+      logout: () => {
+        logger.info("AuthStore", "Clearing active authentication state.");
+        set(
+          {
+            ...initialState,
+            isInitializing: false,
+          },
+          false,
+          "auth/logout"
+        );
+      },
+    }),
+    { name: "SamvoxAuthStore" }
+  )
+);

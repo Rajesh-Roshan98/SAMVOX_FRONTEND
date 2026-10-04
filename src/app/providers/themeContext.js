@@ -1,31 +1,18 @@
-import { createContext, useContext } from 'react';
-
 /**
- * Storage key for persisting theme selections across browser sessions
+ * React Theme Context Contract & Definitions
+ * Bound to APP_CONSTANTS.SETTINGS.THEMES allowlist
  */
-const THEME_STORAGE_KEY = 'samvox_theme';
 
-/**
- * React Context for theme state and dispatchers
- */
-const ThemeContext = createContext({
-  theme: 'system',
-  resolvedTheme: 'light',
-  setTheme: () => {},
+import { createContext } from "react";
+import { APP_CONSTANTS } from "@/constants/appConstants";
+
+export const THEMES = Object.freeze({
+  LIGHT: "light",
+  DARK: "dark",
+  SYSTEM: "system",
 });
 
-/**
- * Custom hook to consume the ThemeContext
- * @throws {Error} if used outside of a ThemeProvider
- */
-function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
-}
+export const DEFAULT_THEME =
+  APP_CONSTANTS.DEFAULTS?.SETTINGS?.appearance?.theme || THEMES.SYSTEM;
 
-// ================= EXPORTS =================
-export { THEME_STORAGE_KEY, ThemeContext, useTheme };
-
+export const ThemeContext = createContext(null);

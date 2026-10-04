@@ -1,13 +1,23 @@
-import ThemeProvider from './app/providers/ThemeProvider';
-import AppRouter from './app/router/AppRouter';
+/**
+ * Root Application Assembly
+ * Wraps QueryProvider, ThemeProvider, and ToastProvider around AppRouter.
+ */
 
-function App() {
+import { QueryProvider } from "@/app/providers/QueryProvider";
+import { ThemeProvider } from "@/app/providers/ThemeProvider";
+import { ToastProvider } from "@/app/providers/ToastProvider";
+import AppRouter from "@/app/router/AppRouter";
+
+export function App() {
   return (
-    <ThemeProvider>
-      <AppRouter />
-    </ThemeProvider>
+    <QueryProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <AppRouter />
+        </ToastProvider>
+      </ThemeProvider>
+    </QueryProvider>
   );
 }
 
-// ================= EXPORTS =================
 export default App;

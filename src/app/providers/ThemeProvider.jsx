@@ -1,96 +1,94 @@
-import { useEffect, useState } from 'react';
-import { ThemeContext, THEME_STORAGE_KEY } from './themeContext';
-import useAuthStore from '../../features/auth/store/authStore';
-
 /**
- * ThemeProvider
- * Manages light, dark, and system theme preferences across SAMVOX.
- * 
- * Architectural Rules:
- * 1. Unauthenticated visitors ALWAYS receive the clean Light mode (`resolved = 'light'`)
- *    regardless of their OS device setting (respects the user's explicit directive:
- *    visitors should not be forced into dark mode on landing).
- * 2. Authenticated users can choose 'light', 'dark', or 'system'. In 'system' mode,
- *    it dynamically responds to window.matchMedia changes.
- * 3. Root <html> class and data-theme attribute are synchronized for Tailwind & CSS variables.
+ * Global Theme Provider & DOM Synchronizer
+ * Rules:
+ * 1. Unauthenticated visitors always receive Light mode.
+ * 2. Authenticated users resolve light, dark, or system preference.
+ * 3. Keeps documentElement (.dark) and local storage in sync across tabs.
  */
-function ThemeProvider({ children }) {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  // Initialize theme from localStorage or default to 'system'
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { ThemeContext, THEMES, DEFAULT_THEME } from "./themeContext";
+import { localStorageService, STORAGE_KEYS } from "@/services/storage/localStorage";
+
+const MEDIA_QUERY = "(prefers-color-scheme: dark)";
+
+export function ThemeProvider({ children }) {
+
   const [theme, setThemeState] = useState(() => {
-    if (typeof window === 'undefined') return 'system';
-    try {
-      const stored = localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === 'light' || stored === 'dark' || stored === 'system') {
-        return stored;
-      }
-    } catch {
-      // Fallback if localStorage is inaccessible (e.g. private browsing security restrictions)
-    }
-    return 'system';
+    return localStorageService.getItem(STORAGE_KEYS.THEME, DEFAULT_THEME);
   });
 
-  const [resolvedTheme, setResolvedTheme] = useState('light');
+  const [systemIsDark, setSystemIsDark] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia(MEDIA_QUERY).matches;
+  });
 
-  // ================= THEME APPLICATION EFFECT =================
+  // Real-time OS theme detection
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQueryList = window.matchMedia(MEDIA_QUERY);
+    const handleChange = (e) => setSystemIsDark(e.matches);
+    mediaQueryList.addEventListener("change", handleChange);
+    return () => mediaQueryList.removeEventListener("change", handleChange);
+  }, []);
+
+  // Compute effective theme
+  const resolvedTheme = useMemo(() => {
+    if (theme === THEMES.SYSTEM) {
+      return systemIsDark ? THEMES.DARK : THEMES.LIGHT;
+    }
+    return theme === THEMES.DARK ? THEMES.DARK : THEMES.LIGHT;
+  }, [theme, systemIsDark]);
+
+  // Synchronize <html> classes for Tailwind CSS
   useEffect(() => {
     const root = document.documentElement;
-
-    const applyTheme = () => {
-      let resolved;
-
-      // Visitors (unauthenticated users) always receive the clean Light mode
-      // regardless of their device OS settings.
-      if (!isAuthenticated) {
-        resolved = 'light';
-      } else if (theme === 'dark') {
-        resolved = 'dark';
-      } else if (theme === 'light') {
-        resolved = 'light';
-      } else {
-        // 'system' mode: authenticated user synchronizes with device preference
-        resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-
-      setResolvedTheme(resolved);
-
-      if (resolved === 'dark') {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-      root.setAttribute('data-theme', resolved);
-    };
-
-    applyTheme();
-
-    // Listen for OS system theme changes only when authenticated in 'system' mode
-    if (isAuthenticated && theme === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const handleChange = () => applyTheme();
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
+    if (resolvedTheme === THEMES.DARK) {
+      root.classList.add("dark");
+      root.setAttribute("data-theme", "dark");
+    } else {
+      root.classList.remove("dark");
+      root.setAttribute("data-theme", "light");
     }
-  }, [theme, isAuthenticated]);
+  }, [resolvedTheme]);
 
-  // ================= THEME DISPATCH HANDLER =================
-  const setTheme = (newTheme) => {
-    if (newTheme !== 'light' && newTheme !== 'dark' && newTheme !== 'system') return;
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
-    } catch {
-      // Ignore storage write errors
-    }
+  const setTheme = useCallback((newTheme) => {
+    const validThemes = Object.values(THEMES);
+    if (!validThemes.includes(newTheme)) return;
     setThemeState(newTheme);
-  };
+    localStorageService.setItem(STORAGE_KEYS.THEME, newTheme);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(resolvedTheme === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK);
+  }, [resolvedTheme, setTheme]);
+
+  // Cross-tab storage change listener
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (event.key === STORAGE_KEYS.THEME && event.newValue) {
+        setThemeState(event.newValue);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({
+      theme,
+      resolvedTheme,
+      setTheme,
+      toggleTheme,
+    }),
+    [theme, resolvedTheme, setTheme, toggleTheme]
+  );
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
-// ================= EXPORTS =================
 export default ThemeProvider;

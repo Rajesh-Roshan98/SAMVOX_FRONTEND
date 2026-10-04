@@ -1,11 +1,12 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { apiClient } from './services/api/apiClient';
-import { API_ENDPOINTS } from './constants/apiConstants';
-import { syncAppConstantsWithBackend } from './constants/appConstants';
-import { syncSocketEventsWithBackend } from './constants/socketEvents';
-import { logger } from './utils/logger';
-import "./styles/index.css";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { apiClient } from "@/services/api/apiClient";
+import { API_ENDPOINTS } from "@/constants/apiConstants";
+import { syncAppConstantsWithBackend } from "@/constants/appConstants";
+import { syncSocketEventsWithBackend } from "@/constants/socketEvents";
+import { authStore } from "@/features/auth/store/authStore";
+import { logger } from "@/utils/logger";
+import "@/styles/index.css";
 import App from "./App.jsx";
 
 /**
@@ -15,7 +16,6 @@ import App from "./App.jsx";
  */
 async function bootstrap() {
   try {
-    // Uses apiClient: inherits request tracing headers, baseURL, and auto-unwraps data
     const serverConfig = await apiClient.get(API_ENDPOINTS.CONFIG, { timeout: 3000 });
 
     if (serverConfig && typeof serverConfig === "object") {
@@ -34,11 +34,23 @@ async function bootstrap() {
     logger.warn("Bootstrap", "Backend configuration unreachable. Operating with local baseline defaults.", error?.message);
   }
 
+  // Probe active hardware session via canonical apiClient
+  try {
+    const userProfile = await apiClient.get(API_ENDPOINTS.USER.PROFILE);
+    if (userProfile) {
+      authStore.getState().setUser(userProfile);
+    }
+  } catch (authError) {
+    logger.debug("Bootstrap", "No active hardware session discovered on cold boot:", authError?.message);
+  } finally {
+    authStore.getState().setInitializing(false);
+  }
+
   // Mount React root with fully synchronized runtime constants
-  createRoot(document.getElementById('root')).render(
+  createRoot(document.getElementById("root")).render(
     <StrictMode>
       <App />
-    </StrictMode>,
+    </StrictMode>
   );
 }
 
