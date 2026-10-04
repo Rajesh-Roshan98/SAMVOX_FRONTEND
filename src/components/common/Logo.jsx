@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '../../constants/appConstants';
+import { APP_CONFIG } from "@/constants/appConstants";
 
 /**
  * SAMVOX Signature Logo Mark (SVG)
@@ -119,7 +119,7 @@ function Logo({
         <LogoMark size={currentSize.icon} className="group-hover:scale-105" />
         <div className="flex flex-col items-center">
           <span className={`font-bold tracking-tight text-[var(--text-primary)] font-sans ${currentSize.text} leading-tight`}>
-            {APP_CONFIG.NAME}
+            {APP_CONFIG?.NAME || "SAMVOX"}
           </span>
           {showSubtitle && (
             <span className={`font-semibold tracking-wider uppercase text-[var(--brand-primary)] ${currentSize.sub}`}>
@@ -136,7 +136,7 @@ function Logo({
       <LogoMark size={currentSize.icon} className="group-hover:scale-105" />
       <div className="flex flex-col">
         <span className={`font-bold tracking-tight text-[var(--text-primary)] font-sans ${currentSize.text} leading-tight`}>
-          {APP_CONFIG.NAME}
+          {APP_CONFIG?.NAME || "SAMVOX"}
         </span>
         {showSubtitle && (
           <span className={`font-semibold tracking-wider uppercase text-[var(--brand-primary)] ${currentSize.sub}`}>
