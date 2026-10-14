@@ -7,11 +7,14 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { authStore } from "@/features/auth/store/authStore";
 import { ROUTES } from "@/constants/routes";
+import { ErrorState } from "@/components/common/ErrorState";
 
 export function ProtectedRoute() {
   const location = useLocation();
   const isAuthenticated = authStore((state) => state.isAuthenticated);
   const isInitializing = authStore((state) => state.isInitializing);
+  const isClientOffline = authStore((state) => state.isClientOffline);
+  const isServerUnreachable = authStore((state) => state.isServerUnreachable);
 
   // Prevent flash-of-unauthenticated-redirect while silent refresh evaluates
   if (isInitializing) {
@@ -22,6 +25,42 @@ export function ProtectedRoute() {
           <span className="text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
             Verifying session...
           </span>
+        </div>
+      </div>
+    );
+  }
+
+  // Anchor user on current route if offline rather than prematurely evicting to /login
+  if (isClientOffline && !isAuthenticated) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center p-6 bg-[var(--bg-app)]">
+        <div className="max-w-md w-full">
+          <ErrorState
+            error={{
+              status: 0,
+              code: "CLIENT_OFFLINE",
+            }}
+            onRetry={() => window.location.reload()}
+            retryLabel="Retry Connection"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Anchor user on current route if server unreachable rather than prematurely evicting to /login
+  if (isServerUnreachable && !isAuthenticated) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center p-6 bg-[var(--bg-app)]">
+        <div className="max-w-md w-full">
+          <ErrorState
+            error={{
+              status: 0,
+              code: "SERVICE_UNREACHABLE",
+            }}
+            onRetry={() => window.location.reload()}
+            retryLabel="Retry Connection"
+          />
         </div>
       </div>
     );

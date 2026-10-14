@@ -5,7 +5,6 @@
 
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { HTTP_STATUS } from "@/constants/apiConstants";
 import { logger } from "@/utils/logger";
 
 function createQueryClient() {
@@ -22,18 +21,12 @@ function createQueryClient() {
         refetchOnWindowFocus: false,
         refetchOnReconnect: "always",
 
-        // Intelligent retry strategy: NEVER retry 4xx errors; retry 5xx/network drops twice
+        // Intelligent retry strategy: NEVER retry 4xx errors; retry 5xx/transport drops twice
         retry: (failureCount, error) => {
           const status = error?.status || error?.response?.status;
 
-          // Never retry non-recoverable client errors
-          if (
-            status === HTTP_STATUS.UNAUTHORIZED ||
-            status === HTTP_STATUS.FORBIDDEN ||
-            status === HTTP_STATUS.NOT_FOUND ||
-            status === HTTP_STATUS.CONFLICT ||
-            status === HTTP_STATUS.UNPROCESSABLE_ENTITY
-          ) {
+          // Never retry non-recoverable client errors (any 4xx)
+          if (status >= 400 && status < 500) {
             return false;
           }
 

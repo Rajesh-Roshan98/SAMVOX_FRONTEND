@@ -30,6 +30,11 @@ async function bootstrap() {
       logger.debug("Bootstrap", "Application constants and socket contracts synchronized via apiClient.");
     }
   } catch (error) {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      authStore.getState().setClientOffline(true);
+    } else if (error?.code === "SERVICE_UNREACHABLE" || !error?.response) {
+      authStore.getState().setServerUnreachable(true);
+    }
     // Graceful offline fallback: appConstants.js and socketEvents.js baseline defaults remain active
     logger.warn("Bootstrap", "Backend configuration unreachable. Operating with local baseline defaults.", error?.message);
   }
@@ -41,7 +46,15 @@ async function bootstrap() {
       authStore.getState().setUser(userProfile);
     }
   } catch (authError) {
-    logger.debug("Bootstrap", "No active hardware session discovered on cold boot:", authError?.message);
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      authStore.getState().setClientOffline(true);
+      logger.warn("Bootstrap", "Client offline during session hydration. Preserving session intent.");
+    } else if (authError?.code === "SERVICE_UNREACHABLE" || (!authError?.response && authError?.request)) {
+      authStore.getState().setServerUnreachable(true);
+      logger.warn("Bootstrap", "Backend unreachable during session hydration. Preserving session intent.");
+    } else {
+      logger.debug("Bootstrap", "No active hardware session discovered on cold boot:", authError?.message);
+    }
   } finally {
     authStore.getState().setInitializing(false);
   }

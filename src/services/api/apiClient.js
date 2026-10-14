@@ -169,12 +169,15 @@ apiClient.interceptors.response.use(
 
     // Synthesize a structured response envelope if reverse proxy/Nginx returns HTML or empty body
     if (status && !error.response?.data?.message) {
+      const statusName =
+        Object.keys(HTTP_STATUS).find((key) => HTTP_STATUS[key] === status) || `HTTP_${status}`;
+
       error.response = error.response || {};
       error.response.data = {
         success: false,
         statusCode: status,
         message: STATUS_FALLBACK_MESSAGES[status] || "An unexpected error occurred. Please try again.",
-        errorCode: `HTTP_${status}`,
+        errorCode: statusName,
       };
     }
 

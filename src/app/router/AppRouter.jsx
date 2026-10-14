@@ -5,11 +5,17 @@
  */
 
 import { lazy, Suspense } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, useNavigate, useRouteError } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
 
 // ==========================================
-// 1. Layout Shells
+// 1. Common UI Fallbacks
+// ==========================================
+import { ErrorState } from "@/components/common/ErrorState";
+import { Button } from "@/components/common/Button";
+
+// ==========================================
+// 2. Layout Shells
 // ==========================================
 import LandingLayout from "@/app/layouts/LandingLayout";
 import AuthLayout from "@/app/layouts/AuthLayout";
@@ -17,13 +23,13 @@ import ChatLayout from "@/app/layouts/ChatLayout";
 import MainLayout from "@/app/layouts/MainLayout";
 
 // ==========================================
-// 2. Navigation Guards
+// 3. Navigation Guards
 // ==========================================
 import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
 
 // ==========================================
-// 3. Lazy-Loaded Pages
+// 4. Lazy-Loaded Pages
 // ==========================================
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
@@ -61,12 +67,39 @@ function withSuspense(Component) {
   );
 }
 
+function RootErrorFallback() {
+  const error = useRouteError();
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[var(--bg-app)]">
+      <div className="max-w-md w-full">
+        <ErrorState
+          error={error}
+          onRetry={() => window.location.reload()}
+          retryLabel="Reload Page"
+        />
+        <div className="mt-4 flex justify-center">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(ROUTES.LANDING)}
+          >
+            Return to Home
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const router = createBrowserRouter([
   // ----------------------------------------------------
   // 1. PUBLIC STOREFRONT (Accessible to all visitors)
   // ----------------------------------------------------
   {
     element: <LandingLayout />,
+    errorElement: <RootErrorFallback />,
     children: [
       {
         path: ROUTES.LANDING,
@@ -80,6 +113,7 @@ const router = createBrowserRouter([
   // ----------------------------------------------------
   {
     element: <PublicRoute />,
+    errorElement: <RootErrorFallback />,
     children: [
       {
         element: <AuthLayout />,
@@ -110,6 +144,7 @@ const router = createBrowserRouter([
   // ----------------------------------------------------
   {
     element: <ProtectedRoute />,
+    errorElement: <RootErrorFallback />,
     children: [
       // 3A. Fullscreen Real-Time Chat Workspace
       {

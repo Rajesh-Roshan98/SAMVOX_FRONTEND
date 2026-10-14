@@ -59,7 +59,7 @@ export const Button = forwardRef(function Button(
       disabled={isActionDisabled}
       aria-busy={isLoading}
       aria-disabled={isActionDisabled}
-      className={`inline-flex items-center justify-center font-medium border select-none transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variantStyles} ${sizeStyles} ${className}`}
+      className={`inline-flex items-center justify-center font-medium border select-none transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variantStyles} ${sizeStyles} ${className}`}
       {...props}
     >
       {isLoading ? (

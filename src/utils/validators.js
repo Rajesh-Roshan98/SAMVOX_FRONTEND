@@ -5,14 +5,16 @@
 
 import { APP_CONSTANTS } from "@/constants/appConstants";
 
-// RFC 5322 compliant email regex
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+// Strict RFC-compliant email regex: requires valid user, valid domain, and recognized TLD (mirrors backend)
+const STRICT_EMAIL_REGEX =
+  /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9-]+\.)+(com|org|net|edu|gov|mil|info|biz|io|ai|co|app|dev|tech|me|cloud|online|site|live|pro|xyz|store|shop|club|design|team|email|[a-z]{2})$/i;
 
 // Lowercase alphanumeric + underscores only
 const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;
 
-// Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special character
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,128}$/;
+// Strict Password regex: 8-16 chars, mix of letters, numbers, and special characters (mirrors backend)
+const PASSWORD_REGEX =
+  /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=\[\]{}|:;<>,.~`])[A-Za-z\d@$!%*?&#^()_\-+=\[\]{}|:;<>,.~`]{8,16}$/;
 
 export const validators = {
   /**
@@ -24,8 +26,8 @@ export const validators = {
     if (!email || typeof email !== "string" || !email.trim()) {
       return { isValid: false, error: "Email address is required." };
     }
-    if (!EMAIL_REGEX.test(email.trim())) {
-      return { isValid: false, error: "Please enter a valid email address." };
+    if (!STRICT_EMAIL_REGEX.test(email.trim())) {
+      return { isValid: false, error: "Please enter a valid email address with a recognized domain (e.g., user@example.com)." };
     }
     return { isValid: true };
   },
@@ -104,7 +106,7 @@ export const validators = {
     if (!PASSWORD_REGEX.test(password)) {
       return {
         isValid: false,
-        error: "Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special symbol.",
+        error: "Password must be 8-16 characters and contain a mix of letters, numbers, and special characters.",
       };
     }
     return { isValid: true };

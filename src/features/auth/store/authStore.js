@@ -22,6 +22,8 @@ const initialState = {
   // Derived application authentication flags
   isAuthenticated: false,
   isInitializing: true,
+  isClientOffline: false,
+  isServerUnreachable: false,
 };
 
 export const authStore = create(
@@ -55,6 +57,8 @@ export const authStore = create(
             sessionId,
             isAuthenticated: Boolean(accessToken && user),
             isInitializing: false,
+            isClientOffline: false,
+            isServerUnreachable: false,
           },
           false,
           "auth/setAuth"
@@ -104,6 +108,22 @@ export const authStore = create(
        */
       setInitializing: (isInitializing) => {
         set({ isInitializing }, false, "auth/setInitializing");
+      },
+
+      /**
+       * Toggles client internet offline connectivity flag
+       * @param {boolean} isClientOffline
+       */
+      setClientOffline: (isClientOffline) => {
+        set({ isClientOffline }, false, "auth/setClientOffline");
+      },
+
+      /**
+       * Toggles server unreachable / backend outage flag
+       * @param {boolean} isServerUnreachable
+       */
+      setServerUnreachable: (isServerUnreachable) => {
+        set({ isServerUnreachable }, false, "auth/setServerUnreachable");
       },
 
       /**

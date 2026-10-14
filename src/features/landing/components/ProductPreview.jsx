@@ -1,5 +1,5 @@
 import { Smartphone, Laptop, CheckCheck, Shield, Mic, Send, Radio } from 'lucide-react';
-import { LogoMark } from '../../../components/common/Logo';
+import { LogoMark } from '@/components/common/Logo';
 
 /**
  * ProductPreview Component

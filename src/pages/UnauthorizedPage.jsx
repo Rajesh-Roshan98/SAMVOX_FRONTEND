@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../constants/routes';
+import { ROUTES } from '@/constants/routes';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
+import { Button } from '@/components/common/Button';
 
 /**
  * UnauthorizedPage (403 Forbidden)
@@ -30,13 +31,15 @@ function UnauthorizedPage() {
         </div>
 
         {/* ================= RETURN ACTION ================= */}
-        <div className="pt-2">
-          <Link
-            to={ROUTES.LANDING}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Return to Safety</span>
+        <div className="pt-2 flex justify-center gap-3">
+          <Link to={ROUTES.CHAT.BASE}>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
+            >
+              Return to Workspace
+            </Button>
           </Link>
         </div>
 

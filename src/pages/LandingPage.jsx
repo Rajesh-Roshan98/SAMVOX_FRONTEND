@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../constants/routes';
+import { ROUTES } from '@/constants/routes';
 import { ArrowRight, ShieldCheck, Sparkles, LogIn } from 'lucide-react';
 
 // ==========================================
 // Modular Storefront Sections
 // ==========================================
-import ProductPreview from '../features/landing/components/ProductPreview';
-import CapabilityPillars from '../features/landing/components/CapabilityPillars';
-import DeviceContinuitySection from '../features/landing/components/DeviceContinuitySection';
-import TrustSection from '../features/landing/components/TrustSection';
+import ProductPreview from '@/features/landing/components/ProductPreview';
+import CapabilityPillars from '@/features/landing/components/CapabilityPillars';
+import DeviceContinuitySection from '@/features/landing/components/DeviceContinuitySection';
+import TrustSection from '@/features/landing/components/TrustSection';
 
 /**
  * LandingPage
@@ -44,7 +44,7 @@ function LandingPage() {
           {/* Primary & Secondary Call to Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
-              to={ROUTES.REGISTER}
+              to={ROUTES.AUTH.REGISTER}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <span>Start Your Samvaad</span>
@@ -52,7 +52,7 @@ function LandingPage() {
             </Link>
 
             <Link
-              to={ROUTES.LOGIN}
+              to={ROUTES.AUTH.LOGIN}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <LogIn className="w-4 h-4 text-[var(--text-muted)]" />
@@ -112,14 +112,14 @@ function LandingPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              to={ROUTES.REGISTER}
+              to={ROUTES.AUTH.REGISTER}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs"
             >
               <span>Create Free Account</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to={ROUTES.LOGIN}
+              to={ROUTES.AUTH.LOGIN}
               className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm font-medium border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors"
             >
               Sign In
