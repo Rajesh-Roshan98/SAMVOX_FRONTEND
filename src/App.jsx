@@ -1,6 +1,7 @@
 import { QueryProvider } from "@/app/providers/QueryProvider";
 import { ThemeProvider } from "@/app/providers/ThemeProvider";
 import { ToastProvider } from "@/app/providers/ToastProvider";
+import { SocketProvider } from "@/app/providers/SocketProvider";
 import AppRouter from "@/app/router/AppRouter";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { WifiOff } from "lucide-react";
@@ -27,8 +28,10 @@ export function App() {
     <QueryProvider>
       <ThemeProvider>
         <ToastProvider>
-          <AmbientOfflineBanner />
-          <AppRouter />
+          <SocketProvider>
+            <AmbientOfflineBanner />
+            <AppRouter />
+          </SocketProvider>
         </ToastProvider>
       </ThemeProvider>
     </QueryProvider>
