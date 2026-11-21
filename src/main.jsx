@@ -41,7 +41,7 @@ async function bootstrap() {
 
   // Probe active hardware session via canonical apiClient
   try {
-    const userProfile = await apiClient.get(API_ENDPOINTS.USER.PROFILE);
+    const userProfile = await apiClient.get(API_ENDPOINTS.PROFILE.ME);
     if (userProfile) {
       authStore.getState().setUser(userProfile);
     }

@@ -1,3 +1,8 @@
+/**
+ * Baseline Engine Events.
+ * All domain events (Presence, Messaging, Sessions, Rooms) are dynamically
+ * synchronized from SAMVOX_BACKEND via /api/v1/config/client on application boot.
+ */
 export const SOCKET_EVENTS = {
   CONNECT: "connect",
   DISCONNECT: "disconnect",

@@ -8,6 +8,7 @@ import { API_BASE_URL, API_ENDPOINTS } from "@/constants/apiConstants";
 import { authStore } from "@/features/auth/store/authStore";
 import { deviceStorage } from "@/services/storage/deviceStorage";
 import { getCsrfTokenFromCookie } from "@/services/api/apiClient";
+import { socketClient } from "@/services/socket/socketClient";
 import { logger } from "@/utils/logger";
 
 // Concurrency lock and pending request queue
@@ -105,6 +106,9 @@ export async function handleTokenRefresh(error, client) {
     if (refreshData.user) {
       authStore.getState().setUser(refreshData.user);
     }
+
+    // Sync rotated JWT directly into active WebSocket handshake
+    socketClient.updateAuthToken(newAccessToken);
 
     // Attach new token to the original request and re-run queued requests
     originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;

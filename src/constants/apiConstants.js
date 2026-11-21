@@ -70,13 +70,14 @@ const API_ENDPOINTS = Object.freeze({
   SESSIONS: {
     BASE: "/sessions",
     CURRENT: "/sessions/current",
+    OTHERS: "/sessions/others",
     HISTORY: "/sessions/history",
     STATISTICS: "/sessions/statistics",
     BY_ID: (sessionId) => `/sessions/${sessionId}`,
-    OTHERS: "/sessions/others",
-    UPDATE_NAME: (sessionId) => `/sessions/${sessionId}/name`,
+    NAME: (sessionId) => `/sessions/${sessionId}/name`,
+    TRUST: (sessionId) => `/sessions/${sessionId}/trust`,
   },
-
+  
   // User Discovery & Relationships
   USERS: {
     SEARCH: "/users/search",
