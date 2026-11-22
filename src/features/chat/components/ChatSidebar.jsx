@@ -1,0 +1,133 @@
+/**
+ * Complete Left-Hand Conversation & Discovery Sidebar
+ * Assembles workspace header, quick actions (New Chat, Blocked Contacts),
+ * ChatSearch filter bar, and ChatList feed.
+ */
+
+import { useState, useMemo } from "react";
+import {
+  MessageSquarePlus,
+  Users,
+  MoreVertical,
+  ShieldOff,
+  Archive,
+} from "lucide-react";
+import { ChatSearch } from "./ChatSearch";
+import { ChatList } from "./ChatList";
+import { UserSearchModal } from "@/features/user/components/UserSearchModal";
+import { BlockedUsersModal } from "@/features/user/components/BlockedUsersModal";
+import { Dropdown } from "@/components/common/Dropdown";
+import { useChats } from "../hooks/useChats";
+import { chatStore } from "../store/chatStore";
+
+export function ChatSidebar({ onOpenCreateGroup }) {
+  const [isNewChatOpen, setIsNewChatOpen] = useState(false);
+  const [isBlockedModalOpen, setIsBlockedModalOpen] = useState(false);
+
+  const { chats } = useChats();
+  const setActiveFilter = chatStore((state) => state.setActiveFilter);
+
+  const { unreadTotal, archivedCount } = useMemo(() => {
+    let unread = 0;
+    let archived = 0;
+
+    chats.forEach((chat) => {
+      if (chat.isArchived) {
+        archived += 1;
+      } else if (chat.unreadCount > 0 && !chat.isMuted) {
+        unread += chat.unreadCount;
+      }
+    });
+
+    return { unreadTotal: unread, archivedCount: archived };
+  }, [chats]);
+
+  const sidebarMenuItems = [
+    {
+      label: "Archived Chats",
+      icon: <Archive className="w-4 h-4" />,
+      onClick: () => setActiveFilter("archived"),
+    },
+    {
+      label: "Blocked Contacts",
+      icon: <ShieldOff className="w-4 h-4" />,
+      onClick: () => setIsBlockedModalOpen(true),
+    },
+  ];
+
+  return (
+    <>
+      <aside
+        aria-label="Conversations sidebar"
+        className="h-full w-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-default)]"
+      >
+        {/* Top Workspace Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] shrink-0">
+          <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+            Messages
+          </h2>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsNewChatOpen(true)}
+              title="New Direct Chat"
+              aria-label="New Direct Chat"
+              className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+            >
+              <MessageSquarePlus className="w-4 h-4" />
+            </button>
+
+            {onOpenCreateGroup && (
+              <button
+                type="button"
+                onClick={onOpenCreateGroup}
+                title="Create Group"
+                aria-label="Create Group"
+                className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+              >
+                <Users className="w-4 h-4" />
+              </button>
+            )}
+
+            <Dropdown
+              align="right"
+              trigger={
+                <button
+                  type="button"
+                  aria-label="Inbox options"
+                  className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+                >
+                  <MoreVertical className="w-4 h-4" />
+                </button>
+              }
+              items={sidebarMenuItems}
+            />
+          </div>
+        </div>
+
+        {/* Search & Filter Tabs */}
+        <ChatSearch
+          unreadTotal={unreadTotal}
+          archivedCount={archivedCount}
+        />
+
+        {/* Scrollable Conversation List */}
+        <ChatList onOpenNewChat={() => setIsNewChatOpen(true)} />
+      </aside>
+
+      {/* Modals */}
+      <UserSearchModal
+        isOpen={isNewChatOpen}
+        onClose={() => setIsNewChatOpen(false)}
+      />
+
+      <BlockedUsersModal
+        isOpen={isBlockedModalOpen}
+        onClose={() => setIsBlockedModalOpen(false)}
+      />
+    </>
+  );
+}
+
+export default ChatSidebar;

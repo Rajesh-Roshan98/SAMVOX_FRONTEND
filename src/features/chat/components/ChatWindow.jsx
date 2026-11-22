@@ -1,0 +1,168 @@
+/**
+ * Active Conversation Viewport
+ * Joins the socket room for chatId, resolves active chat metadata, and coordinates
+ * ChatHeader, MessageList, MessageInput, MediaViewer lightbox, and UserProfileDrawer.
+ */
+
+import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { MessageSquare, Lock } from "lucide-react";
+import { ChatHeader } from "./ChatHeader";
+import { MessageList } from "./MessageList";
+import { MessageInput } from "./MessageInput";
+import { MediaViewer } from "@/components/common/MediaViewer";
+import { UserProfileDrawer } from "@/features/user/components/UserProfileDrawer";
+import { useChats, getChatId } from "../hooks/useChats";
+import { useMessages } from "../hooks/useMessages";
+import { useSendMessage } from "../hooks/useSendMessage";
+import { chatApi } from "../api/chatApi";
+import { useSocket } from "@/hooks/useSocket";
+import { queryKeys } from "@/constants/queryKeys";
+import { APP_CONSTANTS } from "@/constants/appConstants";
+
+export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [editingMessage, setEditingMessage] = useState(null);
+  const [lightboxMedia, setLightboxMedia] = useState(null); // { url, type }
+  const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
+
+  const { joinChatRoom, leaveChatRoom } = useSocket();
+  const { chats } = useChats();
+
+  // Resolve chat from cached inbox list or fetch directly on deep-link reload
+  const cachedChat = useMemo(
+    () => chats.find((c) => getChatId(c) === chatId) || null,
+    [chats, chatId]
+  );
+
+  const { data: fetchedChat } = useQuery({
+    queryKey: queryKeys.chats.detail(chatId),
+    queryFn: () => chatApi.getChatById(chatId),
+    enabled: Boolean(chatId) && !cachedChat,
+    staleTime: 1000 * 60,
+  });
+
+  const activeChat = cachedChat || fetchedChat?.chat || fetchedChat || null;
+  const isGroupChat = Boolean(activeChat?.isGroupChat);
+  const targetModel = isGroupChat
+    ? APP_CONSTANTS.TARGET_MODELS.GROUP
+    : APP_CONSTANTS.TARGET_MODELS.CHAT;
+
+  const { editMessage } = useMessages(chatId);
+  const { sendMessage, isSending, retrySendMessage } = useSendMessage(
+    chatId,
+    targetModel
+  );
+
+  // Join and leave the Socket.IO conversation room
+  useEffect(() => {
+    if (!chatId) return;
+    joinChatRoom(chatId);
+    return () => {
+      leaveChatRoom(chatId);
+    };
+  }, [chatId, joinChatRoom, leaveChatRoom]);
+
+  // Reset reply/edit state when switching conversations
+  useEffect(() => {
+    setReplyingTo(null);
+    setEditingMessage(null);
+    setIsProfileDrawerOpen(false);
+  }, [chatId]);
+
+  if (!chatId) {
+    return (
+      <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center bg-[var(--bg-app)]">
+        <div className="w-14 h-14 rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] flex items-center justify-center mb-4">
+          <MessageSquare className="w-7 h-7" />
+        </div>
+        <h3 className="text-base font-bold text-[var(--text-primary)]">
+          SAMVOX Web Messaging
+        </h3>
+        <p className="text-xs text-[var(--text-muted)] max-w-xs mt-1.5 leading-relaxed">
+          Select an existing conversation from the sidebar or start a new direct chat to begin messaging.
+        </p>
+        <div className="mt-6 inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+          <Lock className="w-3 h-3" />
+          <span>End-to-end session authenticated</span>
+        </div>
+      </div>
+    );
+  }
+
+  const handleOpenInfo = () => {
+    if (isGroupChat) {
+      onOpenGroupInfo?.(activeChat);
+    } else if (activeChat?.participantId) {
+      setIsProfileDrawerOpen(true);
+    }
+  };
+
+  const handleSaveEdit = async (msg, updatedContent) => {
+    const msgId = msg.id || msg._id;
+    if (!msgId) return;
+    await editMessage({ messageId: msgId, content: updatedContent });
+  };
+
+  const isInputDisabled = Boolean(activeChat?.isBlocked || activeChat?.isLocked);
+
+  return (
+    <div className="h-full w-full flex flex-col bg-[var(--bg-app)] overflow-hidden">
+      <ChatHeader
+        chat={activeChat || { id: chatId, name: "Loading..." }}
+        onBack={onBack}
+        onOpenInfo={handleOpenInfo}
+      />
+
+      <MessageList
+        targetId={chatId}
+        isGroupChat={isGroupChat}
+        onReply={(msg) => {
+          setEditingMessage(null);
+          setReplyingTo(msg);
+        }}
+        onEdit={(msg) => {
+          setReplyingTo(null);
+          setEditingMessage(msg);
+        }}
+        onRetry={retrySendMessage}
+        onOpenMedia={(url, type) => setLightboxMedia({ url, type })}
+      />
+
+      <MessageInput
+        targetId={chatId}
+        disabled={isInputDisabled}
+        replyingTo={replyingTo}
+        onCancelReply={() => setReplyingTo(null)}
+        editingMessage={editingMessage}
+        onCancelEdit={() => setEditingMessage(null)}
+        onSaveEdit={handleSaveEdit}
+        onSendMessage={sendMessage}
+        isSending={isSending}
+      />
+
+      {/* Fullscreen Media Lightbox */}
+      {lightboxMedia && (
+        <MediaViewer
+          isOpen={Boolean(lightboxMedia)}
+          src={lightboxMedia.url}
+          type={lightboxMedia.type}
+          onClose={() => setLightboxMedia(null)}
+        />
+      )}
+
+      {/* 1-on-1 Contact Profile Drawer */}
+      {!isGroupChat && activeChat?.participantId && (
+        <UserProfileDrawer
+          userId={activeChat.participantId}
+          isOpen={isProfileDrawerOpen}
+          onClose={() => setIsProfileDrawerOpen(false)}
+          isBlocked={Boolean(activeChat.isBlocked)}
+          isMuted={Boolean(activeChat.isMuted)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default ChatWindow;
