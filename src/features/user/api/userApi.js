@@ -46,7 +46,8 @@ export const userApi = {
    * @param {string} userId
    * @returns {Promise<any>}
    */
-  async getUserById(userId) {
+  async getPublicProfile(userId) {
+    if (!userId) throw new Error("User ID is required.");
     return apiClient.get(API_ENDPOINTS.USERS.BY_ID(userId));
   },
 
@@ -56,7 +57,21 @@ export const userApi = {
    * @returns {Promise<any>}
    */
   async getUserPresence(userId) {
+    if (!userId) throw new Error("User ID is required.");
     return apiClient.get(API_ENDPOINTS.USERS.USER_PRESENCE(userId));
+  },
+
+  /**
+   * Fetch mutual groups shared with a specific user.
+   * @param {string} userId
+   * @param {{ page?: number, limit?: number }} params
+   * @returns {Promise<any>}
+   */
+  async getMutualGroups(userId, { page = 1, limit = 10 } = {}) {
+    if (!userId) throw new Error("User ID is required.");
+    return apiClient.get(API_ENDPOINTS.USERS.MUTUAL_GROUPS(userId), {
+      params: { page, limit },
+    });
   },
 
   /**
@@ -93,6 +108,17 @@ export const userApi = {
    */
   async unmuteUser(userId) {
     return apiClient.delete(API_ENDPOINTS.USERS.MUTE(userId));
+  },
+
+  /**
+   * Submit a moderation report against a user.
+   * @param {string} userId
+   * @param {{ reason: string, details?: string }} payload
+   * @returns {Promise<any>}
+   */
+  async reportUser(userId, { reason, details = "" }) {
+    if (!userId) throw new Error("User ID is required.");
+    return apiClient.post(API_ENDPOINTS.USERS.REPORT(userId), { reason, details });
   },
 };
 
