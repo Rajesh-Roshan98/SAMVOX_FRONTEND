@@ -52,9 +52,10 @@ export function registerSocketHandlers(socket, queryClient) {
   // 2. REAL-TIME MESSAGING INBOX & TIMELINE
   // ========================================================
   socket.on(SOCKET_EVENTS.MESSAGE_RECEIVED, (message) => {
-    if (!message || !message.chatId) return;
+    const targetChatId = message?.targetId || message?.chatId;
+    if (!message || !targetChatId) return;
 
-    const targetChatId = message.chatId;
+    const incomingId = message.id || message._id;
 
     // A. Update Active Chat Infinite Message Timeline
     queryClient.setQueryData(
@@ -62,9 +63,8 @@ export function registerSocketHandlers(socket, queryClient) {
       (oldData) => {
         if (!oldData || !oldData.pages) return oldData;
 
-        // Prevent duplicate insertions
         const messageExists = oldData.pages.some((page) =>
-          page?.messages?.some((m) => m._id === message._id || m.id === message.id)
+          page?.messages?.some((m) => (m.id || m._id) === incomingId)
         );
 
         if (messageExists) return oldData;
@@ -83,7 +83,7 @@ export function registerSocketHandlers(socket, queryClient) {
       if (!Array.isArray(oldChats)) return oldChats;
 
       return oldChats.map((chat) => {
-        if (chat._id === targetChatId || chat.id === targetChatId) {
+        if ((chat.id || chat._id) === targetChatId) {
           return {
             ...chat,
             lastMessage: message,
@@ -95,6 +95,33 @@ export function registerSocketHandlers(socket, queryClient) {
       });
     });
   });
+
+  // Sync live message edits, soft-deletes, and reactions into active timeline cache
+  const patchMessageInCache = (payload) => {
+    const targetChatId = payload?.targetId || payload?.chatId;
+    const msgId = payload?.id || payload?._id || payload?.messageId;
+    if (!targetChatId || !msgId) return;
+
+    queryClient.setQueryData(
+      queryKeys.messages.infinite(targetChatId),
+      (oldData) => {
+        if (!oldData || !oldData.pages) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => ({
+            ...page,
+            messages: (page.messages || []).map((m) =>
+              (m.id || m._id) === msgId ? { ...m, ...payload } : m
+            ),
+          })),
+        };
+      }
+    );
+  };
+
+  socket.on(SOCKET_EVENTS.MESSAGE_EDITED, patchMessageInCache);
+  socket.on(SOCKET_EVENTS.MESSAGE_DELETED, patchMessageInCache);
+  socket.on(SOCKET_EVENTS.MESSAGE_REACTION, patchMessageInCache);
 
   // ========================================================
   // 3. REMOTE MULTI-DEVICE SESSION TERMINATION
@@ -144,6 +171,9 @@ export function unregisterSocketHandlers(socket) {
   socket.off(SOCKET_EVENTS.USER_ONLINE);
   socket.off(SOCKET_EVENTS.USER_OFFLINE);
   socket.off(SOCKET_EVENTS.MESSAGE_RECEIVED);
+  socket.off(SOCKET_EVENTS.MESSAGE_EDITED);
+  socket.off(SOCKET_EVENTS.MESSAGE_DELETED);
+  socket.off(SOCKET_EVENTS.MESSAGE_REACTION);
   socket.off(SOCKET_EVENTS.SESSION_REVOKED);
   socket.off(SOCKET_EVENTS.SOCKET_RATE_LIMITED);
 }
