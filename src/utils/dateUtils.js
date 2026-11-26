@@ -89,22 +89,10 @@ export function isSameDay(date1, date2) {
  */
 export function formatSessionActivity(dateInput) {
   if (!dateInput) return "Unknown";
-  const date = new Date(dateInput);
-  if (Number.isNaN(date.getTime())) return "Unknown";
-
-  const diffMs = Date.now() - date.getTime();
-  const diffSec = Math.floor(diffMs / 1000);
-  const diffMin = Math.floor(diffSec / 60);
-  const diffHours = Math.floor(diffMin / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffSec < 60) return "Active now";
-  if (diffMin === 1) return "Active 1 minute ago";
-  if (diffMin < 60) return `Active ${diffMin} minutes ago`;
-  if (diffHours === 1) return "Active 1 hour ago";
-  if (diffHours < 24) return `Active ${diffHours} hours ago`;
-  if (diffDays === 1) return "Active yesterday";
-  return `Active ${diffDays} days ago`;
+  const relative = formatRelativeTime(dateInput);
+  if (relative === "recently") return "Unknown";
+  if (relative === "just now") return "Active now";
+  return `Active ${relative}`;
 }
 
 /**
@@ -117,4 +105,47 @@ export function formatCooldownTimer(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+/**
+ * Returns clean human-readable relative time without a prefix (e.g., "just now", "5 minutes ago", "yesterday").
+ * Used by ChatHeader ("Last seen ..."), UserProfileDrawer, and DeviceSessionCard.
+ * @param {string|number|Date} dateInput
+ * @returns {string}
+ */
+export function formatRelativeTime(dateInput) {
+  if (!dateInput) return "recently";
+  const date = new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return "recently";
+
+  const diffMs = Date.now() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHours = Math.floor(diffMin / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffSec < 60) return "just now";
+  if (diffMin === 1) return "1 minute ago";
+  if (diffMin < 60) return `${diffMin} minutes ago`;
+  if (diffHours === 1) return "1 hour ago";
+  if (diffHours < 24) return `${diffHours} hours ago`;
+  if (diffDays === 1) return "yesterday";
+  return `${diffDays} days ago`;
+}
+
+/**
+ * Formats a calendar date for timeline date dividers and profile join dates (e.g., "22 Nov 2026").
+ * @param {string|number|Date} dateInput
+ * @returns {string}
+ */
+export function formatDate(dateInput) {
+  if (!dateInput) return "";
+  const date = new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleDateString([], {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
