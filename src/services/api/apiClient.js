@@ -157,8 +157,18 @@ apiClient.interceptors.response.use(
       originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN) ||
       originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REGISTER);
 
+    // Only attempt silent refresh if the user actually had an active session/token
+    const { refreshToken, accessToken, isAuthenticated } = authStore.getState();
+    const canAttemptRefresh = Boolean(refreshToken || accessToken || isAuthenticated);
+
     // Handle 401 Unauthorized token expiration with automatic refresh
-    if (status === HTTP_STATUS.UNAUTHORIZED && !originalRequest?._retry && !isAuthRequest) {
+    if (
+      status === HTTP_STATUS.UNAUTHORIZED &&
+      !originalRequest?._retry &&
+      !originalRequest?._skipAuthRefresh &&
+      !isAuthRequest &&
+      canAttemptRefresh
+    ) {
       originalRequest._retry = true;
       try {
         return await handleTokenRefresh(error, apiClient);

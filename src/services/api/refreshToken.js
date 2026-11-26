@@ -119,10 +119,14 @@ export async function handleTokenRefresh(error, client) {
     const errorStatus = refreshError.response?.status;
     const errorCode = refreshError.response?.data?.errorCode;
 
-    logger.error("Auth", "Token refresh pipeline failed", refreshError, {
-      status: errorStatus,
-      code: errorCode,
-    });
+    if (refreshError.message === "No refresh token available") {
+      logger.debug("Auth", "Skipped token refresh: no active refresh token.");
+    } else {
+      logger.error("Auth", "Token refresh pipeline failed", refreshError, {
+        status: errorStatus,
+        code: errorCode,
+      });
+    }
 
     // Notify all queued callers of the failure
     processQueue(refreshError, null);

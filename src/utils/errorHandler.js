@@ -36,9 +36,23 @@ function parseApiError(error) {
   }
 
   // ==========================================
-  // 1. TRANSPORT FAILURES (No HTTP Response)
+  // 1. TRANSPORT FAILURES & CLIENT RUNTIME ERRORS (No HTTP Response)
   // ==========================================
   if (!error?.response) {
+    const isNetworkTransportError = Boolean(error?.isAxiosError || error?.request);
+
+    // Local JS error (e.g., "No refresh token available") — NOT a dead backend server
+    if (!isNetworkTransportError) {
+      return {
+        _isParsedApiError: true,
+        message: error?.message || "Authentication required.",
+        code: "CLIENT_AUTH_MISSING",
+        status: HTTP_STATUS.UNAUTHORIZED,
+        validationErrors: [],
+        requestId: null,
+      };
+    }
+
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
     const isTimeout =
       error?.code === "ECONNABORTED" ||
