@@ -1,0 +1,144 @@
+/**
+ * User Profile State & Synchronization Hook
+ * Queries /api/v1/profile/me, manages profile/avatar/cover mutations,
+ * and keeps Zustand authStore synchronized across the entire app.
+ */
+
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { profileApi } from "../api/profileApi";
+import { uploadApi } from "@/services/api/uploadApi";
+import { authStore } from "@/features/auth/store/authStore";
+import { queryKeys } from "@/constants/queryKeys";
+
+export function useProfile() {
+  const queryClient = useQueryClient();
+  const isAuthenticated = authStore((state) => state.isAuthenticated);
+
+  const syncUserToStore = (rawProfile) => {
+    const profileObj = rawProfile?.user || rawProfile?.profile || rawProfile;
+    if (!profileObj || typeof profileObj !== "object") return;
+
+    queryClient.setQueryData(queryKeys.profile.me(), profileObj);
+
+    const existingUser = authStore.getState().user || {};
+    authStore.getState().setUser({
+      ...existingUser,
+      ...profileObj,
+    });
+  };
+
+  // 1. FETCH CURRENT PRIVATE PROFILE
+  const {
+    data: rawProfile,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.profile.me(),
+    queryFn: async () => {
+      const data = await profileApi.getMyProfile();
+      syncUserToStore(data);
+      return data?.user || data?.profile || data;
+    },
+    enabled: isAuthenticated,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const profile = rawProfile?.user || rawProfile?.profile || rawProfile || authStore.getState().user || null;
+
+  // 2. UPDATE PROFILE DETAILS
+  const updateProfileMutation = useMutation({
+    mutationFn: (payload) => profileApi.updateProfile(payload),
+    onSuccess: (updated) => {
+      syncUserToStore(updated);
+      toast.success("Profile updated");
+    },
+    onError: (err) => {
+      toast.error("Profile Update Failed", { description: err.message });
+    },
+  });
+
+  // 3. UPLOAD AVATAR
+  const uploadAvatarMutation = useMutation({
+    mutationFn: async (file) => {
+      const uploaded = await uploadApi.uploadAvatar(file);
+      const avatarUrl =
+        typeof uploaded === "string"
+          ? uploaded
+          : uploaded?.avatar || uploaded?.url || uploaded?.data?.avatar;
+
+      if (avatarUrl && !uploaded?.id && !uploaded?._id) {
+        return { ...(profile || {}), avatar: avatarUrl };
+      }
+      return uploaded;
+    },
+    onSuccess: (updated) => {
+      syncUserToStore(updated);
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
+      toast.success("Profile photo updated");
+    },
+    onError: (err) => {
+      toast.error("Avatar Upload Failed", { description: err.message });
+    },
+  });
+
+  // 4. UPLOAD COVER IMAGE
+  const uploadCoverMutation = useMutation({
+    mutationFn: async (file) => {
+      const uploaded = await uploadApi.uploadCover(file);
+      const coverUrl =
+        typeof uploaded === "string"
+          ? uploaded
+          : uploaded?.coverUrl ||
+            uploaded?.coverImage ||
+            uploaded?.url ||
+            uploaded?.data?.coverUrl;
+
+      if (coverUrl && !uploaded?.id && !uploaded?._id) {
+        return { ...(profile || {}), coverImage: coverUrl };
+      }
+      return uploaded;
+    },
+    onSuccess: (updated) => {
+      syncUserToStore(updated);
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
+      toast.success("Cover image updated");
+    },
+    onError: (err) => {
+      toast.error("Cover Upload Failed", { description: err.message });
+    },
+  });
+
+  // 5. REMOVE AVATAR
+  const deleteAvatarMutation = useMutation({
+    mutationFn: () => profileApi.deleteAvatar(),
+    onSuccess: (updated) => {
+      syncUserToStore(updated || { ...profile, avatar: null });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
+      toast.success("Profile photo removed");
+    },
+    onError: (err) => {
+      toast.error("Failed to Remove Photo", { description: err.message });
+    },
+  });
+
+  return {
+    profile,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+    updateProfile: updateProfileMutation.mutateAsync,
+    isUpdatingProfile: updateProfileMutation.isPending,
+    uploadAvatar: uploadAvatarMutation.mutateAsync,
+    isUploadingAvatar: uploadAvatarMutation.isPending,
+    uploadCoverImage: uploadCoverMutation.mutateAsync,
+    isUploadingCover: uploadCoverMutation.isPending,
+    deleteAvatar: deleteAvatarMutation.mutateAsync,
+    isDeletingAvatar: deleteAvatarMutation.isPending,
+  };
+}
+
+export default useProfile;

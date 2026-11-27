@@ -1,40 +1,79 @@
-import { User, Shield } from 'lucide-react';
-
 /**
- * ProfilePage
- * Authenticated User Profile Management Shell.
- * Note: Avatar uploads, handle validation, and bio configuration connect in Phase 10.
+ * Protected User Profile Page (/profile)
+ * Composes ProfileCard, UserInfo, and EditProfileForm with loading & error states.
  */
+
+import { ProfileCard } from "@/features/profile/components/ProfileCard";
+import { UserInfo } from "@/features/profile/components/UserInfo";
+import { EditProfileForm } from "@/features/profile/components/EditProfileForm";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import { Skeleton } from "@/components/common/Skeleton";
+import { ErrorState } from "@/components/common/ErrorState";
+
 function ProfilePage() {
+  const {
+    profile,
+    isLoading,
+    error,
+    refetch,
+    updateProfile,
+    isUpdatingProfile,
+    uploadAvatar,
+    isUploadingAvatar,
+    uploadCoverImage,
+    isUploadingCover,
+    deleteAvatar,
+    isDeletingAvatar,
+  } = useProfile();
+
+  if (isLoading && !profile) {
+    return (
+      <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+        <Skeleton className="h-56 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Skeleton className="h-64 w-full rounded-2xl" />
+          <Skeleton className="h-64 lg:col-span-2 w-full rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !profile) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <ErrorState
+          title="Unable to Load Profile"
+          message={error.message || "Something went wrong while fetching your profile."}
+          onRetry={refetch}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="h-full flex items-center justify-center p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
-      <div className="max-w-md w-full text-center space-y-4 p-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xs">
-        
-        {/* ================= ICON EMBLEM ================= */}
-        <div className="w-12 h-12 rounded-xl bg-[var(--brand-accent-subtle)] text-[var(--brand-accent)] flex items-center justify-center mx-auto">
-          <User className="w-6 h-6" />
-        </div>
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+      <ProfileCard
+        profile={profile}
+        isUploadingAvatar={isUploadingAvatar}
+        isDeletingAvatar={isDeletingAvatar}
+        isUploadingCover={isUploadingCover}
+        onUploadAvatar={uploadAvatar}
+        onDeleteAvatar={deleteAvatar}
+        onUploadCover={uploadCoverImage}
+      />
 
-        {/* ================= TITLE & OVERVIEW ================= */}
-        <div className="space-y-1">
-          <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            Personal Identity &amp; Profile
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Route: /profile. Avatar management, handle validation, and bio configuration connect in Phase 10.
-          </p>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <UserInfo profile={profile} />
+        <div className="lg:col-span-2">
+          <EditProfileForm
+            profile={profile}
+            isSaving={isUpdatingProfile}
+            onSave={updateProfile}
+          />
         </div>
-
-        {/* ================= SECURITY CALLOUT ================= */}
-        <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[11px] text-[var(--text-muted)] flex items-center justify-center gap-1.5 font-mono">
-          <Shield className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
-          <span>Protected Route Boundary Verified</span>
-        </div>
-
       </div>
     </div>
   );
 }
 
-// ================= EXPORTS =================
 export default ProfilePage;
