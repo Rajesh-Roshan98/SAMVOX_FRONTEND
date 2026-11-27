@@ -3,6 +3,7 @@ import { MessageSquare, User, Settings } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import Logo from "@/components/common/Logo";
 import { UserMenu } from "./UserMenu";
+import { NotificationDropdown } from "@/features/notification/components/NotificationDropdown";
 
 export function Navbar() {
   const navItems = [
@@ -45,6 +46,7 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-3">
+        <NotificationDropdown />
         <UserMenu />
       </div>
     </header>

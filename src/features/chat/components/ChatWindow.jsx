@@ -12,6 +12,8 @@ import { MessageList } from "./MessageList";
 import { MessageInput } from "./MessageInput";
 import { MediaViewer } from "@/components/common/MediaViewer";
 import { UserProfileDrawer } from "@/features/user/components/UserProfileDrawer";
+import { GroupInfoModal } from "@/features/group/components/GroupInfoModal";
+import { useGroup } from "@/features/group/hooks/useGroup";
 import { useChats, getChatId } from "../hooks/useChats";
 import { useMessages } from "../hooks/useMessages";
 import { useSendMessage } from "../hooks/useSendMessage";
@@ -25,6 +27,7 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
   const [editingMessage, setEditingMessage] = useState(null);
   const [lightboxMedia, setLightboxMedia] = useState(null); // { url, type }
   const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
+  const [isGroupInfoOpen, setIsGroupInfoOpen] = useState(false);
 
   const { joinChatRoom, leaveChatRoom } = useSocket();
   const { chats } = useChats();
@@ -48,6 +51,7 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
     ? APP_CONSTANTS.TARGET_MODELS.GROUP
     : APP_CONSTANTS.TARGET_MODELS.CHAT;
 
+  const { canSendMessages } = useGroup(isGroupChat ? chatId : null);
   const { editMessage } = useMessages(chatId);
   const { sendMessage, isSending, retrySendMessage } = useSendMessage(
     chatId,
@@ -68,6 +72,7 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
     setReplyingTo(null);
     setEditingMessage(null);
     setIsProfileDrawerOpen(false);
+    setIsGroupInfoOpen(false);
   }, [chatId]);
 
   if (!chatId) {
@@ -92,6 +97,7 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
 
   const handleOpenInfo = () => {
     if (isGroupChat) {
+      setIsGroupInfoOpen(true);
       onOpenGroupInfo?.(activeChat);
     } else if (activeChat?.participantId) {
       setIsProfileDrawerOpen(true);
@@ -104,7 +110,11 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
     await editMessage({ messageId: msgId, content: updatedContent });
   };
 
-  const isInputDisabled = Boolean(activeChat?.isBlocked || activeChat?.isLocked);
+  const isInputDisabled = Boolean(
+    activeChat?.isBlocked ||
+      activeChat?.isLocked ||
+      (isGroupChat && canSendMessages === false)
+  );
 
   return (
     <div className="h-full w-full flex flex-col bg-[var(--bg-app)] overflow-hidden">
@@ -159,6 +169,15 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
           onClose={() => setIsProfileDrawerOpen(false)}
           isBlocked={Boolean(activeChat.isBlocked)}
           isMuted={Boolean(activeChat.isMuted)}
+        />
+      )}
+
+      {/* Group Community Info & Role Management Modal */}
+      {isGroupChat && chatId && (
+        <GroupInfoModal
+          isOpen={isGroupInfoOpen}
+          onClose={() => setIsGroupInfoOpen(false)}
+          groupId={chatId}
         />
       )}
     </div>

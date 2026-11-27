@@ -16,6 +16,7 @@ import { ChatSearch } from "./ChatSearch";
 import { ChatList } from "./ChatList";
 import { UserSearchModal } from "@/features/user/components/UserSearchModal";
 import { BlockedUsersModal } from "@/features/user/components/BlockedUsersModal";
+import { CreateGroupModal } from "@/features/group/components/CreateGroupModal";
 import { Dropdown } from "@/components/common/Dropdown";
 import { useChats } from "../hooks/useChats";
 import { chatStore } from "../store/chatStore";
@@ -23,6 +24,7 @@ import { chatStore } from "../store/chatStore";
 export function ChatSidebar({ onOpenCreateGroup }) {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
   const [isBlockedModalOpen, setIsBlockedModalOpen] = useState(false);
+  const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
 
   const { chats } = useChats();
   const setActiveFilter = chatStore((state) => state.setActiveFilter);
@@ -78,17 +80,18 @@ export function ChatSidebar({ onOpenCreateGroup }) {
               <MessageSquarePlus className="w-4 h-4" />
             </button>
 
-            {onOpenCreateGroup && (
-              <button
-                type="button"
-                onClick={onOpenCreateGroup}
-                title="Create Group"
-                aria-label="Create Group"
-                className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
-              >
-                <Users className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsCreateGroupOpen(true);
+                onOpenCreateGroup?.();
+              }}
+              title="Create Group"
+              aria-label="Create Group"
+              className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+            >
+              <Users className="w-4 h-4" />
+            </button>
 
             <Dropdown
               align="right"
@@ -125,6 +128,11 @@ export function ChatSidebar({ onOpenCreateGroup }) {
       <BlockedUsersModal
         isOpen={isBlockedModalOpen}
         onClose={() => setIsBlockedModalOpen(false)}
+      />
+
+      <CreateGroupModal
+        isOpen={isCreateGroupOpen}
+        onClose={() => setIsCreateGroupOpen(false)}
       />
     </>
   );
