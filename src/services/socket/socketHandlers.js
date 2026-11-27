@@ -160,11 +160,102 @@ export function registerSocketHandlers(socket, queryClient) {
       description: payload?.message || "You are transmitting messages too quickly.",
     });
   });
+
+  // ========================================================
+  // 5. GROUP COMMUNITY & ROLE SYNCHRONIZATION
+  // ========================================================
+  const GROUP_SYNC_EVENTS = [
+    SOCKET_EVENTS.GROUP_UPDATED,
+    SOCKET_EVENTS.GROUP_MEMBER_ADDED,
+    SOCKET_EVENTS.GROUP_MEMBER_REMOVED,
+    SOCKET_EVENTS.GROUP_MEMBER_LEFT,
+    SOCKET_EVENTS.GROUP_ADMIN_ADDED,
+    SOCKET_EVENTS.GROUP_ADMIN_REMOVED,
+    SOCKET_EVENTS.GROUP_OWNER_CHANGED,
+  ].filter(Boolean);
+
+  const handleGroupSync = (payload) => {
+    const targetGroupId = payload?.groupId || payload?.id || payload?._id;
+    if (targetGroupId) {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.groups.detail(targetGroupId),
+      });
+    }
+    queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+  };
+
+  GROUP_SYNC_EVENTS.forEach((eventName) => {
+    socket.on(eventName, handleGroupSync);
+  });
+
+  socket._groupSyncEvents = GROUP_SYNC_EVENTS;
+
+  // ========================================================
+  // 6. REAL-TIME NOTIFICATIONS & CROSS-DEVICE SETTINGS SYNC
+  // ========================================================
+  const notificationEvent = SOCKET_EVENTS.NOTIFICATION_NEW || "notification:new";
+  socket.on(notificationEvent, (notification) => {
+    if (!notification) return;
+
+    // Prepend incoming notification into all cached list variants
+    queryClient.setQueriesData(
+      { queryKey: queryKeys.notifications.all },
+      (old) => {
+        if (!old) return old;
+        const incomingId = notification.id || notification._id;
+
+        if (Array.isArray(old)) {
+          if (old.some((n) => (n.id || n._id) === incomingId)) return old;
+          return [notification, ...old];
+        }
+
+        if (Array.isArray(old.notifications)) {
+          if (old.notifications.some((n) => (n.id || n._id) === incomingId)) {
+            return old;
+          }
+          return {
+            ...old,
+            notifications: [notification, ...old.notifications],
+          };
+        }
+
+        return old;
+      }
+    );
+
+    // Increment unread notification badge count
+    queryClient.setQueryData(queryKeys.notifications.unreadCount(), (old) => {
+      const prev = typeof old === "number" ? old : Number(old?.unreadCount ?? 0);
+      const next = prev + 1;
+      return typeof old === "object" && old !== null
+        ? { ...old, unreadCount: next }
+        : { unreadCount: next };
+    });
+
+    if (notification.title) {
+      toast.info(notification.title, {
+        description: notification.body || undefined,
+      });
+    }
+  });
+
+  const SETTINGS_SYNC_EVENTS = [
+    SOCKET_EVENTS.SETTINGS_SYNC || "settings:sync",
+    SOCKET_EVENTS.SETTINGS_RESET || "settings:reset",
+  ];
+  const handleSettingsSync = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.settings.details() });
+  };
+  SETTINGS_SYNC_EVENTS.forEach((eventName) => {
+    socket.on(eventName, handleSettingsSync);
+  });
+  socket._settingsSyncEvents = SETTINGS_SYNC_EVENTS;
 }
 
 /**
- * Removes all domain listeners from the socket instance.
- * @param {import("socket.io-client").Socket} socket
+- Removes all domain listeners from the socket instance.
+- @param {import("socket.io-client").Socket} socket
  */
 export function unregisterSocketHandlers(socket) {
   if (!socket) return;
@@ -176,4 +267,13 @@ export function unregisterSocketHandlers(socket) {
   socket.off(SOCKET_EVENTS.MESSAGE_REACTION);
   socket.off(SOCKET_EVENTS.SESSION_REVOKED);
   socket.off(SOCKET_EVENTS.SOCKET_RATE_LIMITED);
+  socket.off(SOCKET_EVENTS.NOTIFICATION_NEW || "notification:new");
+
+  if (Array.isArray(socket._settingsSyncEvents)) {
+    socket._settingsSyncEvents.forEach((eventName) => socket.off(eventName));
+  }
+
+  if (Array.isArray(socket._groupSyncEvents)) {
+    socket._groupSyncEvents.forEach((eventName) => socket.off(eventName));
+  }
 }
