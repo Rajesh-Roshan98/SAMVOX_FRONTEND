@@ -1,0 +1,338 @@
+/**
+ * Master Group Community & Role-Based Access Control (RBAC) Hook
+ * Manages group metadata queries, derived permission flags, and synchronized mutations.
+ */
+
+import { useMemo } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { groupApi } from "../api/groupApi";
+import { uploadApi } from "@/services/api/uploadApi";
+import { authStore } from "@/features/auth/store/authStore";
+import { chatStore } from "@/features/chat/store/chatStore";
+import { queryKeys } from "@/constants/queryKeys";
+import { ROUTES } from "@/constants/routes";
+
+export function useGroup(groupId = null) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const currentUserId = authStore((state) => state.user?.id || state.user?._id);
+
+  // 1. FETCH GROUP DETAILS
+  const {
+    data: rawGroup,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.groups.detail(groupId),
+    queryFn: () => groupApi.getGroupById(groupId),
+    enabled: Boolean(groupId),
+    staleTime: 1000 * 60,
+  });
+
+  const group = rawGroup?.group || rawGroup || null;
+
+  // 2. DERIVED ROLE & PERMISSION FLAGS
+  const permissions = useMemo(() => {
+    if (!group || !currentUserId) {
+      return {
+        userRole: "member",
+        isCreator: false,
+        isAdmin: false,
+        canEditInfo: false,
+        canAddMembers: false,
+        canShareInvite: false,
+        canSendMessages: true,
+      };
+    }
+
+    const uid = currentUserId.toString();
+    const creatorId = (group.creatorId || group.creator?._id || group.creator || "").toString();
+    const adminIds = Array.isArray(group.admins)
+      ? group.admins.map((a) => (a.id || a._id || a).toString())
+      : [];
+
+    const isCreator = Boolean(creatorId && creatorId === uid);
+    const isAdmin = isCreator || adminIds.includes(uid);
+    const userRole = isCreator ? "creator" : isAdmin ? "admin" : "member";
+
+    return {
+      userRole,
+      isCreator,
+      isAdmin,
+      canEditInfo: isAdmin || Boolean(group.allowMemberEditInfo),
+      canAddMembers: isAdmin || Boolean(group.allowMemberAdd),
+      canShareInvite: isAdmin || Boolean(group.allowMemberInvite),
+      canSendMessages: isAdmin || group.allowMemberSendMessages !== false,
+    };
+  }, [group, currentUserId]);
+
+  // Shared cache synchronization helper
+  const syncGroupCaches = (targetGroupId = groupId) => {
+    if (targetGroupId) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(targetGroupId) });
+    }
+    queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+  };
+
+  // 3. CREATE GROUP (+ OPTIONAL ICON UPLOAD)
+  const createGroupMutation = useMutation({
+    mutationFn: async ({ iconFile = null, ...groupPayload }) => {
+      const created = await groupApi.createGroup(groupPayload);
+      const createdGroup = created?.group || created;
+      const newId = createdGroup?.id || createdGroup?._id;
+
+      if (iconFile && newId) {
+        try {
+          const uploaded = await uploadApi.uploadGroupIcon(newId, iconFile);
+          return uploaded?.group || uploaded || createdGroup;
+        } catch {
+          toast.warning("Group created, but icon upload failed.");
+        }
+      }
+      return createdGroup;
+    },
+    onSuccess: (createdGroup) => {
+      const newId = createdGroup?.id || createdGroup?._id;
+      syncGroupCaches(newId);
+      toast.success("Group Created", {
+        description: `"${createdGroup?.name || "Group"}" is ready.`,
+      });
+    },
+    onError: (err) => {
+      toast.error("Failed to Create Group", { description: err.message });
+    },
+  });
+
+  // 4. UPDATE GROUP METADATA (Name, Description, Visibility)
+  const updateGroupMutation = useMutation({
+    mutationFn: (payload) => groupApi.updateGroup(groupId, payload),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success("Group info updated");
+    },
+    onError: (err) => {
+      toast.error("Update Failed", { description: err.message });
+    },
+  });
+
+  // 5. UPLOAD GROUP ICON
+  const uploadIconMutation = useMutation({
+    mutationFn: (file) => uploadApi.uploadGroupIcon(groupId, file),
+    onSuccess: () => {
+      syncGroupCaches(groupId);
+      toast.success("Group icon updated");
+    },
+    onError: (err) => {
+      toast.error("Icon Upload Failed", { description: err.message });
+    },
+  });
+
+  // 6. UPDATE GROUP SETTINGS (Permission Toggles)
+  const updateSettingsMutation = useMutation({
+    mutationFn: (settingsPayload) => groupApi.updateGroupSettings(groupId, settingsPayload),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success("Group permissions updated");
+    },
+    onError: (err) => {
+      toast.error("Permission Update Failed", { description: err.message });
+    },
+  });
+
+  // 7. MEMBER & ROLE MUTATIONS
+  const addMembersMutation = useMutation({
+    mutationFn: (userIds) => groupApi.addMembers(groupId, userIds),
+    onSuccess: (updated, userIds) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success(
+        userIds.length === 1 ? "Member added to group" : `${userIds.length} members added`
+      );
+    },
+    onError: (err) => {
+      toast.error("Unable to Add Members", { description: err.message });
+    },
+  });
+
+  const removeMemberMutation = useMutation({
+    mutationFn: (userId) => groupApi.removeMember(groupId, userId),
+    onSuccess: () => {
+      syncGroupCaches(groupId);
+      toast.success("Member removed from group");
+    },
+    onError: (err) => {
+      toast.error("Unable to Remove Member", { description: err.message });
+    },
+  });
+
+  const promoteAdminMutation = useMutation({
+    mutationFn: (userId) => groupApi.promoteAdmin(groupId, userId),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success("Promoted to Group Admin");
+    },
+    onError: (err) => {
+      toast.error("Promotion Failed", { description: err.message });
+    },
+  });
+
+  const demoteAdminMutation = useMutation({
+    mutationFn: (userId) => groupApi.demoteAdmin(groupId, userId),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success("Admin demoted to Member");
+    },
+    onError: (err) => {
+      toast.error("Demotion Failed", { description: err.message });
+    },
+  });
+
+  const transferOwnershipMutation = useMutation({
+    mutationFn: (newOwnerId) => groupApi.transferOwnership(groupId, newOwnerId),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success("Group ownership transferred");
+    },
+    onError: (err) => {
+      toast.error("Ownership Transfer Failed", { description: err.message });
+    },
+  });
+
+  // 8. INVITE LINK & JOIN REQUEST MUTATIONS
+  const generateInviteMutation = useMutation({
+    mutationFn: () => groupApi.generateInviteLink(groupId),
+    onSuccess: (res) => {
+      const code = res?.inviteCode || res;
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), (old) =>
+        old ? { ...old, inviteCode: code } : old
+      );
+      toast.success("Invite link generated");
+    },
+    onError: (err) => {
+      toast.error("Invite Generation Failed", { description: err.message });
+    },
+  });
+
+  const revokeInviteMutation = useMutation({
+    mutationFn: () => groupApi.revokeInviteLink(groupId),
+    onSuccess: () => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), (old) =>
+        old ? { ...old, inviteCode: null } : old
+      );
+      toast.success("Invite link revoked");
+    },
+    onError: (err) => {
+      toast.error("Revoke Failed", { description: err.message });
+    },
+  });
+
+  const joinViaInviteMutation = useMutation({
+    mutationFn: (inviteCode) => groupApi.joinViaInvite(inviteCode),
+    onSuccess: (joinedGroup) => {
+      const joinedId = joinedGroup?.id || joinedGroup?._id;
+      syncGroupCaches(joinedId);
+      toast.success(`Joined ${joinedGroup?.name || "group"}`);
+    },
+    onError: (err) => {
+      toast.error("Unable to Join Group", { description: err.message });
+    },
+  });
+
+  const approveRequestMutation = useMutation({
+    mutationFn: (userId) => groupApi.approveRequest(groupId, userId),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
+      syncGroupCaches(groupId);
+      toast.success("Join request approved");
+    },
+    onError: (err) => {
+      toast.error("Approval Failed", { description: err.message });
+    },
+  });
+
+  const rejectRequestMutation = useMutation({
+    mutationFn: (userId) => groupApi.rejectRequest(groupId, userId),
+    onSuccess: () => {
+      syncGroupCaches(groupId);
+      toast.success("Join request declined");
+    },
+    onError: (err) => {
+      toast.error("Decline Failed", { description: err.message });
+    },
+  });
+
+  // 9. LEAVE & DELETE GROUP
+  const leaveGroupMutation = useMutation({
+    mutationFn: () => groupApi.leaveGroup(groupId),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: queryKeys.groups.detail(groupId) });
+      syncGroupCaches();
+      chatStore.getState().setActiveChatId(null);
+      toast.success("You left the group");
+      navigate(ROUTES.CHAT.BASE);
+    },
+    onError: (err) => {
+      toast.error("Unable to Leave Group", { description: err.message });
+    },
+  });
+
+  const deleteGroupMutation = useMutation({
+    mutationFn: () => groupApi.deleteGroup(groupId),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: queryKeys.groups.detail(groupId) });
+      syncGroupCaches();
+      chatStore.getState().setActiveChatId(null);
+      toast.success("Group permanently deleted");
+      navigate(ROUTES.CHAT.BASE);
+    },
+    onError: (err) => {
+      toast.error("Unable to Delete Group", { description: err.message });
+    },
+  });
+
+  return {
+    group,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+    ...permissions,
+    // Mutations
+    createGroup: createGroupMutation.mutateAsync,
+    isCreatingGroup: createGroupMutation.isPending,
+    updateGroupInfo: updateGroupMutation.mutateAsync,
+    isUpdatingGroup: updateGroupMutation.isPending,
+    uploadGroupIcon: uploadIconMutation.mutateAsync,
+    isUploadingIcon: uploadIconMutation.isPending,
+    updateGroupSettings: updateSettingsMutation.mutateAsync,
+    isUpdatingSettings: updateSettingsMutation.isPending,
+    addMembers: addMembersMutation.mutateAsync,
+    isAddingMembers: addMembersMutation.isPending,
+    removeMember: removeMemberMutation.mutateAsync,
+    promoteAdmin: promoteAdminMutation.mutateAsync,
+    demoteAdmin: demoteAdminMutation.mutateAsync,
+    transferOwnership: transferOwnershipMutation.mutateAsync,
+    generateInviteLink: generateInviteMutation.mutateAsync,
+    isGeneratingInvite: generateInviteMutation.isPending,
+    revokeInviteLink: revokeInviteMutation.mutateAsync,
+    joinViaInvite: joinViaInviteMutation.mutateAsync,
+    approveRequest: approveRequestMutation.mutateAsync,
+    rejectRequest: rejectRequestMutation.mutateAsync,
+    leaveGroup: leaveGroupMutation.mutateAsync,
+    isLeavingGroup: leaveGroupMutation.isPending,
+    deleteGroup: deleteGroupMutation.mutateAsync,
+    isDeletingGroup: deleteGroupMutation.isPending,
+  };
+}
+
+export default useGroup;
