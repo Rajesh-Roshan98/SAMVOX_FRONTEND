@@ -91,6 +91,14 @@ apiClient.interceptors.request.use(
     if (config.method && mutatingMethods.includes(config.method.toLowerCase())) {
       let csrfToken = getCsrfTokenFromCookie();
 
+      // Never bootstrap a fresh guest CSRF token just to probe /auth/refresh-token on cold boot
+      if (!csrfToken && config.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN)) {
+        return Promise.reject({
+          response: { status: HTTP_STATUS.UNAUTHORIZED, data: { message: "No active session." } },
+          config,
+        });
+      }
+
       // If missing on cold boot, attempt quick bootstrap
       if (!csrfToken) {
         csrfToken = await bootstrapCsrf();
@@ -157,9 +165,11 @@ apiClient.interceptors.response.use(
       originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN) ||
       originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REGISTER);
 
-    // Only attempt silent refresh if the user actually had an active session/token
+    // Only attempt silent refresh if the user has an active session/token or CSRF session cookie
     const { refreshToken, accessToken, isAuthenticated } = authStore.getState();
-    const canAttemptRefresh = Boolean(refreshToken || accessToken || isAuthenticated);
+    const canAttemptRefresh = Boolean(
+      refreshToken || accessToken || isAuthenticated || getCsrfTokenFromCookie()
+    );
 
     // Handle 401 Unauthorized token expiration with automatic refresh
     if (

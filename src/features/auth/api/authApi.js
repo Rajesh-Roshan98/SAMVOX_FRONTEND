@@ -119,6 +119,14 @@ export const authApi = {
   },
 
   /**
+   * Silently rotates access token using the HttpOnly refresh cookie.
+   * @returns {Promise<any>}
+   */
+  async refreshToken() {
+    return apiClient.post(API_ENDPOINTS.AUTH.REFRESH_TOKEN, {});
+  },
+
+  /**
    * Retrieves active authenticated user profile.
    * @returns {Promise<any>}
    */

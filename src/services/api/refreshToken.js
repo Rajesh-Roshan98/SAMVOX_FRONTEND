@@ -67,12 +67,7 @@ export async function handleTokenRefresh(error, client) {
     const { refreshToken } = authStore.getState();
     const deviceId = deviceStorage.getOrCreateDeviceId();
 
-    // If no refresh token exists in memory, evict session immediately
-    if (!refreshToken) {
-      throw new Error("No refresh token available");
-    }
-
-    logger.debug("Auth", "Attempting silent token refresh...");
+    logger.debug("Auth", "Attempting silent token refresh via HttpOnly cookie...");
 
     const csrfToken = getCsrfTokenFromCookie(); // 👈 Read active CSRF token
 
@@ -80,7 +75,7 @@ export async function handleTokenRefresh(error, client) {
     const response = await axios.post(
       `${API_BASE_URL}${API_ENDPOINTS.AUTH.REFRESH_TOKEN}`,
       {
-        refreshToken,
+        ...(refreshToken && { refreshToken }),
         deviceId,
       },
       {
@@ -94,10 +89,10 @@ export async function handleTokenRefresh(error, client) {
       }
     );
 
-    // Backend responds with: { success: true, data: { accessToken, refreshToken, user, ... } }
+    // Backend responds with: { success: true, data: { accessToken, csrfToken, ... } }
     const refreshData = response.data?.data || response.data;
     const newAccessToken = refreshData.accessToken;
-    const newRefreshToken = refreshData.refreshToken || refreshToken;
+    const newRefreshToken = refreshData.refreshToken || null;
 
     if (!newAccessToken) {
       throw new Error("Malformed refresh payload: missing accessToken");

@@ -5,7 +5,8 @@
  */
 
 import { lazy, Suspense, useEffect } from "react";
-import { createBrowserRouter, RouterProvider, useNavigate, useRouteError } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, useLocation, useNavigate, useRouteError } from "react-router-dom";
+import { queryClient } from "@/app/providers/QueryProvider";
 import { ROUTES } from "@/constants/routes";
 import { logger } from "@/utils/logger";
 
@@ -72,6 +73,7 @@ function withSuspense(Component) {
 function RootErrorFallback() {
   const error = useRouteError();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (error) {
@@ -79,12 +81,17 @@ function RootErrorFallback() {
     }
   }, [error]);
 
+  const handleInAppRetry = () => {
+    queryClient.resetQueries();
+    navigate(`${location.pathname}${location.search}`, { replace: true });
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[var(--bg-app)]">
       <div className="max-w-md w-full">
         <ErrorState
           error={error?._isParsedApiError ? error : null}
-          onRetry={() => window.location.reload()}
+          onRetry={handleInAppRetry}
           retryLabel="Reload Page"
         />
         <div className="mt-4 flex justify-center">
