@@ -182,8 +182,24 @@ export function ErrorState({
     matchedConfig?.title ||
     (status ? `Error ${status}` : code ? `Error: ${code}` : title);
 
+  const rawMessage = typeof error === "string" ? error : error?.message;
+  const isRawJsException =
+    error instanceof TypeError ||
+    error instanceof SyntaxError ||
+    error instanceof ReferenceError ||
+    error instanceof RangeError ||
+    (typeof rawMessage === "string" &&
+      /(\/src\/|\.jsx?\b|is not iterable|is not a function|Cannot read propert|Cannot set propert|is not defined|Failed to fetch dynamically imported module|Unexpected token)/i.test(
+        rawMessage
+      ));
+
+  const safeErrorMessage =
+    rawMessage && !isRawJsException && (typeof error === "string" || error?._isParsedApiError)
+      ? rawMessage
+      : null;
+
   const dynamicMessage =
-    (typeof error === "string" ? error : error?.message) ||
+    safeErrorMessage ||
     matchedConfig?.message ||
     message;
 

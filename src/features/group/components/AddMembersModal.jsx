@@ -22,11 +22,19 @@ export function AddMembersModal({
   groupId,
   existingMembers = [],
 }) {
+  const [query, setQuery] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
 
-  const { query, setQuery, results, isLoading: isSearching } = useUserSearch({
-    enabled: isOpen,
-  });
+  const {
+    isSearchActive,
+    searchResults,
+    isSearching: isSearchingUsers,
+    recentContacts,
+    isLoadingRecent,
+  } = useUserSearch(query, { enabled: isOpen });
+
+  const results = isSearchActive ? searchResults : recentContacts;
+  const isSearching = isSearchActive ? isSearchingUsers : isLoadingRecent;
   const { addMembers, isAddingMembers } = useGroup(groupId);
 
   useEffect(() => {

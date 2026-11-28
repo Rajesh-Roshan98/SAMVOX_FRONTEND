@@ -59,11 +59,11 @@ export function useNotifications({ isReadFilter } = {}) {
   const markAsReadMutation = useMutation({
     mutationFn: (notificationId) => notificationApi.markAsRead(notificationId),
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all() });
 
       let wasUnread = false;
 
-      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all }, (old) => {
+      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
         if (!old) return old;
         const updateList = (list) =>
           list.map((item) => {
@@ -93,7 +93,7 @@ export function useNotifications({ isReadFilter } = {}) {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
     },
   });
 
@@ -101,9 +101,9 @@ export function useNotifications({ isReadFilter } = {}) {
   const markAllAsReadMutation = useMutation({
     mutationFn: () => notificationApi.markAllAsRead(),
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all() });
 
-      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all }, (old) => {
+      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
         if (!old) return old;
         const markReadList = (list) =>
           list.map((item) => ({
@@ -129,7 +129,7 @@ export function useNotifications({ isReadFilter } = {}) {
       toast.success("All notifications marked as read");
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
     },
   });
 
@@ -137,11 +137,11 @@ export function useNotifications({ isReadFilter } = {}) {
   const deleteNotificationMutation = useMutation({
     mutationFn: (notificationId) => notificationApi.deleteNotification(notificationId),
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all() });
 
       let deletedUnread = false;
 
-      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all }, (old) => {
+      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
         if (!old) return old;
         const filterList = (list) =>
           list.filter((item) => {
@@ -171,7 +171,7 @@ export function useNotifications({ isReadFilter } = {}) {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
     },
   });
 
@@ -179,7 +179,7 @@ export function useNotifications({ isReadFilter } = {}) {
   const clearAllMutation = useMutation({
     mutationFn: () => notificationApi.clearAllNotifications(),
     onSuccess: () => {
-      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all }, (old) => {
+      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
         if (Array.isArray(old)) return [];
         if (old && Array.isArray(old.notifications)) {
           return { ...old, notifications: [] };

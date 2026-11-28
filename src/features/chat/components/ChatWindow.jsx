@@ -48,8 +48,8 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
   const activeChat = cachedChat || fetchedChat?.chat || fetchedChat || null;
   const isGroupChat = Boolean(activeChat?.isGroupChat);
   const targetModel = isGroupChat
-    ? APP_CONSTANTS.TARGET_MODELS.GROUP
-    : APP_CONSTANTS.TARGET_MODELS.CHAT;
+    ? APP_CONSTANTS?.TARGET_MODELS?.GROUP || "Group"
+    : APP_CONSTANTS?.TARGET_MODELS?.CHAT || "Chat";
 
   const { canSendMessages } = useGroup(isGroupChat ? chatId : null);
   const { editMessage } = useMessages(chatId);

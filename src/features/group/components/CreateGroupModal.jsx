@@ -36,6 +36,7 @@ export function CreateGroupModal({ isOpen, onClose }) {
   const fileInputRef = useRef(null);
 
   const [step, setStep] = useState(1);
+  const [query, setQuery] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -48,9 +49,16 @@ export function CreateGroupModal({ isOpen, onClose }) {
   const [allowMemberEditInfo, setAllowMemberEditInfo] = useState(false);
   const [allowMemberSendMessages, setAllowMemberSendMessages] = useState(true);
 
-  const { query, setQuery, results, isLoading: isSearching } = useUserSearch({
-    enabled: isOpen,
-  });
+  const {
+    isSearchActive,
+    searchResults,
+    isSearching: isSearchingUsers,
+    recentContacts,
+    isLoadingRecent,
+  } = useUserSearch(query, { enabled: isOpen });
+
+  const results = isSearchActive ? searchResults : recentContacts;
+  const isSearching = isSearchActive ? isSearchingUsers : isLoadingRecent;
   const { createGroup, isCreatingGroup } = useGroup();
 
   const iconPreviewUrl = useMemo(() => {

@@ -75,7 +75,7 @@ export function useGroup(groupId = null) {
     if (targetGroupId) {
       queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(targetGroupId) });
     }
-    queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.groups.all() });
     queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
   };
 

@@ -62,7 +62,7 @@ export function UserProfileDrawer({
 
   // 1. Public Profile Query
   const { data: profile, isLoading: isLoadingProfile } = useQuery({
-    queryKey: queryKeys.users.detail(userId),
+    queryKey: [...queryKeys.users.all(), "detail", userId],
     queryFn: () => userApi.getPublicProfile(userId),
     enabled: isOpen && Boolean(userId),
     staleTime: 1000 * 60,
@@ -70,7 +70,7 @@ export function UserProfileDrawer({
 
   // 2. Mutual Groups Query
   const { data: mutualGroupsData, isLoading: isLoadingGroups } = useQuery({
-    queryKey: [...queryKeys.users.detail(userId), "mutual-groups"],
+    queryKey: queryKeys.users.mutualGroups(userId),
     queryFn: () => userApi.getMutualGroups(userId, { limit: 10 }),
     enabled: isOpen && Boolean(userId),
     staleTime: 1000 * 60,

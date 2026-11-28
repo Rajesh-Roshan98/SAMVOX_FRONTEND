@@ -1,3 +1,4 @@
+import { isValidElement } from "react";
 import { Inbox } from "lucide-react";
 
 /**
@@ -22,7 +23,13 @@ export function EmptyState({
       className={`flex flex-col items-center justify-center p-8 text-center select-none ${className}`}
     >
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)] shadow-xs mb-4">
-        {Icon && <Icon className="h-7 w-7" aria-hidden="true" />}
+        {Icon ? (
+          isValidElement(Icon) ? (
+            Icon
+          ) : (
+            <Icon className="h-7 w-7" aria-hidden="true" />
+          )
+        ) : null}
       </div>
 
       <h3 className="text-sm font-bold tracking-tight text-[var(--text-primary)]">

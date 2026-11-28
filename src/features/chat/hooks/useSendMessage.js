@@ -24,7 +24,10 @@ function resolveMessageTypeFromFile(file, isVoice = false) {
   return "document";
 }
 
-export function useSendMessage(targetId, targetModel = APP_CONSTANTS.TARGET_MODELS.CHAT) {
+export function useSendMessage(
+  targetId,
+  targetModel = APP_CONSTANTS?.TARGET_MODELS?.CHAT || "Chat"
+) {
   const queryClient = useQueryClient();
   const currentUser = authStore((state) => state.user);
   const queryKey = queryKeys.messages.infinite(targetId);

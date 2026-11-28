@@ -26,7 +26,8 @@ function extractUserList(response) {
 export function useUserSearch(searchTerm = "", options = {}) {
   const { enabled = true } = options;
   const queryClient = useQueryClient();
-  const debouncedQuery = useDebounce(searchTerm, 300);
+  const safeSearchTerm = typeof searchTerm === "string" ? searchTerm : "";
+  const debouncedQuery = useDebounce(safeSearchTerm, 300);
   const trimmedQuery = debouncedQuery.trim();
   const minLength = APP_CONSTANTS?.VALIDATION?.USER_SEARCH_MIN_LENGTH || 2;
   const isSearchActive = enabled && trimmedQuery.length >= minLength;
@@ -42,7 +43,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
 
   // 2. RECENT CONTACTS FALLBACK (When modal opens with < 2 chars)
   const recentContactsQuery = useQuery({
-    queryKey: [...queryKeys.users.all, "recent-contacts"],
+    queryKey: queryKeys.users.recentContacts(10),
     queryFn: () => userApi.getRecentContacts({ limit: 10 }),
     enabled: enabled && !isSearchActive,
     staleTime: 1000 * 60 * 2,
@@ -51,7 +52,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
 
   // 3. SUGGESTED USERS FALLBACK
   const suggestedUsersQuery = useQuery({
-    queryKey: [...queryKeys.users.all, "suggestions"],
+    queryKey: queryKeys.users.suggestions(10),
     queryFn: () => userApi.getSuggestedUsers({ limit: 10 }),
     enabled: enabled && !isSearchActive,
     staleTime: 1000 * 60 * 5,
@@ -63,7 +64,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
     mutationFn: (userId) => userApi.blockUser(userId),
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(userId) });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
       toast.success("User Blocked", {
         description: "You will no longer receive direct messages from this user.",
       });
@@ -77,7 +78,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
     mutationFn: (userId) => userApi.unblockUser(userId),
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(userId) });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
       toast.success("User Unblocked", {
         description: "Direct messaging has been restored.",
       });
@@ -91,7 +92,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
     mutationFn: (userId) => userApi.muteUser(userId),
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(userId) });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
       toast.success("Notifications Muted");
     },
     onError: (err) => {
@@ -103,7 +104,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
     mutationFn: (userId) => userApi.unmuteUser(userId),
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(userId) });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
       toast.success("Notifications Unmuted");
     },
     onError: (err) => {
