@@ -103,6 +103,13 @@ export function useNotifications({ isReadFilter } = {}) {
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: queryKeys.notifications.all() });
 
+      const previousLists = queryClient.getQueriesData({
+        queryKey: queryKeys.notifications.all(),
+      });
+      const previousUnread = queryClient.getQueryData(
+        queryKeys.notifications.unreadCount()
+      );
+
       queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
         if (!old) return old;
         const markReadList = (list) =>
@@ -124,9 +131,27 @@ export function useNotifications({ isReadFilter } = {}) {
           ? { ...old, unreadCount: 0 }
           : { unreadCount: 0 }
       );
+
+      return { previousLists, previousUnread };
     },
     onSuccess: () => {
       toast.success("All notifications marked as read");
+    },
+    onError: (err, _, context) => {
+      if (context?.previousLists) {
+        context.previousLists.forEach(([key, data]) => {
+          queryClient.setQueryData(key, data);
+        });
+      }
+      if (context?.previousUnread !== undefined) {
+        queryClient.setQueryData(
+          queryKeys.notifications.unreadCount(),
+          context.previousUnread
+        );
+      }
+      toast.error("Failed to Mark All as Read", {
+        description: err?.message || "Could not update notifications.",
+      });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });

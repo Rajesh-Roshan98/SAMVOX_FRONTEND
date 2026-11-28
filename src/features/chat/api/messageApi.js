@@ -21,10 +21,15 @@ export const messageApi = {
       { params: { page, limit } }
     );
 
-    // Normalize PaginationService.formatPaginatedResponse envelope
-    const messages = Array.isArray(response)
+    // Normalize PaginationService.formatPaginatedResponse envelope (handles nested data.data safely)
+    const rawMessages = Array.isArray(response)
       ? response
-      : response?.data || response?.messages || response?.items || [];
+      : Array.isArray(response?.data)
+      ? response.data
+      : Array.isArray(response?.data?.data)
+      ? response.data.data
+      : response?.messages || response?.items || [];
+    const messages = Array.isArray(rawMessages) ? rawMessages : [];
 
     const pagination = response?.pagination || {};
     const hasMore =

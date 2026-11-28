@@ -44,7 +44,8 @@ export function useMessages(targetId) {
     const flattened = [];
 
     data.pages.forEach((page) => {
-      (page?.messages || []).forEach((msg) => {
+      const pageMessages = Array.isArray(page?.messages) ? page.messages : [];
+      pageMessages.forEach((msg) => {
         const id = getMessageId(msg);
         if (id && !seenIds.has(id)) {
           seenIds.add(id);
@@ -66,7 +67,7 @@ export function useMessages(targetId) {
         ...oldData,
         pages: oldData.pages.map((page) => ({
           ...page,
-          messages: (page.messages || []).map((msg) =>
+          messages: (Array.isArray(page?.messages) ? page.messages : []).map((msg) =>
             getMessageId(msg) === messageId ? updater(msg) : msg
           ),
         })),

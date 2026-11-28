@@ -53,7 +53,7 @@ export const notificationApi = {
    */
   async markAllAsRead(category = null) {
     const params = category ? { category } : undefined;
-    return apiClient.patch(`${API_ENDPOINTS.NOTIFICATIONS.BASE}/read-all`, null, {
+    return apiClient.patch(`${API_ENDPOINTS.NOTIFICATIONS.BASE}/read-all`, {}, {
       params,
     });
   },
