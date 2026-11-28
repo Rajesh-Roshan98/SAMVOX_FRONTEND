@@ -19,8 +19,8 @@ export const queryKeys = Object.freeze({
   // Multi-Device Sessions
   sessions: {
     all: () => ["sessions"],
-    list: () => ["sessions", "list"],
-    current: () => ["sessions", "current"],
+    list: (userId) => ["sessions", "list", userId],
+    current: (userId) => ["sessions", "current", userId],
   },
 
   // User Discovery & Relations

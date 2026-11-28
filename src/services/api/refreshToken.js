@@ -6,6 +6,7 @@
 import axios from "axios";
 import { API_BASE_URL, API_ENDPOINTS } from "@/constants/apiConstants";
 import { authStore } from "@/features/auth/store/authStore";
+import { queryClient } from "@/app/providers/QueryProvider";
 import { deviceStorage } from "@/services/storage/deviceStorage";
 import { getCsrfTokenFromCookie } from "@/services/api/apiClient";
 import { socketClient } from "@/services/socket/socketClient";
@@ -43,6 +44,7 @@ export async function handleTokenRefresh(error, client) {
   // Prevent infinite loops if the refresh request itself fails with 401
   if (originalRequest.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN)) {
     authStore.getState().logout();
+    queryClient.clear();
     return Promise.reject(error);
   }
 
@@ -131,8 +133,9 @@ export async function handleTokenRefresh(error, client) {
     // Notify all queued callers of the failure
     processQueue(refreshError, null);
 
-    // Wipe store and clear session
+    // Wipe store, purge cached queries, and clear session
     authStore.getState().logout();
+    queryClient.clear();
 
     return Promise.reject(refreshError);
   } finally {

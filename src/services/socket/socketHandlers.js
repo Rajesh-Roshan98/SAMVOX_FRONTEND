@@ -145,8 +145,14 @@ export function registerSocketHandlers(socket, queryClient) {
       queryClient.clear();
       window.location.assign("/login");
     } else {
-      // Invalidate active session management list
-      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list() });
+      // Invalidate active session management list for the current user
+      const activeUser = authStore.getState().user;
+      const activeUserId = activeUser?.id || activeUser?._id || null;
+      queryClient.invalidateQueries({
+        queryKey: activeUserId
+          ? queryKeys.sessions.list(activeUserId)
+          : queryKeys.sessions.all(),
+      });
     }
   };
 
@@ -181,7 +187,7 @@ export function registerSocketHandlers(socket, queryClient) {
         queryKey: queryKeys.groups.detail(targetGroupId),
       });
     }
-    queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.groups.all() });
     queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
   };
 
@@ -200,7 +206,7 @@ export function registerSocketHandlers(socket, queryClient) {
 
     // Prepend incoming notification into all cached list variants
     queryClient.setQueriesData(
-      { queryKey: queryKeys.notifications.all },
+      { queryKey: queryKeys.notifications.all() },
       (old) => {
         if (!old) return old;
         const incomingId = notification.id || notification._id;

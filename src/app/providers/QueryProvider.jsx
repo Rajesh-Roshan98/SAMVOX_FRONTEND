@@ -3,7 +3,6 @@
  * Enforces production cache durations and blocks retries on 4xx client errors.
  */
 
-import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { logger } from "@/utils/logger";
 
@@ -44,10 +43,9 @@ function createQueryClient() {
   });
 }
 
-export function QueryProvider({ children }) {
-  // Instantiate QueryClient once per component tree lifecycle
-  const [queryClient] = useState(() => createQueryClient());
+export const queryClient = createQueryClient();
 
+export function QueryProvider({ children }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}

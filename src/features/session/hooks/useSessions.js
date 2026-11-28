@@ -14,7 +14,9 @@ import { ROUTES } from "@/constants/routes";
 export function useSessions() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const user = authStore((state) => state.user);
   const clearAuth = authStore((state) => state.logout);
+  const userId = user?.id || user?._id || null;
 
   // 1. QUERY: ACTIVE SESSIONS DIRECTORY
   const {
@@ -24,8 +26,9 @@ export function useSessions() {
     error: sessionsError,
     refetch: refetchSessions,
   } = useQuery({
-    queryKey: queryKeys.sessions.list(),
+    queryKey: queryKeys.sessions.list(userId),
     queryFn: () => sessionApi.getActiveSessions(),
+    enabled: Boolean(userId),
     staleTime: 1000 * 30, // 30 seconds fresh cache
     refetchOnWindowFocus: true, // Refresh list when user returns to window
     select: (responseData) => {
@@ -51,7 +54,7 @@ export function useSessions() {
     mutationFn: ({ sessionId }) => sessionApi.revokeSession(sessionId),
     onSuccess: (_, variables) => {
       // Invalidate and refetch session list
-      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list(userId) });
 
       // Check if user manually revoked their current active device
       if (variables?.isCurrent) {
@@ -79,7 +82,7 @@ export function useSessions() {
   const revokeOthersMutation = useMutation({
     mutationFn: () => sessionApi.revokeOtherSessions(),
     onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list(userId) });
       toast.success("Other Devices Disconnected", {
         description: response?.message || "All other active sessions have been logged out.",
       });
