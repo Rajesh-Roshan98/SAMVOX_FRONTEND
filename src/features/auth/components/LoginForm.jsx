@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { User, Lock } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { Input } from "@/components/common/Input";
 import { PasswordInput } from "@/components/common/PasswordInput";
 import { Button } from "@/components/common/Button";
+import { PENDING_VERIFY_EMAIL_KEY } from "./VerifyEmailForm";
 
 export function LoginForm() {
+  const navigate = useNavigate();
   const { login, isLoggingIn } = useAuth();
   const [formData, setFormData] = useState({
     identifier: "",
@@ -35,6 +37,20 @@ export function LoginForm() {
     }
   };
 
+  const handleGoToVerifyEmail = () => {
+    const trimmedIdentifier = formData.identifier.trim();
+    const isEmail = trimmedIdentifier.includes("@");
+    if (isEmail) {
+      sessionStorage.setItem(PENDING_VERIFY_EMAIL_KEY, trimmedIdentifier);
+    }
+    navigate(
+      isEmail
+        ? `${ROUTES.AUTH.VERIFY_EMAIL}?email=${encodeURIComponent(trimmedIdentifier)}`
+        : ROUTES.AUTH.VERIFY_EMAIL,
+      isEmail ? { state: { email: trimmedIdentifier } } : undefined
+    );
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -42,7 +58,9 @@ export function LoginForm() {
     try {
       await login(formData);
     } catch (err) {
-      if (err?.code === "AUTH_007" || err?.code === "AUTH_008" || err?.code === "AUTH_004") {
+      if (err?.code === "EMAIL_NOT_VERIFIED") {
+        handleGoToVerifyEmail();
+      } else if (err?.code === "INVALID_CREDENTIALS" || err?.code === "ACCOUNT_LOCKED") {
         setFieldErrors({ identifier: err.message });
       }
     }

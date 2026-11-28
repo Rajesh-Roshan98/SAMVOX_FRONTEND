@@ -57,6 +57,12 @@ export const APP_CONSTANTS = {
   CHAT: {
     MAX_PINNED_CHATS: 5,
   },
+  TARGET_MODELS: {
+    CHAT: "Chat",
+    GROUP: "Group",
+    USER: "User",
+    MESSAGE: "Message",
+  },
 };
 
 /**

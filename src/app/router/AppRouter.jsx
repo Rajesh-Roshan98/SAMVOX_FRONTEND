@@ -4,9 +4,10 @@
  * Preserves custom theme tokens and branded chunk loaders.
  */
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { createBrowserRouter, RouterProvider, useNavigate, useRouteError } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
+import { logger } from "@/utils/logger";
 
 // ==========================================
 // 1. Common UI Fallbacks
@@ -34,6 +35,7 @@ import ProtectedRoute from "./ProtectedRoute";
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+const VerifyEmailPage = lazy(() => import("@/pages/VerifyEmailPage"));
 const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
 const ChatPage = lazy(() => import("@/pages/ChatPage"));
@@ -71,11 +73,17 @@ function RootErrorFallback() {
   const error = useRouteError();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (error) {
+      logger.error("AppRouter", "Route boundary caught unhandled error", error);
+    }
+  }, [error]);
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[var(--bg-app)]">
       <div className="max-w-md w-full">
         <ErrorState
-          error={error}
+          error={error?._isParsedApiError ? error : null}
           onRetry={() => window.location.reload()}
           retryLabel="Reload Page"
         />
@@ -125,6 +133,10 @@ const router = createBrowserRouter([
           {
             path: ROUTES.AUTH.REGISTER,
             element: withSuspense(RegisterPage),
+          },
+          {
+            path: ROUTES.AUTH.VERIFY_EMAIL,
+            element: withSuspense(VerifyEmailPage),
           },
           {
             path: ROUTES.AUTH.FORGOT_PASSWORD,

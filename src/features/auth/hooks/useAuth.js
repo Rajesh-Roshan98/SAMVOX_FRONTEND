@@ -39,6 +39,12 @@ export function useAuth() {
       navigate(ROUTES.CHAT.BASE, { replace: true });
     },
     onError: (error) => {
+      if (error?.code === "EMAIL_NOT_VERIFIED") {
+        toast.info("Email verification required", {
+          description: "Please enter the 6-digit code sent to your email to activate your account.",
+        });
+        return;
+      }
       toast.error(getAuthErrorTitle(error, "Authentication failed"), {
         description: error.message || "Invalid credentials provided.",
       });
@@ -49,8 +55,8 @@ export function useAuth() {
   const registerMutation = useMutation({
     mutationFn: (userData) => authApi.register(userData),
     onSuccess: (data) => {
-      toast.success("Account created successfully!", {
-        description: data?.message || "Please enter the verification code sent to your email.",
+      toast.success("Verification code sent!", {
+        description: data?.message || "Enter the 6-digit code sent to your email to verify your account.",
       });
     },
     onError: (error) => {

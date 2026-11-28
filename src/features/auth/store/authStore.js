@@ -45,7 +45,8 @@ export const authStore = create(
         const { user, tokens, session } = payload;
         const accessToken = tokens?.accessToken || null;
         const refreshToken = tokens?.refreshToken || null;
-        const sessionId = session?._id ? session._id.toString() : null;
+        const rawSessionId = session?.id || session?._id || null;
+        const sessionId = rawSessionId ? rawSessionId.toString() : null;
 
         logger.debug("AuthStore", `Setting active session for user: ${user?.username || user?._id}`);
 

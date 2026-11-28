@@ -39,23 +39,29 @@ async function bootstrap() {
     logger.warn("Bootstrap", "Backend configuration unreachable. Operating with local baseline defaults.", error?.message);
   }
 
-  // Probe active hardware session via canonical apiClient
-  try {
-    const userProfile = await apiClient.get(API_ENDPOINTS.PROFILE.ME);
-    if (userProfile) {
-      authStore.getState().setUser(userProfile);
+  // Probe active hardware session only if an in-memory token exists
+  const { accessToken, refreshToken } = authStore.getState();
+
+  if (accessToken || refreshToken) {
+    try {
+      const userProfile = await apiClient.get(API_ENDPOINTS.PROFILE.ME);
+      if (userProfile) {
+        authStore.getState().setUser(userProfile);
+      }
+    } catch (authError) {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        authStore.getState().setClientOffline(true);
+        logger.warn("Bootstrap", "Client offline during session hydration. Preserving session intent.");
+      } else if (authError?.code === "SERVICE_UNREACHABLE" || (!authError?.response && authError?.request)) {
+        authStore.getState().setServerUnreachable(true);
+        logger.warn("Bootstrap", "Backend unreachable during session hydration. Preserving session intent.");
+      } else {
+        logger.debug("Bootstrap", "No active hardware session discovered on cold boot:", authError?.message);
+      }
+    } finally {
+      authStore.getState().setInitializing(false);
     }
-  } catch (authError) {
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
-      authStore.getState().setClientOffline(true);
-      logger.warn("Bootstrap", "Client offline during session hydration. Preserving session intent.");
-    } else if (authError?.code === "SERVICE_UNREACHABLE" || (!authError?.response && authError?.request)) {
-      authStore.getState().setServerUnreachable(true);
-      logger.warn("Bootstrap", "Backend unreachable during session hydration. Preserving session intent.");
-    } else {
-      logger.debug("Bootstrap", "No active hardware session discovered on cold boot:", authError?.message);
-    }
-  } finally {
+  } else {
     authStore.getState().setInitializing(false);
   }
 
