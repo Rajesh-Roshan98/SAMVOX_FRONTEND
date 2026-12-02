@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="samvoxGrad" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#samvoxGrad)" />
+  <path d="M84 42C84 35 76 30 64 30C50 30 42 37 42 46C42 56 53 60 66 63C79 66 86 71 86 81C86 91 77 98 63 98C50 98 41 92 40 84" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="92" cy="36" r="6" fill="#5eead4" />
+</svg>

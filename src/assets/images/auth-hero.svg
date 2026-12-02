@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" fill="none">
+  <defs>
+    <linearGradient id="authShield" x1="90" y1="30" x2="230" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect x="24" y="20" width="272" height="180" rx="24" fill="#0f172a" fill-opacity="0.06" />
+  <path d="M160 36L218 60V108C218 147 193 176 160 188C127 176 102 147 102 108V60L160 36Z" fill="url(#authShield)" />
+  <path d="M138 112L153 127L184 94" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="42" y="72" width="52" height="30" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2" />
+  <rect x="226" y="118" width="52" height="30" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="2" />
+</svg>

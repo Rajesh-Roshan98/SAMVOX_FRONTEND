@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" width="120" height="96" fill="none">
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" repeatCount="indefinite" />
+    <rect x="16" y="18" width="56" height="34" rx="12" fill="#0d9488" fill-opacity="0.16" stroke="#0d9488" stroke-width="2" />
+    <circle cx="33" cy="35" r="3" fill="#0d9488" />
+    <circle cx="44" cy="35" r="3" fill="#0d9488" />
+    <circle cx="55" cy="35" r="3" fill="#0d9488" />
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" dur="3s" repeatCount="indefinite" />
+    <rect x="48" y="44" width="56" height="34" rx="12" fill="#4f46e5" fill-opacity="0.14" stroke="#4f46e5" stroke-width="2" />
+    <rect x="60" y="57" width="32" height="3.5" rx="1.75" fill="#4f46e5" />
+    <rect x="60" y="64" width="20" height="3.5" rx="1.75" fill="#4f46e5" fill-opacity="0.65" />
+  </g>
+</svg>

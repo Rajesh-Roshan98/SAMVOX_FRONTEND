@@ -4,6 +4,8 @@
  * so all frontend utilities, stores, and contract tests run cleanly in Node or JSDOM.
  */
 
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
 // 1. In-memory Web Storage polyfill for Node environments
@@ -91,5 +93,8 @@ if (typeof globalThis.IntersectionObserver === "undefined") {
 }
 
 afterEach(() => {
+  cleanup();
   vi.clearAllMocks();
+  globalThis.localStorage?.clear?.();
+  globalThis.sessionStorage?.clear?.();
 });
