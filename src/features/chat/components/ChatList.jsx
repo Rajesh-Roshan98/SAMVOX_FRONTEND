@@ -5,6 +5,7 @@
 
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { MessageSquare, Archive, Search } from "lucide-react";
 import { ChatItem } from "./ChatItem";
 import { ChatSkeleton } from "./ChatSkeleton";
@@ -15,6 +16,7 @@ import { useChats, getChatId } from "../hooks/useChats";
 import { ROUTES } from "@/constants/routes";
 
 export function ChatList({ onOpenNewChat }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const activeChatId = chatStore((state) => state.activeChatId);
   const setActiveChatId = chatStore((state) => state.setActiveChatId);
@@ -78,8 +80,8 @@ export function ChatList({ onOpenNewChat }) {
         <div className="p-6">
           <EmptyState
             icon={<Search className="w-6 h-6" />}
-            title="No matching chats"
-            description={`No conversations matched "${searchQuery.trim()}".`}
+            title={t("chat.sidebar.noSearchResults")}
+            description={t("chat.sidebar.noChatsDesc")}
           />
         </div>
       );

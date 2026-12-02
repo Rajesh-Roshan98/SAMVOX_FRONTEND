@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Modal } from "./Modal";
 import { Button } from "./Button";
 import { AlertTriangle } from "lucide-react";
@@ -18,13 +19,18 @@ export function ConfirmDialog({
   isOpen,
   onClose,
   onConfirm,
-  title = "Are you sure?",
-  message = "This action cannot be undone.",
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
   isDestructive = false,
   isLoading = false,
 }) {
+  const { t } = useTranslation();
+  const resolvedTitle = title ?? t("common.confirmTitle");
+  const resolvedMessage = message ?? t("common.confirmTitle");
+  const resolvedConfirm = confirmLabel ?? t("common.confirm");
+  const resolvedCancel = cancelLabel ?? t("common.cancel");
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm" showClose={!isLoading}>
       <div className="flex flex-col items-center text-center">
@@ -35,11 +41,11 @@ export function ConfirmDialog({
         )}
 
         <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          {title}
+          {resolvedTitle}
         </h3>
 
         <p className="mt-1.5 text-xs text-[var(--text-muted)] leading-relaxed">
-          {message}
+          {resolvedMessage}
         </p>
 
         <div className="mt-5 flex w-full items-center justify-end gap-2">
@@ -51,7 +57,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             className="flex-1"
           >
-            {cancelLabel}
+            {resolvedCancel}
           </Button>
 
           <Button
@@ -62,7 +68,7 @@ export function ConfirmDialog({
             isLoading={isLoading}
             className="flex-1"
           >
-            {confirmLabel}
+            {resolvedConfirm}
           </Button>
         </div>
       </div>

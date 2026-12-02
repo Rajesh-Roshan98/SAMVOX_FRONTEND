@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 
 /**
@@ -23,6 +24,7 @@ export function Modal({
   showClose = true,
   className = "",
 }) {
+  const { t } = useTranslation();
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close dialog"
+              aria-label={t("common.closeDialog")}
               className="rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-primary)]"
             >
               <X className="h-4 w-4" />

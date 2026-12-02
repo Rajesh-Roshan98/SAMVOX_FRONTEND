@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Mail, ArrowLeft } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -8,6 +9,7 @@ import { Button } from "@/components/common/Button";
 import { validators } from "@/utils/validators";
 
 export function ForgotPasswordForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { forgotPassword, isSendingRecovery } = useAuth();
   const [email, setEmail] = useState("");
@@ -32,14 +34,14 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-        Enter the email address tied to your account. We will issue a 6-digit numeric recovery verification code.
+        {t("auth.forgotPassword.subtitle")}
       </p>
 
       <Input
-        label="Email Address"
+        label={t("auth.forgotPassword.emailLabel")}
         name="email"
         type="email"
-        placeholder="user@example.com"
+        placeholder={t("auth.forgotPassword.emailPlaceholder")}
         autoComplete="email"
         value={email}
         onChange={(e) => {
@@ -59,7 +61,7 @@ export function ForgotPasswordForm() {
         disabled={isSendingRecovery || !email.trim()}
         className="w-full mt-2"
       >
-        Send Recovery Code
+        {t("auth.forgotPassword.submit")}
       </Button>
 
       <div className="flex justify-center pt-2">
@@ -68,7 +70,7 @@ export function ForgotPasswordForm() {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Return to login</span>
+          <span>{t("auth.forgotPassword.backToLogin")}</span>
         </Link>
       </div>
     </form>

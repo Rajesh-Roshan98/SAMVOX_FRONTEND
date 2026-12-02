@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { Compass, Home } from 'lucide-react';
 import { Button } from '@/components/common/Button';
@@ -8,6 +9,7 @@ import { Button } from '@/components/common/Button';
  * Graceful error screen for invalid route paths or missing conversation resources.
  */
 function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="max-w-md w-full text-center space-y-5 p-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
@@ -23,10 +25,10 @@ function NotFoundPage() {
             404
           </div>
           <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            Page Not Found
+            {t('pages.notFound.title')}
           </h1>
           <p className="text-xs text-[var(--text-secondary)]">
-            The conversation channel or page you requested does not exist or has been moved.
+            {t('pages.notFound.description')}
           </p>
         </div>
 
@@ -38,7 +40,7 @@ function NotFoundPage() {
               size="sm"
               leftIcon={<Home className="w-3.5 h-3.5" />}
             >
-              Back to Home
+              {t('pages.notFound.goHome')}
             </Button>
           </Link>
         </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Mail, ArrowLeft } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -24,6 +25,7 @@ function getInitialRemainingSeconds() {
 }
 
 export function VerifyEmailForm() {
+  const { t } = useTranslation();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { verifyEmail, isVerifyingEmail, resendOtp, isResendingOtp } = useAuth();
@@ -183,10 +185,10 @@ export function VerifyEmailForm() {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {isEditingEmail ? (
         <Input
-          label="Email Address"
+          label={t("auth.register.emailLabel")}
           name="email"
           type="email"
-          placeholder="rajesh@example.com"
+          placeholder={t("auth.register.emailPlaceholder")}
           autoComplete="email"
           value={email}
           onChange={(e) => {
@@ -215,7 +217,7 @@ export function VerifyEmailForm() {
 
       <div className="space-y-1.5">
         <label className="block text-xs font-medium text-[var(--text-primary)]">
-          6-Digit Verification Code
+          {t("auth.verifyEmail.otpLabel")}
         </label>
         <div className="grid grid-cols-6 gap-2">
           {digits.map((digit, index) => (
@@ -250,7 +252,7 @@ export function VerifyEmailForm() {
         disabled={isVerifyingEmail || isOtpLocked || otpValue.length !== 6}
         className="w-full"
       >
-        Verify Email
+        {t("auth.verifyEmail.submit")}
       </Button>
 
       <div className="flex items-center justify-between pt-2 text-xs border-t border-[var(--border-subtle)]">
@@ -259,7 +261,7 @@ export function VerifyEmailForm() {
           className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Sign Up
+          {t("auth.verifyEmail.backToLogin")}
         </Link>
 
         <button
@@ -269,10 +271,10 @@ export function VerifyEmailForm() {
           className="font-semibold text-[var(--brand-primary)] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed transition-opacity"
         >
           {cooldown > 0
-            ? `Resend in ${formatCooldownTimer(cooldown)}`
+            ? t("auth.verifyEmail.resendIn", { time: formatCooldownTimer(cooldown) })
             : isResendingOtp
-            ? "Sending..."
-            : "Resend Code"}
+            ? t("auth.forgotPassword.submitting")
+            : t("auth.verifyEmail.resend")}
         </button>
       </div>
     </form>

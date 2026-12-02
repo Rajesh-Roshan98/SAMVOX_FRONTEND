@@ -5,6 +5,7 @@
  */
 
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquare, Lock } from "lucide-react";
 import { ChatHeader } from "./ChatHeader";
@@ -23,6 +24,7 @@ import { queryKeys } from "@/constants/queryKeys";
 import { APP_CONSTANTS } from "@/constants/appConstants";
 
 export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
+  const { t } = useTranslation();
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMessage, setEditingMessage] = useState(null);
   const [lightboxMedia, setLightboxMedia] = useState(null); // { url, type }
@@ -82,10 +84,10 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
           <MessageSquare className="w-7 h-7" />
         </div>
         <h3 className="text-base font-bold text-[var(--text-primary)]">
-          SAMVOX Web Messaging
+          {t("chat.window.selectChat")}
         </h3>
         <p className="text-xs text-[var(--text-muted)] max-w-xs mt-1.5 leading-relaxed">
-          Select an existing conversation from the sidebar or start a new direct chat to begin messaging.
+          {t("chat.window.selectChatDesc")}
         </p>
         <div className="mt-6 inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
           <Lock className="w-3 h-3" />

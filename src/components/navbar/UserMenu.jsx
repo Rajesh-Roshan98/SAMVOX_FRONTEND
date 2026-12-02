@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { apiClient } from "@/services/api/apiClient";
-import { API_ENDPOINTS } from "@/constants/apiConstants";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { User, Settings, LogOut, Laptop } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { authStore } from "@/features/auth/store/authStore";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Dropdown } from "@/components/common/Dropdown";
 import { Avatar } from "@/components/common/Avatar";
 import { SessionListModal } from "@/features/session/components/SessionListModal";
@@ -13,38 +13,33 @@ export function UserMenu({ className = "" }) {
   const navigate = useNavigate();
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
   const user = authStore((state) => state.user);
-  const logout = authStore((state) => state.logout);
+  const { logout } = useAuth();
+
+  const { t } = useTranslation();
 
   const menuItems = [
     {
-      label: "My Profile",
+      label: t("nav.profile"),
       icon: <User className="h-4 w-4" />,
       onClick: () => navigate(ROUTES.PROFILE.BASE),
     },
     {
-      label: "Account Settings",
+      label: t("nav.settings"),
       icon: <Settings className="h-4 w-4" />,
       onClick: () => navigate(ROUTES.SETTINGS.BASE),
     },
     {
-      label: "Connected Devices",
+      label: t("nav.connectedDevices"),
       icon: <Laptop className="h-4 w-4" />,
       onClick: () => setIsSessionModalOpen(true),
     },
     { divider: true },
     {
-      label: "Sign Out",
+      label: t("nav.signOut"),
       icon: <LogOut className="h-4 w-4" />,
       destructive: true,
       onClick: async () => {
-        try {
-          await apiClient.post(API_ENDPOINTS.AUTH.LOGOUT);
-        } catch {
-          // Proceed with client logout even if network is offline
-        } finally {
-          logout();
-          navigate(ROUTES.AUTH.LOGIN);
-        }
+        await logout();
       },
     },
   ];
@@ -57,12 +52,12 @@ export function UserMenu({ className = "" }) {
         trigger={
           <button
             type="button"
-            aria-label="User navigation menu"
+            aria-label={t("nav.userMenuAriaLabel")}
             className="flex items-center gap-2 rounded-full p-0.5 transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
             <Avatar
               size="sm"
-              src={user?.avatarUrl}
+              src={user?.avatar || user?.avatarUrl}
               name={user?.name || user?.username || "SAMVOX User"}
             />
           </button>

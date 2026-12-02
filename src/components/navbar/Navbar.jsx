@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { MessageSquare, User, Settings } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import Logo from "@/components/common/Logo";
@@ -6,10 +7,12 @@ import { UserMenu } from "./UserMenu";
 import { NotificationDropdown } from "@/features/notification/components/NotificationDropdown";
 
 export function Navbar() {
+  const { t } = useTranslation();
+
   const navItems = [
-    { label: "Chats", to: ROUTES.CHAT.BASE, icon: MessageSquare },
-    { label: "Profile", to: ROUTES.PROFILE.BASE, icon: User },
-    { label: "Settings", to: ROUTES.SETTINGS.BASE, icon: Settings },
+    { label: t("nav.chats"), to: ROUTES.CHAT.BASE, icon: MessageSquare },
+    { label: t("nav.profile"), to: ROUTES.PROFILE.BASE, icon: User },
+    { label: t("nav.settings"), to: ROUTES.SETTINGS.BASE, icon: Settings },
   ];
 
   return (
@@ -22,7 +25,7 @@ export function Navbar() {
           <Logo size="sm" />
         </Link>
 
-        <nav className="hidden sm:flex items-center gap-1" aria-label="Desktop workspace navigation">
+        <nav className="hidden sm:flex items-center gap-1" aria-label={t("nav.desktopAriaLabel")}>
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

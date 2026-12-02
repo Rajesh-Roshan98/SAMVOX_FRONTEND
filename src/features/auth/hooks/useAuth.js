@@ -6,8 +6,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { authApi } from "../api/authApi";
 import { authStore } from "../store/authStore";
+import { socketClient } from "@/services/socket/socketClient";
 import { ROUTES } from "@/constants/routes";
 
 function getAuthErrorTitle(error, defaultTitle) {
@@ -33,20 +35,20 @@ export function useAuth() {
     onSuccess: (data) => {
       // Backend returns ApiResponse: { user, tokens: { accessToken }, session }
       setAuth(data);
-      toast.success("Welcome back!", {
-        description: `Signed in as ${data.user?.username || data.user?.email}`,
+      toast.success(i18n.t("auth.toasts.loginSuccess"), {
+        description: data.user?.username || data.user?.email,
       });
       navigate(ROUTES.CHAT.BASE, { replace: true });
     },
     onError: (error) => {
       if (error?.code === "EMAIL_NOT_VERIFIED") {
-        toast.info("Email verification required", {
-          description: "Please enter the 6-digit code sent to your email to activate your account.",
+        toast.info(i18n.t("auth.verifyEmail.title"), {
+          description: i18n.t("auth.toasts.registerSuccess"),
         });
         return;
       }
-      toast.error(getAuthErrorTitle(error, "Authentication failed"), {
-        description: error.message || "Invalid credentials provided.",
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.loginFailed")), {
+        description: error.message || i18n.t("errors.INVALID_CREDENTIALS"),
       });
     },
   });
@@ -55,13 +57,13 @@ export function useAuth() {
   const registerMutation = useMutation({
     mutationFn: (userData) => authApi.register(userData),
     onSuccess: (data) => {
-      toast.success("Verification code sent!", {
-        description: data?.message || "Enter the 6-digit code sent to your email to verify your account.",
+      toast.success(i18n.t("auth.toasts.otpSent"), {
+        description: data?.message || i18n.t("auth.toasts.registerSuccess"),
       });
     },
     onError: (error) => {
-      toast.error(getAuthErrorTitle(error, "Registration failed"), {
-        description: error.message || "Could not complete account registration.",
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.registerFailed")), {
+        description: error.message,
       });
     },
   });
@@ -70,13 +72,13 @@ export function useAuth() {
   const forgotPasswordMutation = useMutation({
     mutationFn: (payload) => authApi.forgotPassword(payload),
     onSuccess: (data) => {
-      toast.success("Recovery code dispatched", {
-        description: data?.message || "Check your email for the verification code.",
+      toast.success(i18n.t("auth.toasts.otpSent"), {
+        description: data?.message,
       });
     },
     onError: (error) => {
-      toast.error(getAuthErrorTitle(error, "Password recovery failed"), {
-        description: error.message || "Could not dispatch recovery code.",
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.otpFailed")), {
+        description: error.message,
       });
     },
   });
@@ -85,14 +87,12 @@ export function useAuth() {
   const resetPasswordMutation = useMutation({
     mutationFn: (payload) => authApi.resetPassword(payload),
     onSuccess: () => {
-      toast.success("Password reset complete", {
-        description: "Your credentials have been updated. Please sign in.",
-      });
+      toast.success(i18n.t("auth.toasts.resetSuccess"));
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
     },
     onError: (error) => {
-      toast.error(getAuthErrorTitle(error, "Reset failed"), {
-        description: error.message || "Unable to reset password. Check your OTP.",
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.resetFailed")), {
+        description: error.message,
       });
     },
   });
@@ -101,14 +101,12 @@ export function useAuth() {
   const verifyEmailMutation = useMutation({
     mutationFn: (payload) => authApi.verifyOtp(payload),
     onSuccess: () => {
-      toast.success("Email verified successfully!", {
-        description: "Your identity has been confirmed. You may now sign in.",
-      });
+      toast.success(i18n.t("auth.toasts.verifySuccess"));
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
     },
     onError: (error) => {
-      toast.error(getAuthErrorTitle(error, "Verification failed"), {
-        description: error.message || "Invalid or expired verification code.",
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.verifyFailed")), {
+        description: error.message,
       });
     },
   });
@@ -117,13 +115,13 @@ export function useAuth() {
   const resendOtpMutation = useMutation({
     mutationFn: (payload) => authApi.sendOtp(payload),
     onSuccess: (data) => {
-      toast.success("New code sent", {
-        description: data?.message || "Check your email for the new code.",
+      toast.success(i18n.t("auth.toasts.otpSent"), {
+        description: data?.message,
       });
     },
     onError: (error) => {
-      toast.error(getAuthErrorTitle(error, "Could not resend code"), {
-        description: error.message || "Please wait before requesting another code.",
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.otpFailed")), {
+        description: error.message,
       });
     },
   });
@@ -135,12 +133,55 @@ export function useAuth() {
     } catch {
       // Proceed with client-side teardown even if network dispatch fails
     } finally {
+      socketClient.disconnectSocket();
       clearAuth();
       queryClient.clear();
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
-      toast.info("Signed out of SAMVOX");
+      toast.info(i18n.t("auth.toasts.logoutSuccess"));
     }
   };
+
+  // 8. SCHEDULE ACCOUNT DELETION (30-DAY GRACE PERIOD)
+  const deleteAccountMutation = useMutation({
+    mutationFn: (payload) => authApi.deleteAccount(payload),
+    onSuccess: (data) => {
+      socketClient.disconnectSocket();
+      clearAuth();
+      queryClient.clear();
+      toast.success(i18n.t("auth.toasts.accountDeleted"), {
+        description:
+          data?.message ||
+          i18n.t("auth.toasts.accountDeletedDesc"),
+      });
+      navigate(ROUTES.AUTH.LOGIN, { replace: true });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.accountDeleteFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  const sendStepUpOtpMutation = useMutation({
+    mutationFn: () => authApi.sendStepUpOtp(),
+    onSuccess: (data) => {
+      toast.success(i18n.t("auth.toasts.otpSent"), { description: data?.message });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.otpFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  const verifyIdentityMutation = useMutation({
+    mutationFn: (payload) => authApi.verifyIdentity(payload),
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, "Identity Verification Failed"), {
+        description: error.message,
+      });
+    },
+  });
 
   return {
     user,
@@ -159,6 +200,12 @@ export function useAuth() {
     resendOtp: resendOtpMutation.mutateAsync,
     isResendingOtp: resendOtpMutation.isPending,
     logout,
+    deleteAccount: deleteAccountMutation.mutateAsync,
+    isDeletingAccount: deleteAccountMutation.isPending,
+    sendStepUpOtp: sendStepUpOtpMutation.mutateAsync,
+    isSendingStepUpOtp: sendStepUpOtpMutation.isPending,
+    verifyIdentity: verifyIdentityMutation.mutateAsync,
+    isVerifyingIdentity: verifyIdentityMutation.isPending,
   };
 }
 

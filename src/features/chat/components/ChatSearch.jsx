@@ -3,18 +3,20 @@
  * Filters active conversations by text query and category tabs (All, Unread, Groups, Archived).
  */
 
+import { useTranslation } from "react-i18next";
 import { SearchInput } from "@/components/common/SearchInput";
 import { chatStore } from "../store/chatStore";
 import { cn } from "@/utils/cn";
 
 const FILTER_TABS = [
-  { id: "all", label: "All" },
-  { id: "unread", label: "Unread" },
-  { id: "groups", label: "Groups" },
-  { id: "archived", label: "Archived" },
+  { id: "all", labelKey: "common.ok" },
+  { id: "unread", labelKey: "chat.window.unreadCount_other" },
+  { id: "groups", labelKey: "nav.chats" },
+  { id: "archived", labelKey: "chat.sidebar.title" },
 ];
 
 export function ChatSearch({ unreadTotal = 0, archivedCount = 0 }) {
+  const { t } = useTranslation();
   const searchQuery = chatStore((state) => state.searchQuery);
   const setSearchQuery = chatStore((state) => state.setSearchQuery);
   const activeFilter = chatStore((state) => state.activeFilter);
@@ -26,7 +28,7 @@ export function ChatSearch({ unreadTotal = 0, archivedCount = 0 }) {
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         onClear={() => setSearchQuery("")}
-        placeholder="Search conversations..."
+        placeholder={t("chat.sidebar.searchPlaceholder")}
       />
 
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -50,7 +52,7 @@ export function ChatSearch({ unreadTotal = 0, archivedCount = 0 }) {
                   : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               )}
             >
-              <span>{tab.label}</span>
+              <span>{t(tab.labelKey)}</span>
               {tab.id === "unread" && unreadTotal > 0 && (
                 <span
                   className={cn(

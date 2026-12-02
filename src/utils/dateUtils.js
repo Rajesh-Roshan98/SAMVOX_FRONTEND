@@ -3,6 +3,8 @@
  * Standardizes timestamp display across inboxes, message timelines, and hardware sessions.
  */
 
+import i18n from "@/i18n";
+
 /**
  * Formats a message timestamp into clock time (e.g., "10:42 AM" or "22:42")
  * @param {string|number|Date} dateInput
@@ -47,7 +49,7 @@ export function formatChatTimestamp(dateInput) {
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (yesterday.toDateString() === date.toDateString()) {
-    return "Yesterday";
+    return i18n.t("dates.yesterday");
   }
 
   // Within past week
@@ -76,9 +78,9 @@ export function isSameDay(date1, date2) {
   if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return false;
 
   return (
-    d1.getFullYear() === d2.getFullYear() &&
-    d1.getMonth() === d2.getMonth() &&
-    d1.getDate() === d2.getDate()
+    d1.getUTCFullYear() === d2.getUTCFullYear() &&
+    d1.getUTCMonth() === d2.getUTCMonth() &&
+    d1.getUTCDate() === d2.getUTCDate()
   );
 }
 
@@ -88,11 +90,11 @@ export function isSameDay(date1, date2) {
  * @returns {string}
  */
 export function formatSessionActivity(dateInput) {
-  if (!dateInput) return "Unknown";
+  if (!dateInput) return i18n.t("dates.unknown");
   const relative = formatRelativeTime(dateInput);
-  if (relative === "recently") return "Unknown";
-  if (relative === "just now") return "Active now";
-  return `Active ${relative}`;
+  if (relative === "recently") return i18n.t("dates.unknown");
+  if (relative === "just now") return i18n.t("dates.activeNow");
+  return i18n.t("dates.activeRelative", { relative });
 }
 
 /**

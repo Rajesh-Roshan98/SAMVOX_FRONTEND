@@ -7,6 +7,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { chatApi } from "../api/chatApi";
 import { chatStore } from "../store/chatStore";
 import { queryKeys } from "@/constants/queryKeys";
@@ -79,8 +80,8 @@ export function useChats() {
       }
     },
     onError: (err) => {
-      toast.error("Could Not Start Chat", {
-        description: err.message || "Unable to open direct conversation.",
+      toast.error(i18n.t("common.errorTitle"), {
+        description: err.message,
       });
     },
   });
@@ -95,7 +96,7 @@ export function useChats() {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error("Pin Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
@@ -109,13 +110,13 @@ export function useChats() {
     onMutate: ({ chatId, isMuted }) =>
       applyOptimisticFlag(chatId, "isMuted", !isMuted),
     onSuccess: (_, { isMuted }) => {
-      toast.success(isMuted ? "Conversation Unmuted" : "Conversation Muted");
+      toast.success(isMuted ? i18n.t("chat.toasts.unmuteSuccess") : i18n.t("chat.toasts.muteSuccess"));
     },
     onError: (err, _, context) => {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error("Mute Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
@@ -133,13 +134,13 @@ export function useChats() {
         setActiveChatId(null);
         navigate(ROUTES.CHAT.BASE);
       }
-      toast.success(isArchived ? "Chat Unarchived" : "Chat Archived");
+      toast.success(isArchived ? i18n.t("chat.toasts.unarchiveSuccess") : i18n.t("chat.toasts.archiveSuccess"));
     },
     onError: (err, _, context) => {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error("Archive Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
@@ -165,13 +166,13 @@ export function useChats() {
         setActiveChatId(null);
         navigate(ROUTES.CHAT.BASE);
       }
-      toast.success("Conversation Deleted");
+      toast.success(i18n.t("chat.toasts.deleteSuccess"));
     },
     onError: (err, _, context) => {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error("Delete Failed", { description: err.message });
+      toast.error(i18n.t("chat.toasts.deleteFailed"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });

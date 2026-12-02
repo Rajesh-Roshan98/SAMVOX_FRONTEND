@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { KeyRound, Lock, ArrowLeft } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -11,6 +12,7 @@ import { formatCooldownTimer } from "@/utils/dateUtils";
 import { APP_CONSTANTS } from "@/constants/appConstants";
 
 export function ResetPasswordForm() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const initialEmail = searchParams.get("email") || "";
 
@@ -60,7 +62,7 @@ export function ResetPasswordForm() {
     }
 
     if (formData.newPassword !== formData.confirmPassword) {
-      errors.confirmPassword = "Passwords do not match";
+      errors.confirmPassword = t("validation.passwordsMismatch");
     }
 
     setFieldErrors(errors);
@@ -99,7 +101,7 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
       <Input
-        label="Account Email"
+        label={t("auth.forgotPassword.emailLabel")}
         name="email"
         type="email"
         value={formData.email}
@@ -109,7 +111,7 @@ export function ResetPasswordForm() {
       />
 
       <Input
-        label="6-Digit Recovery Code"
+        label={t("auth.resetPassword.otpLabel")}
         name="otp"
         type="text"
         maxLength={6}
@@ -122,7 +124,7 @@ export function ResetPasswordForm() {
       />
 
       <PasswordInput
-        label="New Password"
+        label={t("auth.resetPassword.newPasswordLabel")}
         name="newPassword"
         placeholder="••••••••"
         autoComplete="new-password"
@@ -134,7 +136,7 @@ export function ResetPasswordForm() {
       />
 
       <PasswordInput
-        label="Confirm New Password"
+        label={t("auth.resetPassword.confirmPasswordLabel")}
         name="confirmPassword"
         placeholder="••••••••"
         autoComplete="new-password"
@@ -157,7 +159,7 @@ export function ResetPasswordForm() {
         }
         className="w-full mt-2"
       >
-        Update Credentials
+        {t("auth.resetPassword.submit")}
       </Button>
 
       <div className="flex justify-between items-center pt-2 text-xs">
@@ -166,7 +168,7 @@ export function ResetPasswordForm() {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to sign in</span>
+          <span>{t("auth.resetPassword.backToLogin")}</span>
         </Link>
         <button
           type="button"
@@ -174,7 +176,7 @@ export function ResetPasswordForm() {
           onClick={handleResendOtp}
           className="font-medium text-[var(--brand-primary)] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed transition-opacity"
         >
-          {cooldown > 0 ? `Resend in ${formatCooldownTimer(cooldown)}` : "Resend Code"}
+          {cooldown > 0 ? t("auth.verifyEmail.resendIn", { time: formatCooldownTimer(cooldown) }) : t("auth.verifyEmail.resend")}
         </button>
       </div>
     </form>

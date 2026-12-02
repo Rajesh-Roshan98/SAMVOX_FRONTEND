@@ -54,7 +54,7 @@ export function useSendMessage(
         const voiceFile = new File([voiceBlob], `voice-${Date.now()}.webm`, {
           type: voiceBlob.type || "audio/webm",
         });
-        const uploaded = await uploadApi.uploadVoiceNote(voiceFile);
+        const uploaded = await uploadApi.uploadVoice(voiceFile);
         const asset = uploaded?.file || uploaded;
 
         mediaUrl = asset.url;

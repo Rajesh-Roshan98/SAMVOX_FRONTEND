@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Smile } from "lucide-react";
 
 const FREQUENT_EMOJIS = [
@@ -17,6 +18,7 @@ export function EmojiPicker({
   className = "",
   buttonClassName = "",
 }) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -41,7 +43,7 @@ export function EmojiPicker({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Insert emoji"
+        aria-label={t("chat.input.insertEmoji")}
         className={`rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-primary)] ${buttonClassName}`}
       >
         <Smile className="h-5 w-5" />

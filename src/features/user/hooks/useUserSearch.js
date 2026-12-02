@@ -5,6 +5,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { userApi } from "../api/userApi";
 import { queryKeys } from "@/constants/queryKeys";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -65,12 +66,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
       queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
-      toast.success("User Blocked", {
-        description: "You will no longer receive direct messages from this user.",
-      });
+      toast.success(i18n.t("users.toasts.blocked"));
     },
     onError: (err) => {
-      toast.error("Block Failed", { description: err.message });
+      toast.error(i18n.t("users.toasts.blockFailed"), { description: err.message });
     },
   });
 
@@ -79,12 +78,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
       queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
-      toast.success("User Unblocked", {
-        description: "Direct messaging has been restored.",
-      });
+      toast.success(i18n.t("users.toasts.unblocked"));
     },
     onError: (err) => {
-      toast.error("Unblock Failed", { description: err.message });
+      toast.error(i18n.t("users.toasts.unblockFailed"), { description: err.message });
     },
   });
 
@@ -93,10 +90,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
       queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
-      toast.success("Notifications Muted");
+      toast.success(i18n.t("chat.toasts.muteSuccess"));
     },
     onError: (err) => {
-      toast.error("Action Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 
@@ -105,10 +102,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
       queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
-      toast.success("Notifications Unmuted");
+      toast.success(i18n.t("chat.toasts.unmuteSuccess"));
     },
     onError: (err) => {
-      toast.error("Action Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 
@@ -116,12 +113,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     mutationFn: ({ userId, reason, details }) =>
       userApi.reportUser(userId, { reason, details }),
     onSuccess: () => {
-      toast.success("Report Submitted", {
-        description: "Thank you. Our trust & safety team will review this account.",
-      });
+      toast.success(i18n.t("users.toasts.reported"));
     },
     onError: (err) => {
-      toast.error("Report Failed", { description: err.message });
+      toast.error(i18n.t("users.toasts.reportFailed"), { description: err.message });
     },
   });
 

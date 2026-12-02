@@ -22,6 +22,7 @@ import {
   resolveMessageDeliveryState,
   findRepliedMessage,
 } from "../utils/messageHelpers";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 import { formatMessageTime } from "@/utils/dateUtils";
 import { formatFileSize } from "@/utils/fileHelpers";
 import { cn } from "@/utils/cn";
@@ -88,7 +89,20 @@ export function MessageBubble({
     return Array.from(map.values());
   }, [message.reactions, currentUserId]);
 
-  const timeLabel = message.createdAt ? formatMessageTime(message.createdAt) : "";
+  const { settings } = useSettings();
+  const timeFormat = settings?.appearance?.timeFormat || "12hr";
+  const fontSize = settings?.chat?.fontSize || "medium";
+
+  const timeLabel = message.createdAt
+    ? formatMessageTime(message.createdAt, timeFormat === "24hr")
+    : "";
+
+  const fontSizeClass =
+    fontSize === "small"
+      ? "text-xs"
+      : fontSize === "large"
+      ? "text-[15px]"
+      : "text-[13px]";
 
   return (
     <div
@@ -284,7 +298,12 @@ export function MessageBubble({
 
             {/* Text Content */}
             {message.content && (
-              <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
+              <p
+                className={cn(
+                  fontSizeClass,
+                  "leading-relaxed whitespace-pre-wrap break-words"
+                )}
+              >
                 {message.content}
               </p>
             )}

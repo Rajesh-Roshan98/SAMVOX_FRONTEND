@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { User, Mail, Lock } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -15,6 +16,7 @@ import {
 } from "./VerifyEmailForm";
 
 export function RegisterForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { register, isRegistering } = useAuth();
   const [formData, setFormData] = useState({
@@ -44,7 +46,7 @@ export function RegisterForm() {
     }
 
     if (formData.password !== formData.confirmPassword) {
-      errors.confirmPassword = "Passwords do not match";
+      errors.confirmPassword = t("validation.passwordsMismatch");
     }
 
     setFieldErrors(errors);
@@ -102,10 +104,10 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
       <Input
-        label="Full Name"
+        label={t("auth.register.nameLabel")}
         name="name"
         type="text"
-        placeholder="Rajesh Roshan"
+        placeholder={t("auth.register.namePlaceholder")}
         autoComplete="name"
         value={formData.name}
         onChange={handleChange}
@@ -115,10 +117,10 @@ export function RegisterForm() {
       />
 
       <Input
-        label="Email Address"
+        label={t("auth.register.emailLabel")}
         name="email"
         type="email"
-        placeholder="rajesh@example.com"
+        placeholder={t("auth.register.emailPlaceholder")}
         autoComplete="email"
         value={formData.email}
         onChange={handleChange}
@@ -128,7 +130,7 @@ export function RegisterForm() {
       />
 
       <PasswordInput
-        label="Password"
+        label={t("auth.register.passwordLabel")}
         name="password"
         placeholder="••••••••"
         autoComplete="new-password"
@@ -154,7 +156,7 @@ export function RegisterForm() {
       )}
 
       <PasswordInput
-        label="Confirm Password"
+        label={t("auth.register.confirmPasswordLabel")}
         name="confirmPassword"
         placeholder="••••••••"
         autoComplete="new-password"
@@ -171,16 +173,16 @@ export function RegisterForm() {
         isLoading={isRegistering}
         className="w-full mt-3"
       >
-        Create Account
+        {t("auth.register.submit")}
       </Button>
 
       <p className="text-center text-xs text-[var(--text-muted)] pt-2">
-        Already have an account?{" "}
+        {t("auth.register.hasAccount")}{" "}
         <Link
           to={ROUTES.AUTH.LOGIN}
           className="font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          Sign in
+          {t("auth.register.signIn")}
         </Link>
       </p>
     </form>

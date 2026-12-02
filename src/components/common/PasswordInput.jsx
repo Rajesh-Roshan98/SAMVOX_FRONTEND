@@ -1,4 +1,5 @@
 import { forwardRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { Input } from "./Input";
 
@@ -11,7 +12,7 @@ import { Input } from "./Input";
  */
 export const PasswordInput = forwardRef(function PasswordInput(
   {
-    label = "Password",
+    label,
     showToggle = true,
     showLockIcon = true,
     autoComplete = "current-password",
@@ -19,7 +20,9 @@ export const PasswordInput = forwardRef(function PasswordInput(
   },
   ref
 ) {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
+  const resolvedLabel = label ?? t("auth.login.passwordLabel");
 
   const toggleVisibility = () => {
     setShowPassword((prev) => !prev);
@@ -40,7 +43,7 @@ export const PasswordInput = forwardRef(function PasswordInput(
   return (
     <Input
       ref={ref}
-      label={label}
+      label={resolvedLabel}
       type={showPassword ? "text" : "password"}
       autoComplete={autoComplete}
       leftIcon={showLockIcon ? <Lock className="w-4 h-4" /> : null}

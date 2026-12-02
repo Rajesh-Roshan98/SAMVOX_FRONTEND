@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { User, Lock } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -9,6 +10,7 @@ import { Button } from "@/components/common/Button";
 import { PENDING_VERIFY_EMAIL_KEY } from "./VerifyEmailForm";
 
 export function LoginForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { login, isLoggingIn } = useAuth();
   const [formData, setFormData] = useState({
@@ -20,10 +22,10 @@ export function LoginForm() {
   const validate = () => {
     const errors = {};
     if (!formData.identifier.trim()) {
-      errors.identifier = "Email or username is required";
+      errors.identifier = t("validation.usernameRequired");
     }
     if (!formData.password) {
-      errors.password = "Password is required";
+      errors.password = t("validation.passwordRequired");
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -69,10 +71,10 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <Input
-        label="Account Identifier"
+        label={t("auth.login.identifierLabel")}
         name="identifier"
         type="text"
-        placeholder="username or user@domain.com"
+        placeholder={t("auth.login.identifierPlaceholder")}
         autoComplete="username"
         value={formData.identifier}
         onChange={handleChange}
@@ -83,7 +85,7 @@ export function LoginForm() {
 
       <div className="space-y-1.5">
         <PasswordInput
-          label="Password"
+          label={t("auth.login.passwordLabel")}
           name="password"
           placeholder="••••••••"
           autoComplete="current-password"
@@ -98,7 +100,7 @@ export function LoginForm() {
             to={ROUTES.AUTH.FORGOT_PASSWORD}
             className="text-[11px] font-medium text-[var(--brand-primary)] hover:underline"
           >
-            Forgot password?
+            {t("auth.login.forgotPassword")}
           </Link>
         </div>
       </div>
@@ -110,16 +112,16 @@ export function LoginForm() {
         isLoading={isLoggingIn}
         className="w-full mt-2"
       >
-        Sign In to Workspace
+        {t("auth.login.submit")}
       </Button>
 
       <p className="text-center text-xs text-[var(--text-muted)] pt-2">
-        Don&apos;t have an account?{" "}
+        {t("auth.login.noAccount")}{" "}
         <Link
           to={ROUTES.AUTH.REGISTER}
           className="font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          Create account
+          {t("auth.login.createAccount")}
         </Link>
       </p>
     </form>

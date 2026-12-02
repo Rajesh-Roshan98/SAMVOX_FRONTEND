@@ -5,6 +5,7 @@
  */
 
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   MessageSquarePlus,
   Users,
@@ -22,6 +23,7 @@ import { useChats } from "../hooks/useChats";
 import { chatStore } from "../store/chatStore";
 
 export function ChatSidebar({ onOpenCreateGroup }) {
+  const { t } = useTranslation();
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
   const [isBlockedModalOpen, setIsBlockedModalOpen] = useState(false);
   const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
@@ -46,12 +48,12 @@ export function ChatSidebar({ onOpenCreateGroup }) {
 
   const sidebarMenuItems = [
     {
-      label: "Archived Chats",
+      label: t("chat.sidebar.title"),
       icon: <Archive className="w-4 h-4" />,
       onClick: () => setActiveFilter("archived"),
     },
     {
-      label: "Blocked Contacts",
+      label: t("users.blocked.title"),
       icon: <ShieldOff className="w-4 h-4" />,
       onClick: () => setIsBlockedModalOpen(true),
     },
@@ -60,21 +62,21 @@ export function ChatSidebar({ onOpenCreateGroup }) {
   return (
     <>
       <aside
-        aria-label="Conversations sidebar"
+        aria-label={t("chat.sidebar.title")}
         className="h-full w-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-default)]"
       >
         {/* Top Workspace Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] shrink-0">
           <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-            Messages
+            {t("chat.sidebar.title")}
           </h2>
 
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setIsNewChatOpen(true)}
-              title="New Direct Chat"
-              aria-label="New Direct Chat"
+              title={t("chat.sidebar.newChat")}
+              aria-label={t("chat.sidebar.newChat")}
               className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
             >
               <MessageSquarePlus className="w-4 h-4" />
@@ -86,8 +88,8 @@ export function ChatSidebar({ onOpenCreateGroup }) {
                 setIsCreateGroupOpen(true);
                 onOpenCreateGroup?.();
               }}
-              title="Create Group"
-              aria-label="Create Group"
+              title={t("chat.sidebar.newGroup")}
+              aria-label={t("chat.sidebar.newGroup")}
               className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
             >
               <Users className="w-4 h-4" />

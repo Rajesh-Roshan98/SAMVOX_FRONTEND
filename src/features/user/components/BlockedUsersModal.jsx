@@ -5,6 +5,7 @@
  */
 
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { ShieldOff, UserCheck } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
@@ -16,6 +17,7 @@ import { useUserSearch } from "../hooks/useUserSearch";
 import { authStore } from "@/features/auth/store/authStore";
 
 export function BlockedUsersModal({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const [targetUnblockUser, setTargetUnblockUser] = useState(null);
   const currentUser = authStore((state) => state.user);
   const { rawChats } = useChats();
@@ -67,27 +69,27 @@ export function BlockedUsersModal({ isOpen, onClose }) {
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title="Blocked Contacts"
+        title={t("users.blocked.title")}
         size="md"
       >
         <div className="space-y-3">
           <p className="text-xs text-[var(--text-muted)]">
-            Blocked users cannot send you direct messages or view your online status.
+            {t("users.blocked.emptyDesc")}
           </p>
 
           <div className="max-h-[50vh] overflow-y-auto space-y-1.5 pr-1">
             {blockedUsers.length === 0 ? (
               <EmptyState
                 icon={<ShieldOff className="w-6 h-6" />}
-                title="No blocked contacts"
-                description="Users you block will appear here so you can manage or unblock them anytime."
+                title={t("users.blocked.empty")}
+                description={t("users.blocked.emptyDesc")}
               />
             ) : (
               blockedUsers.map((user) => (
                 <UserListItem
                   key={user.id}
                   user={user}
-                  subtitle="Blocked contact"
+                  subtitle={t("users.blocked.blockedLabel")}
                   rightAction={
                     <Button
                       type="button"

@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { groupApi } from "../api/groupApi";
 import { uploadApi } from "@/services/api/uploadApi";
 import { authStore } from "@/features/auth/store/authStore";
@@ -99,12 +100,12 @@ export function useGroup(groupId = null) {
     onSuccess: (createdGroup) => {
       const newId = createdGroup?.id || createdGroup?._id;
       syncGroupCaches(newId);
-      toast.success("Group Created", {
-        description: `"${createdGroup?.name || "Group"}" is ready.`,
+      toast.success(i18n.t("groups.toasts.createSuccess"), {
+        description: createdGroup?.name,
       });
     },
     onError: (err) => {
-      toast.error("Failed to Create Group", { description: err.message });
+      toast.error(i18n.t("groups.toasts.createFailed"), { description: err.message });
     },
   });
 
@@ -114,10 +115,10 @@ export function useGroup(groupId = null) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
-      toast.success("Group info updated");
+      toast.success(i18n.t("groups.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error("Update Failed", { description: err.message });
+      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -126,10 +127,10 @@ export function useGroup(groupId = null) {
     mutationFn: (file) => uploadApi.uploadGroupIcon(groupId, file),
     onSuccess: () => {
       syncGroupCaches(groupId);
-      toast.success("Group icon updated");
+      toast.success(i18n.t("groups.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error("Icon Upload Failed", { description: err.message });
+      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -139,10 +140,10 @@ export function useGroup(groupId = null) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
-      toast.success("Group permissions updated");
+      toast.success(i18n.t("groups.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error("Permission Update Failed", { description: err.message });
+      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -153,11 +154,11 @@ export function useGroup(groupId = null) {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
       toast.success(
-        userIds.length === 1 ? "Member added to group" : `${userIds.length} members added`
+        i18n.t("groups.toasts.memberAdded", { count: userIds.length })
       );
     },
     onError: (err) => {
-      toast.error("Unable to Add Members", { description: err.message });
+      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -165,10 +166,10 @@ export function useGroup(groupId = null) {
     mutationFn: (userId) => groupApi.removeMember(groupId, userId),
     onSuccess: () => {
       syncGroupCaches(groupId);
-      toast.success("Member removed from group");
+      toast.success(i18n.t("groups.toasts.memberRemoved"));
     },
     onError: (err) => {
-      toast.error("Unable to Remove Member", { description: err.message });
+      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -278,11 +279,11 @@ export function useGroup(groupId = null) {
       queryClient.removeQueries({ queryKey: queryKeys.groups.detail(groupId) });
       syncGroupCaches();
       chatStore.getState().setActiveChatId(null);
-      toast.success("You left the group");
+      toast.success(i18n.t("groups.toasts.leftGroup"));
       navigate(ROUTES.CHAT.BASE);
     },
     onError: (err) => {
-      toast.error("Unable to Leave Group", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 
@@ -292,11 +293,11 @@ export function useGroup(groupId = null) {
       queryClient.removeQueries({ queryKey: queryKeys.groups.detail(groupId) });
       syncGroupCaches();
       chatStore.getState().setActiveChatId(null);
-      toast.success("Group permanently deleted");
+      toast.success(i18n.t("groups.toasts.deletedGroup"));
       navigate(ROUTES.CHAT.BASE);
     },
     onError: (err) => {
-      toast.error("Unable to Delete Group", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 

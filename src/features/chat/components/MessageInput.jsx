@@ -5,6 +5,7 @@
  */
 
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Send,
   Paperclip,
@@ -21,6 +22,7 @@ import { EmojiPicker } from "@/components/common/EmojiPicker";
 import { FilePreview } from "./FilePreview";
 import { chatStore } from "../store/chatStore";
 import { useTyping } from "../hooks/useTyping";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 import { validateFile } from "@/utils/fileHelpers";
 import { APP_CONSTANTS } from "@/constants/appConstants";
 import { cn } from "@/utils/cn";
@@ -36,6 +38,7 @@ export function MessageInput({
   onSendMessage,
   isSending = false,
 }) {
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
   const mediaRecorderRef = useRef(null);
@@ -52,6 +55,10 @@ export function MessageInput({
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const { settings } = useSettings();
+  const enterToSend = Boolean(settings?.chat?.enterToSend);
+  const typingIndicatorsEnabled = settings?.chat?.typingIndicators !== false;
 
   const { notifyTyping, stopTyping } = useTyping(targetId);
 
@@ -94,7 +101,7 @@ export function MessageInput({
       setEditText(val);
     } else {
       setDraft(targetId, val);
-      if (val.trim()) notifyTyping();
+      if (val.trim() && typingIndicatorsEnabled) notifyTyping();
       else stopTyping();
     }
   };
@@ -104,7 +111,7 @@ export function MessageInput({
       setEditText((prev) => prev + emoji);
     } else {
       setDraft(targetId, draftText + emoji);
-      notifyTyping();
+      if (typingIndicatorsEnabled) notifyTyping();
     }
     textareaRef.current?.focus();
   };
@@ -113,7 +120,10 @@ export function MessageInput({
     const incoming = Array.from(e.target.files || []);
     if (incoming.length === 0) return;
 
-    const maxCount = APP_CONSTANTS?.MAX_MULTIPLE_FILES_COUNT || 10;
+    const maxCount =
+      APP_CONSTANTS?.UPLOADS?.MAX_MULTIPLE_FILES_COUNT ||
+      APP_CONSTANTS?.MAX_MULTIPLE_FILES_COUNT ||
+      10;
     const validBatch = [];
 
     for (const file of incoming) {
@@ -201,7 +211,7 @@ export function MessageInput({
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && enterToSend) {
       e.preventDefault();
       handleSubmit();
     } else if (e.key === "Escape") {
@@ -276,7 +286,7 @@ export function MessageInput({
           type="button"
           disabled={disabled}
           onClick={() => setShowEmojiPicker((prev) => !prev)}
-          aria-label="Insert emoji"
+          aria-label={t("chat.input.insertEmoji")}
           className={cn(
             "p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0",
             showEmojiPicker && "text-[var(--brand-primary)] bg-[var(--bg-subtle)]"
@@ -299,7 +309,7 @@ export function MessageInput({
               type="button"
               disabled={disabled || isRecording}
               onClick={() => fileInputRef.current?.click()}
-              aria-label="Attach files"
+              aria-label={t("chat.input.attach")}
               className="p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0"
             >
               <Paperclip className="w-5 h-5" />
@@ -312,7 +322,7 @@ export function MessageInput({
           <div className="flex-1 flex items-center justify-between px-3.5 py-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs">
             <span className="flex items-center gap-2 font-medium text-rose-500">
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-              Recording voice note... ({recordingSeconds}s)
+              {t("chat.input.recording")} ({recordingSeconds}s)
             </span>
           </div>
         ) : (
@@ -323,9 +333,7 @@ export function MessageInput({
             value={currentText}
             onChange={handleTextChange}
             onKeyDown={handleKeyDown}
-            placeholder={
-              disabled ? "Messaging is disabled in this chat" : "Type a message..."
-            }
+            placeholder={t("chat.input.placeholder")}
             className="flex-1 max-h-32 resize-none rounded-2xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
           />
         )}
@@ -335,7 +343,7 @@ export function MessageInput({
           <button
             type="submit"
             disabled={disabled || isSending}
-            aria-label={editingMessage ? "Save edit" : "Send message"}
+            aria-label={editingMessage ? t("common.save") : t("chat.input.send")}
             className="p-2.5 rounded-xl bg-[var(--brand-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 shadow-xs"
           >
             {editingMessage ? (

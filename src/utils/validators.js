@@ -4,6 +4,7 @@
  */
 
 import { APP_CONSTANTS } from "@/constants/appConstants";
+import i18n from "@/i18n";
 
 // Strict RFC-compliant email regex: requires valid user, valid domain, and recognized TLD (mirrors backend)
 const STRICT_EMAIL_REGEX =
@@ -14,7 +15,7 @@ const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;
 
 // Strict Password regex: 8-16 chars, mix of letters, numbers, and special characters (mirrors backend)
 const PASSWORD_REGEX =
-  /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=\[\]{}|:;<>,.~`])[A-Za-z\d@$!%*?&#^()_\-+=\[\]{}|:;<>,.~`]{8,16}$/;
+  /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+={}|:;<>,.~`[\]])[A-Za-z\d@$!%*?&#^()_\-+={}|:;<>,.~`[\]]{8,16}$/;
 
 export const validators = {
   /**
@@ -24,10 +25,10 @@ export const validators = {
    */
   validateEmail(email) {
     if (!email || typeof email !== "string" || !email.trim()) {
-      return { isValid: false, error: "Email address is required." };
+      return { isValid: false, error: i18n.t("validation.emailRequired") };
     }
     if (!STRICT_EMAIL_REGEX.test(email.trim())) {
-      return { isValid: false, error: "Please enter a valid email address with a recognized domain (e.g., user@example.com)." };
+      return { isValid: false, error: i18n.t("validation.emailInvalid") };
     }
     return { isValid: true };
   },
@@ -39,7 +40,7 @@ export const validators = {
    */
   validateUsername(username) {
     if (!username || typeof username !== "string" || !username.trim()) {
-      return { isValid: false, error: "Username is required." };
+      return { isValid: false, error: i18n.t("validation.usernameRequired") };
     }
     const clean = username.trim();
     if (
@@ -48,13 +49,16 @@ export const validators = {
     ) {
       return {
         isValid: false,
-        error: `Username must be between ${APP_CONSTANTS.VALIDATION.USERNAME_MIN_LENGTH} and ${APP_CONSTANTS.VALIDATION.USERNAME_MAX_LENGTH} characters.`,
+        error: i18n.t("validation.usernameLength", {
+          min: APP_CONSTANTS.VALIDATION.USERNAME_MIN_LENGTH,
+          max: APP_CONSTANTS.VALIDATION.USERNAME_MAX_LENGTH,
+        }),
       };
     }
     if (!USERNAME_REGEX.test(clean)) {
       return {
         isValid: false,
-        error: "Username may only contain letters, numbers, and underscores.",
+        error: i18n.t("validation.usernameChars"),
       };
     }
     return { isValid: true };
@@ -67,7 +71,7 @@ export const validators = {
    */
   validateName(name) {
     if (!name || typeof name !== "string" || !name.trim()) {
-      return { isValid: false, error: "Name is required." };
+      return { isValid: false, error: i18n.t("validation.nameRequired") };
     }
     const clean = name.trim();
     if (
@@ -76,7 +80,10 @@ export const validators = {
     ) {
       return {
         isValid: false,
-        error: `Name must be between ${APP_CONSTANTS.VALIDATION.NAME_MIN_LENGTH} and ${APP_CONSTANTS.VALIDATION.NAME_MAX_LENGTH} characters.`,
+        error: i18n.t("validation.nameLength", {
+          min: APP_CONSTANTS.VALIDATION.NAME_MIN_LENGTH,
+          max: APP_CONSTANTS.VALIDATION.NAME_MAX_LENGTH,
+        }),
       };
     }
     return { isValid: true };
@@ -89,12 +96,14 @@ export const validators = {
    */
   validatePassword(password) {
     if (!password || typeof password !== "string") {
-      return { isValid: false, error: "Password is required." };
+      return { isValid: false, error: i18n.t("validation.passwordRequired") };
     }
     if (password.length < APP_CONSTANTS.AUTH.PASSWORD_MIN_LENGTH) {
       return {
         isValid: false,
-        error: `Password must be at least ${APP_CONSTANTS.AUTH.PASSWORD_MIN_LENGTH} characters.`,
+        error: i18n.t("validation.passwordMinLength", {
+          min: APP_CONSTANTS.AUTH.PASSWORD_MIN_LENGTH,
+        }),
       };
     }
     if (password.length > APP_CONSTANTS.AUTH.PASSWORD_MAX_LENGTH) {

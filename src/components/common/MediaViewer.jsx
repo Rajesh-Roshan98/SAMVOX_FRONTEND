@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { X, Download } from "lucide-react";
 
 /**
@@ -19,6 +20,7 @@ export function MediaViewer({
   fileName = "attachment",
   type = "image",
 }) {
+  const { t } = useTranslation();
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === "Escape") {
@@ -57,7 +59,7 @@ export function MediaViewer({
             target="_blank"
             rel="noreferrer"
             className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-            title="Download file"
+            title={t("common.downloadFile")}
           >
             <Download className="h-4 w-4" />
           </a>
@@ -65,7 +67,7 @@ export function MediaViewer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close viewer"
+            aria-label={t("common.closeViewer")}
             className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />

@@ -6,6 +6,7 @@
 import { useMemo } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { messageApi } from "../api/messageApi";
 import { getMessageId } from "../utils/messageHelpers";
 import { queryKeys } from "@/constants/queryKeys";
@@ -96,7 +97,7 @@ export function useMessages(targetId) {
     },
     onError: (err, _, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error("Edit Failed", { description: err.message });
+      toast.error(i18n.t("chat.toasts.editFailed"), { description: err.message });
     },
   });
 
@@ -112,7 +113,7 @@ export function useMessages(targetId) {
         updateMessageInPages(messageId, (msg) => ({
           ...msg,
           deletedForEveryone: true,
-          content: "This message was deleted",
+          content: i18n.t("chat.message.deleted"),
           mediaUrl: null,
           attachments: [],
         }));
@@ -136,7 +137,7 @@ export function useMessages(targetId) {
     },
     onError: (err, _, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error("Delete Failed", { description: err.message });
+      toast.error(i18n.t("chat.toasts.deleteFailed"), { description: err.message });
     },
   });
 
@@ -151,7 +152,7 @@ export function useMessages(targetId) {
       if (id) updateMessageInPages(id, (msg) => ({ ...msg, ...updatedMsg }));
     },
     onError: (err) => {
-      toast.error("Reaction Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 
@@ -165,11 +166,11 @@ export function useMessages(targetId) {
       return { previous };
     },
     onSuccess: (_, { pinned }) => {
-      toast.success(pinned ? "Message Pinned" : "Message Unpinned");
+      toast.success(pinned ? i18n.t("chat.toasts.pinSuccess") : i18n.t("chat.toasts.unpinSuccess"));
     },
     onError: (err, _, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error("Pin Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 
@@ -179,10 +180,10 @@ export function useMessages(targetId) {
     onSuccess: (updatedMsg, { starred }) => {
       const id = getMessageId(updatedMsg);
       if (id) updateMessageInPages(id, (msg) => ({ ...msg, ...updatedMsg }));
-      toast.success(starred ? "Added to Starred Messages" : "Removed from Starred");
+      toast.success(starred ? i18n.t("chat.toasts.pinSuccess") : i18n.t("chat.toasts.unpinSuccess"));
     },
     onError: (err) => {
-      toast.error("Star Failed", { description: err.message });
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
     },
   });
 

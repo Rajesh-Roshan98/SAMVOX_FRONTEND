@@ -5,6 +5,7 @@
  */
 
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, Info, Users, ShieldBan } from "lucide-react";
 import { Avatar } from "@/components/common/Avatar";
 import { OnlineStatus } from "@/components/common/OnlineStatus";
@@ -14,6 +15,7 @@ import { queryKeys } from "@/constants/queryKeys";
 import { formatRelativeTime } from "@/utils/dateUtils";
 
 export function ChatHeader({ chat, onBack, onOpenInfo }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const chatId = getChatId(chat);
   const typingUsers = chatStore((state) => state.typingByChat[chatId]);
@@ -32,20 +34,18 @@ export function ChatHeader({ chat, onBack, onOpenInfo }) {
 
   let subtitle = "";
   if (isTyping) {
-    subtitle = isGroup
-      ? `${typingUsers[0]?.name || "Someone"} is typing...`
-      : "typing...";
+    subtitle = t("chat.window.typing", { name: typingUsers[0]?.name || t("common.unknown") });
   } else if (isGroup) {
     const count = chat.participants?.length;
-    subtitle = count ? `${count} members` : "Group conversation";
+    subtitle = count ? t("chat.header.membersCount", { count }) : t("chat.header.groupInfo");
   } else if (chat.isBlocked) {
-    subtitle = "Blocked contact";
+    subtitle = t("users.blocked.blockedLabel");
   } else if (isOnline) {
-    subtitle = "Online";
+    subtitle = t("chat.header.online");
   } else if (lastSeen) {
-    subtitle = `Last seen ${formatRelativeTime(lastSeen)}`;
+    subtitle = t("chat.header.lastSeen", { time: formatRelativeTime(lastSeen) });
   } else {
-    subtitle = "Offline";
+    subtitle = t("chat.header.offline");
   }
 
   return (

@@ -6,6 +6,7 @@
 
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Bell, CheckCheck, Trash2 } from "lucide-react";
 import { NotificationBadge } from "./NotificationBadge";
 import { NotificationItem } from "./NotificationItem";
@@ -17,6 +18,7 @@ import { ROUTES, ROUTE_BUILDERS } from "@/constants/routes";
 import { cn } from "@/utils/cn";
 
 export function NotificationDropdown() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const containerRef = useRef(null);
 
@@ -29,6 +31,8 @@ export function NotificationDropdown() {
     notifications,
     unreadCount,
     isLoading,
+    error,
+    refetch,
     markAsRead,
     markAllAsRead,
     isMarkingAllRead,
@@ -69,7 +73,7 @@ export function NotificationDropdown() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Notifications"
+        aria-label={t("notifications.title")}
         aria-expanded={isOpen}
         className={cn(
           "relative p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors",
@@ -87,18 +91,18 @@ export function NotificationDropdown() {
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Notification center"
+          aria-label={t("notifications.title")}
           className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl z-50 overflow-hidden"
         >
           {/* Header */}
           <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-bold text-[var(--text-primary)]">
-                Notifications
+                {t("notifications.title")}
               </h3>
               {unreadCount > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--brand-primary)]/15 text-[var(--brand-primary)]">
-                  {unreadCount} new
+                  {t("notifications.unreadCount", { count: unreadCount })}
                 </span>
               )}
             </div>
@@ -109,11 +113,11 @@ export function NotificationDropdown() {
                   type="button"
                   disabled={isMarkingAllRead}
                   onClick={() => markAllAsRead()}
-                  title="Mark all as read"
+                  title={t("notifications.markAllRead")}
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/10 transition-colors"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
-                  <span>Read all</span>
+                  <span>{t("notifications.markAllRead")}</span>
                 </button>
               )}
 
@@ -122,7 +126,7 @@ export function NotificationDropdown() {
                   type="button"
                   disabled={isClearingAll}
                   onClick={() => clearAllNotifications()}
-                  title="Clear all notifications"
+                  title={t("notifications.clearAll")}
                   className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -164,6 +168,19 @@ export function NotificationDropdown() {
             {isLoading ? (
               <div className="flex justify-center py-10">
                 <Spinner size="md" />
+              </div>
+            ) : error ? (
+              <div className="py-8 px-4 text-center space-y-2">
+                <p className="text-xs text-rose-500 font-medium">
+                  {error.message || "Failed to load notifications."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
+                >
+                  {t("common.retry")}
+                </button>
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-8 px-4">

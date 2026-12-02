@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { MessageSquarePlus, Search, Users } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { SearchInput } from "@/components/common/SearchInput";
@@ -16,6 +17,7 @@ import { useUserSearch } from "../hooks/useUserSearch";
 import { useChats } from "@/features/chat/hooks/useChats";
 
 export function UserSearchModal({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [startingChatUserId, setStartingChatUserId] = useState(null);
 
@@ -55,7 +57,7 @@ export function UserSearchModal({ isOpen, onClose }) {
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="New Direct Message"
+      title={t("users.search.title")}
       size="md"
     >
       <div className="space-y-4">
@@ -63,7 +65,7 @@ export function UserSearchModal({ isOpen, onClose }) {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           onClear={() => setSearchTerm("")}
-          placeholder="Search by name or @username (min 2 chars)..."
+          placeholder={t("users.search.placeholder")}
           autoFocus
         />
 
@@ -78,8 +80,8 @@ export function UserSearchModal({ isOpen, onClose }) {
             ) : searchResults.length === 0 ? (
               <EmptyState
                 icon={<Search className="w-6 h-6" />}
-                title="No users found"
-                description={`No SAMVOX accounts matched "${debouncedQuery}".`}
+                title={t("users.search.noResults")}
+                description={t("users.search.promptDesc")}
               />
             ) : (
               <div className="space-y-1">

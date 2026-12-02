@@ -5,6 +5,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { notificationApi } from "../api/notificationApi";
 import { authStore } from "@/features/auth/store/authStore";
 import { queryKeys } from "@/constants/queryKeys";
@@ -13,9 +14,11 @@ export function useNotifications({ isReadFilter } = {}) {
   const queryClient = useQueryClient();
   const isAuthenticated = authStore((state) => state.isAuthenticated);
 
-  const listQueryKey = queryKeys.notifications.list({
-    isRead: isReadFilter ?? "all",
-  });
+  const listQueryKey = queryKeys.notifications.list(
+    1,
+    30,
+    isReadFilter ?? "all"
+  );
 
   // 1. FETCH NOTIFICATION LIST
   const {
@@ -135,7 +138,7 @@ export function useNotifications({ isReadFilter } = {}) {
       return { previousLists, previousUnread };
     },
     onSuccess: () => {
-      toast.success("All notifications marked as read");
+      toast.success(i18n.t("notifications.toasts.markAllReadSuccess"));
     },
     onError: (err, _, context) => {
       if (context?.previousLists) {
@@ -149,8 +152,8 @@ export function useNotifications({ isReadFilter } = {}) {
           context.previousUnread
         );
       }
-      toast.error("Failed to Mark All as Read", {
-        description: err?.message || "Could not update notifications.",
+      toast.error(i18n.t("notifications.toasts.markReadFailed"), {
+        description: err?.message,
       });
     },
     onSettled: () => {
@@ -214,10 +217,10 @@ export function useNotifications({ isReadFilter } = {}) {
       queryClient.setQueryData(queryKeys.notifications.unreadCount(), {
         unreadCount: 0,
       });
-      toast.success("Notification tray cleared");
+      toast.success(i18n.t("notifications.clearAll"));
     },
     onError: (err) => {
-      toast.error("Failed to Clear Notifications", { description: err.message });
+      toast.error(i18n.t("notifications.toasts.markReadFailed"), { description: err.message });
     },
   });
 

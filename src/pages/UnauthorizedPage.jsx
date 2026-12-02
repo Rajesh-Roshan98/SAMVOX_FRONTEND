@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/common/Button';
@@ -8,6 +9,7 @@ import { Button } from '@/components/common/Button';
  * Displays when an unauthenticated or permission-deficient session attempts to access a protected workspace route.
  */
 function UnauthorizedPage() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="max-w-md w-full text-center space-y-5 p-8 rounded-xl border border-[var(--destructive)]/30 bg-[var(--bg-surface)] shadow-sm">
@@ -23,10 +25,10 @@ function UnauthorizedPage() {
             403
           </div>
           <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            Unauthorized Access
+            {t('pages.unauthorized.title')}
           </h1>
           <p className="text-xs text-[var(--text-secondary)]">
-            You do not have the required session permissions to view this conversation room or resource.
+            {t('pages.unauthorized.description')}
           </p>
         </div>
 
@@ -38,7 +40,7 @@ function UnauthorizedPage() {
               size="sm"
               leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
             >
-              Return to Workspace
+              {t('pages.notFound.goChats')}
             </Button>
           </Link>
         </div>
