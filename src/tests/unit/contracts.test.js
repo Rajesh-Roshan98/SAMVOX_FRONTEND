@@ -23,7 +23,8 @@ describe("Backend-Frontend Contract Parity", () => {
   it("generates deterministic hierarchical TanStack Query keys", () => {
     const groupId = "6740a1b2c3d4e5f60718293b";
     expect(queryKeys.profile.me()).toEqual(["profile", "me"]);
-    expect(queryKeys.settings.me()).toEqual(["settings", "me"]);
+    expect(queryKeys.settings.me()).toEqual(["settings", "details"]);
+    expect(queryKeys.settings.details()).toEqual(["settings", "details"]);
     expect(queryKeys.groups.detail(groupId)).toEqual(["groups", "detail", groupId]);
     expect(queryKeys.notifications.unreadCount()).toEqual([
       "notifications",
@@ -31,11 +32,19 @@ describe("Backend-Frontend Contract Parity", () => {
     ]);
   });
 
-  it("defines canonical Socket.IO presence, message, group, and notification events", () => {
-    expect(SOCKET_EVENTS.USER_ONLINE).toBeTruthy();
-    expect(SOCKET_EVENTS.USER_OFFLINE).toBeTruthy();
-    expect(SOCKET_EVENTS.MESSAGE_RECEIVED).toBeTruthy();
-    expect(SOCKET_EVENTS.SESSION_REVOKED).toBeTruthy();
+  it("defines canonical Socket.IO presence, message, group, settings, and notification events", () => {
+    expect(SOCKET_EVENTS.USER_ONLINE).toBe("user:online");
+    expect(SOCKET_EVENTS.USER_OFFLINE).toBe("user:offline");
+    expect(SOCKET_EVENTS.MESSAGE_RECEIVED).toBe("message:receive");
+    expect(SOCKET_EVENTS.MESSAGE_EDITED).toBe("message:edited");
+    expect(SOCKET_EVENTS.MESSAGE_DELETED).toBe("message:deleted");
+    expect(SOCKET_EVENTS.MESSAGE_REACTION).toBe("message:reaction");
+    expect(SOCKET_EVENTS.SESSION_REVOKED).toBe("session:revoked");
+    expect(SOCKET_EVENTS.SETTINGS_UPDATED).toBe("settings:updated");
+    expect(SOCKET_EVENTS.NOTIFICATION_NEW).toBe("notification:new");
+    expect(SOCKET_EVENTS.NOTIFICATION_READ).toBe("notification:read");
+    expect(SOCKET_EVENTS.NOTIFICATION_DELETED).toBe("notification:deleted");
+    expect(SOCKET_EVENTS.NOTIFICATION_COUNT_UPDATED).toBe("notification:count_updated");
   });
 });
 

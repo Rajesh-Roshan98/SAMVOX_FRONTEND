@@ -42,19 +42,50 @@ describe("authStore State Lifecycle", () => {
     expect(state.refreshToken).toBeNull();
     expect(state.user).toBeNull();
   });
+
+  it("hydrates complete session via setAuth, preserves refreshToken on null update, and merges user fields", () => {
+    authStore.getState().setAuth({
+      user: { id: "u1", name: "Sam", username: "sam" },
+      tokens: { accessToken: "acc-1", refreshToken: "ref-1" },
+      session: { id: "sess-1" },
+    });
+
+    expect(authStore.getState().isAuthenticated).toBe(true);
+    expect(authStore.getState().sessionId).toBe("sess-1");
+
+    authStore.getState().setTokens("acc-2", null);
+    expect(authStore.getState().accessToken).toBe("acc-2");
+    expect(authStore.getState().refreshToken).toBe("ref-1");
+
+    authStore.getState().setUser({ bio: "Updated bio" });
+    expect(authStore.getState().user).toMatchObject({
+      id: "u1",
+      name: "Sam",
+      bio: "Updated bio",
+    });
+
+    authStore.getState().setInitializing(false);
+    authStore.getState().setClientOffline(true);
+    authStore.getState().setServerUnreachable(true);
+    expect(authStore.getState().isInitializing).toBe(false);
+    expect(authStore.getState().isClientOffline).toBe(true);
+    expect(authStore.getState().isServerUnreachable).toBe(true);
+  });
 });
 
 describe("chatStore State Management", () => {
+  beforeEach(() => {
+    chatStore.getState().resetChatState();
+  });
+
   it("tracks activeChatId and per-chat draft buffers cleanly", () => {
     const chatId = "6740a1b2c3d4e5f60718293d";
 
     chatStore.getState().setActiveChatId(chatId);
     expect(chatStore.getState().activeChatId).toBe(chatId);
 
-    if (typeof chatStore.getState().setDraft === "function") {
-      chatStore.getState().setDraft(chatId, "Hello team!");
-      expect(chatStore.getState().drafts?.[chatId]).toBe("Hello team!");
-    }
+    chatStore.getState().setDraft(chatId, "Hello team!");
+    expect(chatStore.getState().drafts[chatId]).toBe("Hello team!");
 
     chatStore.getState().setActiveChatId(null);
     expect(chatStore.getState().activeChatId).toBeNull();
