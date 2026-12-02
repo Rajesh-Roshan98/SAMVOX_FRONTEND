@@ -29,13 +29,16 @@ export function SocketProvider({ children }) {
   useEffect(() => {
     // Only connect if the user is authenticated and the client is online
     if (!isAuthenticated || !accessToken || !isOnline) {
-      if (socket) {
-        unregisterSocketHandlers(socket);
+      const existingSocket = socketClient.getSocket?.();
+      if (existingSocket) {
+        unregisterSocketHandlers(existingSocket);
         socketClient.disconnectSocket();
-        reconnectManager.clear();
+      }
+      reconnectManager.clear();
+      queueMicrotask(() => {
         setSocket(null);
         setConnectionStatus("disconnected");
-      }
+      });
       return;
     }
 

@@ -7,6 +7,7 @@ import { syncAppConstantsWithBackend } from "@/constants/appConstants";
 import { syncSocketEventsWithBackend } from "@/constants/socketEvents";
 import { authStore } from "@/features/auth/store/authStore";
 import { logger } from "@/utils/logger";
+import "@/i18n";
 import "@/styles/index.css";
 import App from "./App.jsx";
 

@@ -62,6 +62,8 @@ const API_ENDPOINTS = Object.freeze({
     VERIFY_RESET_OTP: "/auth/verify-reset-otp",
     RESET_PASSWORD: "/auth/reset-password",
     CHANGE_PASSWORD: "/auth/change-password",
+    SEND_STEPUP_OTP: "/auth/send-stepup-otp",
+    VERIFY_IDENTITY: "/auth/verify-identity",
     ACCOUNT: "/auth/account", // DELETE soft-deletion with 30-day grace
     ME: "/auth/me",
   },
@@ -94,6 +96,7 @@ const API_ENDPOINTS = Object.freeze({
 
   // Profile Management
   PROFILE: {
+    BASE: "/profile",
     ME: "/profile/me",
     UPDATE: "/profile/update",
     AVATAR: "/profile/avatar",

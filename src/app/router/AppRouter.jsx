@@ -191,6 +191,10 @@ const router = createBrowserRouter([
             path: ROUTES.SETTINGS.BASE,
             element: withSuspense(SettingsPage),
           },
+          {
+            path: ROUTES.SETTINGS.TAB,
+            element: withSuspense(SettingsPage),
+          },
         ],
       },
     ],

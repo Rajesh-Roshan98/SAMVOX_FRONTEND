@@ -31,6 +31,7 @@
   --bg-surface-elevated: #f1f5f9;
   --bg-surface-muted: #e2e8f0;
   --bg-surface-inset: #f8fafc;
+  --bg-subtle: #f1f5f9;
 
   /* Borders */
   --border-subtle: #e2e8f0;
@@ -98,6 +99,7 @@
   --bg-surface-elevated: #182234;
   --bg-surface-muted: #1e293b;
   --bg-surface-inset: #0a0f1d;
+  --bg-subtle: #1e293b;
 
   /* Borders */
   --border-subtle: #1e293b;

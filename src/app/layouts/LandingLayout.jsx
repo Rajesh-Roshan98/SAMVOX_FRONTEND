@@ -1,4 +1,5 @@
 import { Link, Outlet } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ROUTES } from "@/constants/routes";
 import { APP_CONFIG } from "@/constants/appConstants";
 import Logo from "@/components/common/Logo";
@@ -9,6 +10,7 @@ import { ArrowRight, ShieldCheck, MessageSquareCode } from "lucide-react";
  * Public storefront layout providing brand navigation, primary actions, and platform footer.
  */
 export function LandingLayout() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
       {/* 1. PUBLIC NAVIGATION HEADER */}
@@ -17,14 +19,14 @@ export function LandingLayout() {
           <Link
             to={ROUTES.HOME}
             className="focus-visible:rounded-lg focus-visible:outline-none"
-            aria-label="SAMVOX Home"
+            aria-label={t("nav.homeAriaLabel")}
           >
             <Logo size="md" showSubtitle />
           </Link>
 
           <nav
             className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-secondary)]"
-            aria-label="Storefront navigation"
+            aria-label={t("landing.navAriaLabel")}
           >
             <a href="#overview" className="hover:text-[var(--text-primary)] transition-colors">
               Overview
@@ -45,14 +47,14 @@ export function LandingLayout() {
               to={ROUTES.AUTH.LOGIN}
               className="px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
-              Sign In
+              {t("landing.signIn")}
             </Link>
 
             <Link
               to={ROUTES.AUTH.REGISTER}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs"
             >
-              <span>Get Started</span>
+              <span>{t("landing.getStarted")}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

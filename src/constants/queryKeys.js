@@ -68,13 +68,18 @@ export const queryKeys = Object.freeze({
   // Notifications
   notifications: {
     all: () => ["notifications"],
-    list: (page, limit) => ["notifications", "list", { page, limit }],
+    list: (page = 1, limit = 30, filter = "all") => [
+      "notifications",
+      "list",
+      { page, limit, filter },
+    ],
     unreadCount: () => ["notifications", "unread-count"],
   },
 
   // Settings & Customization
   settings: {
     all: () => ["settings"],
+    me: () => ["settings", "details"],
     details: () => ["settings", "details"],
   },
 });

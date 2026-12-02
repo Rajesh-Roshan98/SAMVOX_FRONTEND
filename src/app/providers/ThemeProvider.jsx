@@ -40,15 +40,17 @@ export function ThemeProvider({ children }) {
     return theme === THEMES.DARK ? THEMES.DARK : THEMES.LIGHT;
   }, [theme, systemIsDark]);
 
-  // Synchronize <html> classes for Tailwind CSS
+  // Synchronize <html> classes and native form color-scheme for Tailwind CSS
   useEffect(() => {
     const root = document.documentElement;
     if (resolvedTheme === THEMES.DARK) {
       root.classList.add("dark");
       root.setAttribute("data-theme", "dark");
+      root.style.colorScheme = "dark";
     } else {
       root.classList.remove("dark");
       root.setAttribute("data-theme", "light");
+      root.style.colorScheme = "light";
     }
   }, [resolvedTheme]);
 

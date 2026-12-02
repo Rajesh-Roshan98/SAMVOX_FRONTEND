@@ -9,7 +9,7 @@
 
   html {
     font-family: var(--font-sans);
-    color-scheme: light dark;
+    color-scheme: light;
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -21,6 +21,21 @@
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  select {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  option {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  .dark option {
+    background-color: #0f172a;
+    color: #f8fafc;
   }
 
   /* Accessibility: Visible Focus Rings */

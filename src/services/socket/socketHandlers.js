@@ -8,6 +8,7 @@ import { queryKeys } from "@/constants/queryKeys";
 import { authStore } from "@/features/auth/store/authStore";
 import { deviceStorage } from "@/services/storage/deviceStorage";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { logger } from "@/utils/logger";
 
 /**
@@ -162,8 +163,8 @@ export function registerSocketHandlers(socket, queryClient) {
   // 4. RATE LIMITING & SECURITY FEEDBACK
   // ========================================================
   socket.on(SOCKET_EVENTS.SOCKET_RATE_LIMITED, (payload) => {
-    toast.warning("Slow Down", {
-      description: payload?.message || "You are transmitting messages too quickly.",
+    toast.warning(i18n.t("socket.rateLimitTitle"), {
+      description: payload?.message || i18n.t("socket.rateLimitDesc"),
     });
   });
 
@@ -246,10 +247,70 @@ export function registerSocketHandlers(socket, queryClient) {
     }
   });
 
+  const notificationReadEvent = SOCKET_EVENTS.NOTIFICATION_READ || "notification:read";
+  socket.on(notificationReadEvent, (payload) => {
+    const readId = payload?.notificationId || payload?.id || payload?._id;
+    if (readId) {
+      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
+        if (!old) return old;
+        const markRead = (list) =>
+          list.map((n) => ((n.id || n._id) === readId ? { ...n, isRead: true } : n));
+        if (Array.isArray(old)) return markRead(old);
+        if (Array.isArray(old.notifications)) {
+          return { ...old, notifications: markRead(old.notifications) };
+        }
+        return old;
+      });
+    }
+    if (typeof payload?.unreadCount === "number") {
+      queryClient.setQueryData(queryKeys.notifications.unreadCount(), {
+        unreadCount: payload.unreadCount,
+      });
+    } else {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
+    }
+  });
+
+  const notificationDeletedEvent = SOCKET_EVENTS.NOTIFICATION_DELETED || "notification:deleted";
+  socket.on(notificationDeletedEvent, (payload) => {
+    const deletedId = payload?.notificationId || payload?.id || payload?._id;
+    if (deletedId) {
+      queryClient.setQueriesData({ queryKey: queryKeys.notifications.all() }, (old) => {
+        if (!old) return old;
+        const removeItem = (list) => list.filter((n) => (n.id || n._id) !== deletedId);
+        if (Array.isArray(old)) return removeItem(old);
+        if (Array.isArray(old.notifications)) {
+          return { ...old, notifications: removeItem(old.notifications) };
+        }
+        return old;
+      });
+    }
+    if (typeof payload?.unreadCount === "number") {
+      queryClient.setQueryData(queryKeys.notifications.unreadCount(), {
+        unreadCount: payload.unreadCount,
+      });
+    } else {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
+    }
+  });
+
+  const notificationCountEvent =
+    SOCKET_EVENTS.NOTIFICATION_COUNT_UPDATED || "notification:count_updated";
+  socket.on(notificationCountEvent, (payload) => {
+    if (typeof payload?.unreadCount === "number") {
+      queryClient.setQueryData(queryKeys.notifications.unreadCount(), {
+        unreadCount: payload.unreadCount,
+      });
+    } else {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
+    }
+  });
+
   const SETTINGS_SYNC_EVENTS = [
-    SOCKET_EVENTS.SETTINGS_SYNC || "settings:sync",
+    SOCKET_EVENTS.SETTINGS_UPDATED || "settings:updated",
     SOCKET_EVENTS.SETTINGS_RESET || "settings:reset",
-  ];
+    SOCKET_EVENTS.PRIVACY_UPDATED || "settings:privacy_updated",
+  ].filter(Boolean);
   const handleSettingsSync = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.settings.details() });
   };
@@ -274,6 +335,9 @@ export function unregisterSocketHandlers(socket) {
   socket.off(SOCKET_EVENTS.SESSION_REVOKED);
   socket.off(SOCKET_EVENTS.SOCKET_RATE_LIMITED);
   socket.off(SOCKET_EVENTS.NOTIFICATION_NEW || "notification:new");
+  socket.off(SOCKET_EVENTS.NOTIFICATION_READ || "notification:read");
+  socket.off(SOCKET_EVENTS.NOTIFICATION_DELETED || "notification:deleted");
+  socket.off(SOCKET_EVENTS.NOTIFICATION_COUNT_UPDATED || "notification:count_updated");
 
   if (Array.isArray(socket._settingsSyncEvents)) {
     socket._settingsSyncEvents.forEach((eventName) => socket.off(eventName));
