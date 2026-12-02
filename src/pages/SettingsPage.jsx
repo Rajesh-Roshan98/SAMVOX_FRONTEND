@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Palette,
   Shield,
@@ -25,15 +26,16 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { cn } from "@/utils/cn";
 
 const SETTINGS_TABS = [
-  { id: "appearance", label: "Appearance", icon: Palette },
-  { id: "privacy", label: "Privacy", icon: Shield },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "chat", label: "Chats & Media", icon: MessageSquare },
-  { id: "security", label: "Security", icon: Lock },
-  { id: "account", label: "Account & Data", icon: UserCog },
+  { id: "appearance", labelKey: "settings.tabs.appearance", icon: Palette },
+  { id: "privacy", labelKey: "settings.tabs.privacy", icon: Shield },
+  { id: "notifications", labelKey: "settings.tabs.notifications", icon: Bell },
+  { id: "chat", labelKey: "settings.tabs.chat", icon: MessageSquare },
+  { id: "security", labelKey: "settings.tabs.security", icon: Lock },
+  { id: "account", labelKey: "settings.tabs.account", icon: UserCog },
 ];
 
 function SettingsPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("appearance");
 
   const {
@@ -66,8 +68,8 @@ function SettingsPage() {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <ErrorState
-          title="Unable to Load Settings"
-          message={error.message || "Could not retrieve your workspace preferences."}
+          title={t("settings.unableToLoad")}
+          message={error.message || t("settings.unableToLoadDesc")}
           onRetry={refetch}
         />
       </div>
@@ -78,10 +80,10 @@ function SettingsPage() {
     <div className="max-w-5xl mx-auto p-4 sm:p-6">
       <div className="mb-6">
         <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-          Workspace Settings
+          {t("settings.title")}
         </h1>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          All changes synchronize automatically across your signed-in devices.
+          {t("settings.subtitle")}
         </p>
       </div>
 
@@ -107,7 +109,7 @@ function SettingsPage() {
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{tab.label}</span>
+                <span>{t(tab.labelKey)}</span>
               </button>
             );
           })}

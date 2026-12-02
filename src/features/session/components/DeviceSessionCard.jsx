@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { 
   Laptop, 
   Smartphone, 
@@ -40,6 +41,7 @@ function getDeviceIcon(os = "", browser = "") {
 }
 
 export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
+  const { t } = useTranslation();
   const [showConfirm, setShowConfirm] = useState(false);
 
   const {
@@ -52,7 +54,26 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
     lastActiveAt,
   } = session;
 
-  const IconComponent = getDeviceIcon(os, browser);
+  const renderDeviceIcon = () => {
+    const normalizedOs = (os || "").toLowerCase();
+    if (normalizedOs.includes("ios") || normalizedOs.includes("android")) {
+      return <Smartphone className="w-5 h-5" />;
+    }
+    if (normalizedOs.includes("ipad") || normalizedOs.includes("tablet")) {
+      return <Tablet className="w-5 h-5" />;
+    }
+    if (
+      normalizedOs.includes("mac") ||
+      normalizedOs.includes("windows") ||
+      normalizedOs.includes("linux")
+    ) {
+      return <Laptop className="w-5 h-5" />;
+    }
+    if (browser && !browser.toLowerCase().includes("unknown")) {
+      return <Monitor className="w-5 h-5" />;
+    }
+    return <Globe className="w-5 h-5" />;
+  };
 
   const handleConfirmRevoke = async () => {
     setShowConfirm(false);
@@ -84,7 +105,7 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
                 : "bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)]"
             }`}
           >
-            <IconComponent className="w-5 h-5" />
+            {renderDeviceIcon()}
           </div>
 
           {/* Details */}
@@ -96,7 +117,7 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
               {isCurrent && (
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  This Device
+                  {t("sessions.currentDevice")}
                 </span>
               )}
             </div>
@@ -110,7 +131,7 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
               )}
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3 shrink-0" />
-                {isCurrent ? "Active now" : formatRelativeTime(lastActiveAt)}
+                {isCurrent ? t("dates.activeNow") : formatRelativeTime(lastActiveAt)}
               </span>
             </div>
           </div>
@@ -119,7 +140,7 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
         {/* Revoke Action */}
         <div className="ml-3 shrink-0">
           {isCurrent ? (
-            <div className="p-1.5 text-[var(--text-muted)] opacity-60" title="Active hardware session">
+            <div className="p-1.5 text-[var(--text-muted)] opacity-60" title={t("sessions.currentDevice")}>
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
             </div>
           ) : (
@@ -130,7 +151,7 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
               isLoading={isRevoking}
               onClick={() => setShowConfirm(true)}
               className="text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 h-8 w-8 p-0"
-              title="Log out device"
+              title={t("sessions.revoke")}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
@@ -141,10 +162,10 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
       {/* Confirmation Dialog */}
       <ConfirmDialog
         isOpen={showConfirm}
-        title="Revoke Device Access"
-        message={`Are you sure you want to log out "${displayTitle}"? This device will be immediately disconnected from SAMVOX.`}
-        confirmLabel="Log Out Device"
-        cancelLabel="Cancel"
+        title={t("sessions.revoke")}
+        message={t("sessions.confirmDesc")}
+        confirmLabel={t("sessions.revoke")}
+        cancelLabel={t("common.cancel")}
         variant="danger"
         isLoading={isRevoking}
         onConfirm={handleConfirmRevoke}

@@ -27,7 +27,7 @@ export const profileApi = {
    * }} payload
    */
   async updateProfile(payload) {
-    return apiClient.patch(`${API_ENDPOINTS.PROFILE.BASE}/update`, payload);
+    return apiClient.patch(API_ENDPOINTS.PROFILE.UPDATE, payload);
   },
 
   /**
@@ -35,7 +35,7 @@ export const profileApi = {
    * Matches backend: DELETE /api/v1/profile/avatar
    */
   async deleteAvatar() {
-    return apiClient.delete(`${API_ENDPOINTS.PROFILE.BASE}/avatar`);
+    return apiClient.delete(API_ENDPOINTS.PROFILE.AVATAR);
   },
 
   /**
@@ -45,7 +45,9 @@ export const profileApi = {
    */
   async getUserProfileByUsername(username) {
     if (!username) throw new Error("Username is required.");
-    return apiClient.get(`${API_ENDPOINTS.PROFILE.BASE}/${encodeURIComponent(username.trim())}`);
+    return apiClient.get(
+      API_ENDPOINTS.PROFILE.BY_USERNAME(encodeURIComponent(username.trim()))
+    );
   },
 };
 

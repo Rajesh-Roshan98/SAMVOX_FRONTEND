@@ -3,6 +3,7 @@
  * Composes ProfileCard, UserInfo, and EditProfileForm with loading & error states.
  */
 
+import { useTranslation } from "react-i18next";
 import { ProfileCard } from "@/features/profile/components/ProfileCard";
 import { UserInfo } from "@/features/profile/components/UserInfo";
 import { EditProfileForm } from "@/features/profile/components/EditProfileForm";
@@ -11,6 +12,7 @@ import { Skeleton } from "@/components/common/Skeleton";
 import { ErrorState } from "@/components/common/ErrorState";
 
 function ProfilePage() {
+  const { t } = useTranslation();
   const {
     profile,
     isLoading,
@@ -42,8 +44,8 @@ function ProfilePage() {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <ErrorState
-          title="Unable to Load Profile"
-          message={error.message || "Something went wrong while fetching your profile."}
+          title={t("profile.unableToLoad")}
+          message={error.message || t("profile.unableToLoadDesc")}
           onRetry={refetch}
         />
       </div>

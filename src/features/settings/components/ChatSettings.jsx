@@ -6,37 +6,44 @@
 const CHAT_BEHAVIOR_TOGGLES = [
   {
     key: "enterToSend",
-    label: "Enter Key Sends Message",
-    description: "Press Enter to send immediately (Shift + Enter inserts a new line)",
+    labelKey: "settings.chat.enterToSend",
+    descKey: "settings.chat.enterToSendDesc",
+    defaultValue: false,
   },
   {
     key: "typingIndicators",
-    label: "Typing Indicators",
-    description: "Share when you are actively typing in a conversation",
+    labelKey: "settings.chat.typingIndicators",
+    descKey: "settings.chat.typingIndicatorsDesc",
+    defaultValue: true,
   },
   {
     key: "linkPreview",
-    label: "Rich Link Previews",
-    description: "Generate title and thumbnail previews for shared URLs",
+    labelKey: "settings.chat.linkPreview",
+    descKey: "settings.chat.linkPreviewDesc",
+    defaultValue: true,
   },
 ];
 
 const AUTO_DOWNLOAD_TOGGLES = [
-  { key: "autoDownloadImages", label: "Images & Photos" },
-  { key: "autoDownloadVideos", label: "Videos" },
-  { key: "autoDownloadAudio", label: "Voice Notes & Audio" },
-  { key: "autoDownloadDocuments", label: "Documents & Files" },
+  { key: "autoDownloadImages", labelKey: "settings.chat.autoDownloadImages" },
+  { key: "autoDownloadVideos", labelKey: "settings.chat.autoDownloadVideos" },
+  { key: "autoDownloadAudio", labelKey: "settings.chat.autoDownloadAudio" },
+  { key: "autoDownloadDocuments", labelKey: "settings.chat.autoDownloadDocuments" },
 ];
 
+import { useTranslation } from "react-i18next";
+
 export function ChatSettings({ chat = {}, onUpdate }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          Chats & Media
+          {t("settings.chat.title")}
         </h3>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          Configure keyboard behavior, typography scale, and automatic media downloads.
+          {t("settings.chat.subtitle")}
         </p>
       </div>
 
@@ -49,15 +56,19 @@ export function ChatSettings({ chat = {}, onUpdate }) {
           >
             <div className="min-w-0">
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                {item.label}
+                {t(item.labelKey)}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {item.description}
+                {t(item.descKey)}
               </p>
             </div>
             <input
               type="checkbox"
-              checked={chat[item.key] !== false}
+              checked={
+                typeof chat[item.key] === "boolean"
+                  ? chat[item.key]
+                  : item.defaultValue
+              }
               onChange={(e) => onUpdate?.({ [item.key]: e.target.checked })}
               className="h-4 w-4 accent-[var(--brand-primary)] cursor-pointer shrink-0"
             />
@@ -68,10 +79,10 @@ export function ChatSettings({ chat = {}, onUpdate }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5">
           <div>
             <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Message Text Size
+              {t("settings.chat.textSize")}
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Adjust bubble typography density across chat timelines
+              {t("settings.chat.textSizeDesc")}
             </p>
           </div>
           <select
@@ -79,9 +90,9 @@ export function ChatSettings({ chat = {}, onUpdate }) {
             onChange={(e) => onUpdate?.({ fontSize: e.target.value })}
             className="sm:w-36 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)] shrink-0"
           >
-            <option value="small">Small</option>
-            <option value="medium">Medium</option>
-            <option value="large">Large</option>
+            <option value="small">{t("settings.chat.fontSizes.small")}</option>
+            <option value="medium">{t("settings.chat.fontSizes.medium")}</option>
+            <option value="large">{t("settings.chat.fontSizes.large")}</option>
           </select>
         </div>
       </div>
@@ -89,7 +100,7 @@ export function ChatSettings({ chat = {}, onUpdate }) {
       {/* Media Auto-Download */}
       <div className="space-y-2.5">
         <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-          Media Auto-Download
+          {t("settings.chat.autoDownload")}
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {AUTO_DOWNLOAD_TOGGLES.map((item) => (
@@ -98,7 +109,7 @@ export function ChatSettings({ chat = {}, onUpdate }) {
               className="flex items-center justify-between p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs cursor-pointer"
             >
               <span className="font-medium text-[var(--text-primary)]">
-                {item.label}
+                {t(item.labelKey)}
               </span>
               <input
                 type="checkbox"

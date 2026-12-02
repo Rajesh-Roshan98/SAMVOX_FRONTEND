@@ -6,60 +6,64 @@
 const NOTIFICATION_TOGGLES = [
   {
     key: "pushNotifications",
-    label: "Push Notifications",
-    description: "Receive real-time desktop and browser alerts",
+    labelKey: "settings.notifications.pushNotifications",
+    descKey: "settings.notifications.pushNotificationsDesc",
   },
   {
     key: "messageNotifications",
-    label: "Direct Message Alerts",
-    description: "Notify when a contact sends you a direct message",
+    labelKey: "settings.notifications.messageNotifications",
+    descKey: "settings.notifications.messageNotificationsDesc",
   },
   {
     key: "groupNotifications",
-    label: "Group Activity Alerts",
-    description: "Notify on new messages in your group communities",
+    labelKey: "settings.notifications.groupNotifications",
+    descKey: "settings.notifications.groupNotificationsDesc",
   },
   {
     key: "mentionNotifications",
-    label: "Mentions & Replies",
-    description: "Always alert when someone @mentions you or replies to your message",
+    labelKey: "settings.notifications.mentionNotifications",
+    descKey: "settings.notifications.mentionNotificationsDesc",
   },
   {
     key: "sound",
-    label: "In-App Notification Sounds",
-    description: "Play audio chimes for incoming alerts",
+    labelKey: "settings.notifications.sound",
+    descKey: "settings.notifications.soundDesc",
   },
   {
     key: "showPreview",
-    label: "Message Previews",
-    description: "Show sender name and message snippet inside notification banners",
+    labelKey: "settings.notifications.showPreview",
+    descKey: "settings.notifications.showPreviewDesc",
   },
   {
     key: "securityAlerts",
-    label: "Security & Login Alerts",
-    description: "Receive alerts on unrecognized device sign-ins and password changes",
+    labelKey: "settings.notifications.securityAlerts",
+    descKey: "settings.notifications.securityAlertsDesc",
   },
   {
     key: "emailNotifications",
-    label: "Email Notifications",
-    description: "Receive important account updates via email",
+    labelKey: "settings.notifications.emailNotifications",
+    descKey: "settings.notifications.emailNotificationsDesc",
   },
   {
     key: "reEngagementEmails",
-    label: "Weekly Activity Digest",
-    description: "Receive a summary email if you have unread messages while away",
+    labelKey: "settings.notifications.reEngagementEmails",
+    descKey: "settings.notifications.reEngagementEmailsDesc",
   },
 ];
 
+import { useTranslation } from "react-i18next";
+
 export function NotificationSettings({ notifications = {}, onUpdate }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          Notifications & Sounds
+          {t("settings.notifications.title")}
         </h3>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          Control how and when SAMVOX alerts you about messages, mentions, and security events.
+          {t("settings.notifications.subtitle")}
         </p>
       </div>
 
@@ -71,10 +75,10 @@ export function NotificationSettings({ notifications = {}, onUpdate }) {
           >
             <div className="min-w-0">
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                {item.label}
+                {t(item.labelKey)}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {item.description}
+                {t(item.descKey)}
               </p>
             </div>
             <input

@@ -4,9 +4,14 @@
  */
 
 import { useState } from "react";
-import { Download, RotateCcw, HardDrive } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Download, RotateCcw, HardDrive, UserX, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
+import { Input } from "@/components/common/Input";
+import { PasswordInput } from "@/components/common/PasswordInput";
+import { TextArea } from "@/components/common/TextArea";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function AccountSettings({
   dataAndStorage = {},
@@ -16,22 +21,83 @@ export function AccountSettings({
   onRequestExport,
   onResetSettings,
 }) {
-  const [exportFormat, setExportFormat] = useState("json");
+  const { t } = useTranslation();
+  const {
+    deleteAccount,
+    isDeletingAccount,
+    verifyIdentity,
+    isVerifyingIdentity,
+    sendStepUpOtp,
+    isSendingStepUpOtp,
+  } = useAuth();
+
+  const [exportFormat, setExportFormat] = useState("html");
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [verifyMethod, setVerifyMethod] = useState("password");
+  const [exportPassword, setExportPassword] = useState("");
+  const [exportOtp, setExportOtp] = useState("");
+  const [verificationToken, setVerificationToken] = useState("");
+
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+
+  const handleCloseExportModal = () => {
+    if (isVerifyingIdentity || isExportingData) return;
+    setIsExportModalOpen(false);
+    setVerifyMethod("password");
+    setExportPassword("");
+    setExportOtp("");
+    setVerificationToken("");
+  };
+
+  const handleVerifyExportIdentity = async (e) => {
+    e.preventDefault();
+    const res = await verifyIdentity({
+      method: verifyMethod,
+      password: verifyMethod === "password" ? exportPassword : undefined,
+      otp: verifyMethod === "otp" ? exportOtp : undefined,
+    });
+    const token = res?.verificationToken || res?.data?.verificationToken;
+    if (token) {
+      setVerificationToken(token);
+    }
+  };
+
+  const handleFinalExportSubmit = async () => {
+    if (!verificationToken) return;
+    await onRequestExport?.({ format: exportFormat, verificationToken });
+    handleCloseExportModal();
+  };
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteReason, setDeleteReason] = useState("");
 
   const handleConfirmReset = async () => {
     await onResetSettings?.();
     setIsResetConfirmOpen(false);
   };
 
+  const handleCloseDeleteModal = () => {
+    if (isDeletingAccount) return;
+    setIsDeleteConfirmOpen(false);
+    setDeletePassword("");
+    setDeleteReason("");
+  };
+
+  const handleConfirmDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (!deletePassword) return;
+    await deleteAccount({ password: deletePassword, reason: deleteReason });
+    handleCloseDeleteModal();
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          Account, Data & Storage
+          {t("settings.account.title")}
         </h3>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          Manage media upload compression, GDPR data portability exports, and default preferences.
+          {t("settings.account.subtitle")}
         </p>
       </div>
 
@@ -42,10 +108,10 @@ export function AccountSettings({
             <HardDrive className="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                Media Upload Quality
+                {t("settings.account.uploadQuality")}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Choose compression level when uploading images and videos
+                {t("settings.account.uploadQualityDesc")}
               </p>
             </div>
           </div>
@@ -56,18 +122,18 @@ export function AccountSettings({
             }
             className="sm:w-40 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)] shrink-0"
           >
-            <option value="standard">Standard (Balanced)</option>
-            <option value="hd">HD (High Quality)</option>
+            <option value="standard">{t("settings.account.uploadQualities.auto")}</option>
+            <option value="hd">{t("settings.account.uploadQualities.hd")}</option>
           </select>
         </div>
 
         <label className="flex items-center justify-between gap-3 p-3.5 cursor-pointer">
           <div>
             <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Low-Data Mode
+              {t("settings.account.lowData")}
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Reduce background network bandwidth on metered connections
+              {t("settings.account.lowDataDesc")}
             </p>
           </div>
           <input
@@ -82,47 +148,189 @@ export function AccountSettings({
       </div>
 
       {/* GDPR Data Export */}
-      <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] space-y-3">
+      <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 opacity-60">
         <div>
-          <h4 className="text-xs font-bold text-[var(--text-primary)]">
-            Export Your Account Data
-          </h4>
+          <div className="flex items-center gap-2">
+            <h4 className="text-xs font-bold text-[var(--text-primary)]">
+              {t("settings.account.exportTitle")}
+            </h4>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--brand-primary)]/15 text-[var(--brand-primary)] border border-[var(--brand-primary)]/30">
+              {t("common.comingSoon")}
+            </span>
+          </div>
           <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-            Request a downloadable archive of your profile, settings, and account activity (limited to once every 24 hours).
+            {t("settings.account.exportDesc")}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={exportFormat}
-            onChange={(e) => setExportFormat(e.target.value)}
-            className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]"
-          >
-            <option value="json">JSON Archive (.json)</option>
-            <option value="html">Readable Report (.html)</option>
-          </select>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            isLoading={isExportingData}
-            onClick={() => onRequestExport?.(exportFormat)}
-          >
-            <Download className="w-3.5 h-3.5 mr-1.5" />
-            Request Export
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          disabled
+          onClick={() => setIsExportModalOpen(true)}
+        >
+          <Download className="w-3.5 h-3.5 mr-1.5" />
+          {t("settings.account.requestExport")}
+        </Button>
       </div>
+
+      {/* Two-Step Verified Data Export Modal */}
+      <Modal
+        isOpen={isExportModalOpen}
+        onClose={handleCloseExportModal}
+        title={t("settings.account.exportModalTitle")}
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            {t("settings.account.exportModalDesc")}
+          </p>
+
+          {/* Step 1: Format Selector */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[var(--text-primary)]">
+              {t("settings.account.exportFormatLabel")}
+            </label>
+            <div className="grid grid-cols-1 gap-2">
+              {[
+                { value: "html", label: t("settings.account.exportFormatHtml") },
+                { value: "json", label: t("settings.account.exportFormatJson") },
+              ].map((opt) => (
+                <label
+                  key={opt.value}
+                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                    exportFormat === opt.value
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10 font-semibold text-[var(--text-primary)]"
+                      : "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="gdprExportFormat"
+                    value={opt.value}
+                    checked={exportFormat === opt.value}
+                    onChange={() => setExportFormat(opt.value)}
+                    className="accent-[var(--brand-primary)]"
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Step 2: Identity Verification or Verified Confirmation */}
+          {!verificationToken ? (
+            <form onSubmit={handleVerifyExportIdentity} className="space-y-3 pt-1 border-t border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("settings.account.exportVerifyLabel")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerifyMethod((m) => (m === "password" ? "otp" : "password"));
+                    setExportPassword("");
+                    setExportOtp("");
+                  }}
+                  className="text-[11px] font-medium text-[var(--brand-primary)] hover:underline"
+                >
+                  {verifyMethod === "password"
+                    ? t("settings.account.exportUseOtpLink")
+                    : t("settings.account.exportUsePasswordLink")}
+                </button>
+              </div>
+
+              {verifyMethod === "password" ? (
+                <PasswordInput
+                  label={t("settings.account.deletePasswordLabel")}
+                  placeholder={t("settings.account.deletePasswordPlaceholder")}
+                  value={exportPassword}
+                  onChange={(e) => setExportPassword(e.target.value)}
+                  required
+                />
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      isLoading={isSendingStepUpOtp}
+                      onClick={() => sendStepUpOtp()}
+                    >
+                      {t("settings.account.exportSendOtpBtn")}
+                    </Button>
+                  </div>
+                  <Input
+                    label={t("auth.verifyEmail.otpLabel")}
+                    placeholder={t("auth.verifyEmail.otpPlaceholder")}
+                    maxLength={6}
+                    value={exportOtp}
+                    onChange={(e) => setExportOtp(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={handleCloseExportModal}>
+                  {t("common.cancel")}
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={verifyMethod === "password" ? !exportPassword : exportOtp.length < 6}
+                  isLoading={isVerifyingIdentity}
+                >
+                  {verifyMethod === "password"
+                    ? t("settings.account.exportVerifyPasswordBtn")
+                    : t("settings.account.exportVerifyOtpBtn")}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
+                <span>
+                  {t("settings.account.exportVerifiedSuccess", {
+                    format: exportFormat.toUpperCase(),
+                  })}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={handleCloseExportModal}>
+                  {t("common.cancel")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  isLoading={isExportingData}
+                  onClick={handleFinalExportSubmit}
+                >
+                  <Download className="w-3.5 h-3.5 mr-1.5" />
+                  {t("settings.account.exportFinalButton", {
+                    format: exportFormat.toUpperCase(),
+                  })}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
 
       {/* Reset Preferences */}
       <div className="p-4 rounded-2xl border border-rose-500/25 bg-rose-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h4 className="text-xs font-bold text-rose-500">
-            Reset All Preferences
+            {t("settings.account.resetTitle")}
           </h4>
           <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-            Restore privacy, notification, chat, appearance, and security settings to factory defaults.
+            {t("settings.account.resetDesc")}
           </p>
         </div>
 
@@ -134,19 +342,93 @@ export function AccountSettings({
           onClick={() => setIsResetConfirmOpen(true)}
         >
           <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-          Reset Defaults
+          {t("settings.account.resetDefaults")}
         </Button>
       </div>
+
+      {/* Delete Account Danger Zone */}
+      <div className="p-4 rounded-2xl border border-rose-500/35 bg-rose-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h4 className="text-xs font-bold text-rose-500">
+            {t("settings.account.deleteTitle")}
+          </h4>
+          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+            {t("settings.account.deleteDesc")}
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="danger"
+          size="xs"
+          onClick={() => setIsDeleteConfirmOpen(true)}
+        >
+          <UserX className="w-3.5 h-3.5 mr-1.5" />
+          {t("settings.account.deleteButton")}
+        </Button>
+      </div>
+
+      {/* Delete Account Confirmation Modal */}
+      <Modal
+        isOpen={isDeleteConfirmOpen}
+        onClose={handleCloseDeleteModal}
+        title={t("settings.account.deleteConfirmTitle")}
+        size="sm"
+      >
+        <form onSubmit={handleConfirmDeleteAccount} className="space-y-4">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            {t("settings.account.deleteConfirmDesc")}
+          </p>
+
+          <PasswordInput
+            label={t("settings.account.deletePasswordLabel")}
+            placeholder={t("settings.account.deletePasswordPlaceholder")}
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+            required
+          />
+
+          <TextArea
+            label={t("settings.account.deleteReasonLabel")}
+            placeholder={t("settings.account.deleteReasonPlaceholder")}
+            rows={2}
+            maxLength={300}
+            value={deleteReason}
+            onChange={(e) => setDeleteReason(e.target.value)}
+          />
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isDeletingAccount}
+              onClick={handleCloseDeleteModal}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              variant="danger"
+              size="sm"
+              disabled={!deletePassword}
+              isLoading={isDeletingAccount}
+            >
+              {t("settings.account.confirmDelete")}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
-        title="Reset All Settings?"
+        title={t("settings.account.resetConfirmTitle")}
         size="sm"
       >
         <div className="space-y-4">
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            This will restore all your privacy, notification, theme, chat, and security settings back to SAMVOX defaults.
+            {t("settings.account.resetConfirmDesc")}
           </p>
           <div className="flex items-center justify-end gap-2">
             <Button
@@ -155,7 +437,7 @@ export function AccountSettings({
               size="sm"
               onClick={() => setIsResetConfirmOpen(false)}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="button"
@@ -164,7 +446,7 @@ export function AccountSettings({
               isLoading={isResetting}
               onClick={handleConfirmReset}
             >
-              Confirm Reset
+              {t("settings.account.confirmReset")}
             </Button>
           </div>
         </div>

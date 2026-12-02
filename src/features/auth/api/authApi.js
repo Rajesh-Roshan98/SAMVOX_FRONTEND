@@ -133,6 +133,33 @@ export const authApi = {
   async getMe() {
     return apiClient.get(API_ENDPOINTS.AUTH.ME || "/auth/me");
   },
+
+  async sendStepUpOtp() {
+    return apiClient.post(API_ENDPOINTS.AUTH.SEND_STEPUP_OTP, {});
+  },
+
+  async verifyIdentity({ method = "password", password, otp }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.VERIFY_IDENTITY, {
+      method,
+      ...(password ? { password } : {}),
+      ...(otp ? { otp: otp.trim() } : {}),
+    });
+  },
+
+  /**
+   * Schedules soft-deletion of the authenticated user's account (30-day grace period).
+   * Matches backend: DELETE /api/v1/auth/account -> authValidation.deleteAccountSchema
+   * @param {{ password: string, reason?: string }} payload
+   * @returns {Promise<any>}
+  */
+  async deleteAccount({ password, reason }) {
+    return apiClient.delete(API_ENDPOINTS.AUTH.ACCOUNT, {
+      data: {
+        password,
+        ...(reason?.trim() ? { reason: reason.trim() } : {}),
+      },
+    });
+  },
 };
 
 export default authApi;

@@ -5,6 +5,7 @@
  */
 
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { ImagePlus, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { UserAvatarUpload } from "./UserAvatarUpload";
@@ -20,6 +21,7 @@ export function ProfileCard({
   onDeleteAvatar,
   onUploadCover,
 }) {
+  const { t } = useTranslation();
   const coverInputRef = useRef(null);
 
   if (!profile) return null;
@@ -34,7 +36,7 @@ export function ProfileCard({
     });
 
     if (!check.valid) {
-      toast.error("Invalid Cover Image", { description: check.error });
+      toast.error(t("profile.invalidCoverImage"), { description: check.error });
       e.target.value = "";
       return;
     }
@@ -50,7 +52,7 @@ export function ProfileCard({
         {profile.coverImage && (
           <img
             src={profile.coverImage}
-            alt="Profile cover"
+            alt={t("profile.coverAlt")}
             className="w-full h-full object-cover"
           />
         )}
@@ -70,7 +72,7 @@ export function ProfileCard({
           className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-black/55 text-white backdrop-blur-xs hover:bg-black/70 disabled:opacity-50 transition-colors"
         >
           <ImagePlus className="w-3.5 h-3.5" />
-          {isUploadingCover ? "Uploading..." : "Edit Cover"}
+          {isUploadingCover ? t("profile.uploading") : t("profile.editCover")}
         </button>
       </div>
 
@@ -87,8 +89,13 @@ export function ProfileCard({
           />
 
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
-            <OnlineStatus status="online" size="sm" />
-            <span>Active Session</span>
+            <OnlineStatus
+              status={profile.presenceStatus || (profile.isOnline ? "online" : "offline")}
+              size="sm"
+            />
+            <span className="capitalize">
+              {profile.statusMessage || profile.presenceStatus || t("profile.activeSession")}
+            </span>
           </div>
         </div>
 

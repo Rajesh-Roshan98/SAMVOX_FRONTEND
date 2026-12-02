@@ -6,6 +6,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { sessionApi } from "../api/sessionApi";
 import { queryKeys } from "@/constants/queryKeys";
 import { authStore } from "@/features/auth/store/authStore";
@@ -58,22 +59,18 @@ export function useSessions() {
 
       // Check if user manually revoked their current active device
       if (variables?.isCurrent) {
-        toast.info("Session Terminated", {
-          description: "You logged out of this device.",
-        });
+        toast.info(i18n.t("sessions.toasts.revokeSuccess"));
         clearAuth();
         queryClient.clear();
         navigate(ROUTES.AUTH.LOGIN, { replace: true });
         return;
       }
 
-      toast.success("Device Logged Out", {
-        description: "The remote session has been revoked.",
-      });
+      toast.success(i18n.t("sessions.toasts.revokeSuccess"));
     },
     onError: (error) => {
-      toast.error("Revocation Failed", {
-        description: error.message || "Could not log out the remote device.",
+      toast.error(i18n.t("sessions.toasts.revokeFailed"), {
+        description: error.message,
       });
     },
   });
@@ -83,13 +80,13 @@ export function useSessions() {
     mutationFn: () => sessionApi.revokeOtherSessions(),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list(userId) });
-      toast.success("Other Devices Disconnected", {
-        description: response?.message || "All other active sessions have been logged out.",
+      toast.success(i18n.t("sessions.toasts.revokeOthersSuccess"), {
+        description: response?.message,
       });
     },
     onError: (error) => {
-      toast.error("Action Failed", {
-        description: error.message || "Could not log out other sessions.",
+      toast.error(i18n.t("sessions.toasts.revokeOthersFailed"), {
+        description: error.message,
       });
     },
   });
@@ -98,16 +95,14 @@ export function useSessions() {
   const revokeAllMutation = useMutation({
     mutationFn: () => sessionApi.revokeAllSessions(),
     onSuccess: () => {
-      toast.info("All Sessions Revoked", {
-        description: "You have been logged out of all devices.",
-      });
+      toast.info(i18n.t("sessions.toasts.revokeOthersSuccess"));
       clearAuth();
       queryClient.clear();
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
     },
     onError: (error) => {
-      toast.error("Logout Failed", {
-        description: error.message || "Could not revoke all sessions.",
+      toast.error(i18n.t("sessions.toasts.revokeOthersFailed"), {
+        description: error.message,
       });
     },
   });

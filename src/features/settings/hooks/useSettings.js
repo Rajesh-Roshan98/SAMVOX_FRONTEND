@@ -7,6 +7,8 @@
 import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n, { SUPPORTED_UI_LANGUAGES } from "@/i18n";
+import { localStorageService, STORAGE_KEYS } from "@/services/storage/localStorage";
 import { settingsApi } from "../api/settingsApi";
 import { authStore } from "@/features/auth/store/authStore";
 import { useTheme } from "@/hooks/useTheme";
@@ -50,6 +52,17 @@ export function useSettings() {
     }
   }, [settings?.appearance?.theme, setTheme]);
 
+  // Keep i18next synchronized when server appearance.language loads
+  useEffect(() => {
+    const serverLang = settings?.appearance?.language;
+    const effectiveLang = SUPPORTED_UI_LANGUAGES.includes(serverLang) ? serverLang : "en";
+    if (i18n.language !== effectiveLang) {
+      i18n.changeLanguage(effectiveLang);
+    }
+    document.documentElement.lang = effectiveLang;
+    localStorageService.setItem(STORAGE_KEYS.LANGUAGE, effectiveLang);
+  }, [settings?.appearance?.language]);
+
   // 2. OPTIMISTIC ATOMIC SECTION MUTATION
   const updateSectionMutation = useMutation({
     mutationFn: async ({ section, payload }) => {
@@ -78,6 +91,14 @@ export function useSettings() {
       if (section === "appearance" && payload?.theme) {
         setTheme?.(payload.theme);
       }
+      if (section === "appearance" && payload?.language) {
+        const nextLang = SUPPORTED_UI_LANGUAGES.includes(payload.language)
+          ? payload.language
+          : "en";
+        i18n.changeLanguage(nextLang);
+        document.documentElement.lang = nextLang;
+        localStorageService.setItem(STORAGE_KEYS.LANGUAGE, nextLang);
+      }
 
       return { previousSettings };
     },
@@ -102,7 +123,7 @@ export function useSettings() {
       if (context?.previousSettings) {
         queryClient.setQueryData(queryKeys.settings.details(), context.previousSettings);
       }
-      toast.error("Failed to Save Setting", { description: err.message });
+      toast.error(i18n.t("settings.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -112,26 +133,32 @@ export function useSettings() {
     onSuccess: (resetDoc) => {
       queryClient.setQueryData(queryKeys.settings.details(), resetDoc);
       const defaultTheme = resetDoc?.appearance?.theme || "system";
+      const defaultLang = SUPPORTED_UI_LANGUAGES.includes(resetDoc?.appearance?.language)
+        ? resetDoc.appearance.language
+        : "en";
       setTheme?.(defaultTheme);
-      toast.success("Settings restored to defaults");
+      i18n.changeLanguage(defaultLang);
+      document.documentElement.lang = defaultLang;
+      localStorageService.setItem(STORAGE_KEYS.LANGUAGE, defaultLang);
+      toast.success(i18n.t("settings.toasts.resetSuccess"));
     },
     onError: (err) => {
-      toast.error("Reset Failed", { description: err.message });
+      toast.error(i18n.t("settings.toasts.resetFailed"), { description: err.message });
     },
   });
 
   // 4. REQUEST GDPR DATA EXPORT
   const exportDataMutation = useMutation({
-    mutationFn: (format = "json") => settingsApi.requestDataExport(format),
+    mutationFn: (payload) => settingsApi.requestDataExport(payload),
     onSuccess: (res) => {
-      toast.success("Data Export Requested", {
+      toast.success(i18n.t("settings.toasts.exportRequested"), {
         description:
           res?.message ||
-          "Your archive is being prepared and will be sent to your registered email.",
+          i18n.t("settings.account.exportDesc"),
       });
     },
     onError: (err) => {
-      toast.error("Data Export Unavailable", { description: err.message });
+      toast.error(i18n.t("settings.toasts.exportFailed"), { description: err.message });
     },
   });
 

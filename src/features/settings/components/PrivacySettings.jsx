@@ -4,66 +4,68 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ShieldOff, ChevronRight } from "lucide-react";
 import { BlockedUsersModal } from "@/features/user/components/BlockedUsersModal";
 
 const VISIBILITY_CHOICES = [
-  { value: "everyone", label: "Everyone" },
-  { value: "contacts", label: "My Contacts" },
-  { value: "nobody", label: "Nobody" },
+  { value: "everyone", labelKey: "settings.privacy.everyone" },
+  { value: "contacts", labelKey: "settings.privacy.contacts" },
+  { value: "nobody", labelKey: "settings.privacy.nobody" },
 ];
 
 const DISAPPEARING_CHOICES = [
-  { value: "off", label: "Off" },
-  { value: "24h", label: "24 Hours" },
-  { value: "7d", label: "7 Days" },
-  { value: "90d", label: "90 Days" },
+  { value: "off", labelKey: "settings.privacy.disappearingOff" },
+  { value: "24h", labelKey: "settings.privacy.disappearing24h" },
+  { value: "7d", labelKey: "settings.privacy.disappearing7d" },
+  { value: "90d", labelKey: "settings.privacy.disappearing90d" },
 ];
 
 const AUDIENCE_FIELDS = [
   {
     key: "showOnlineStatus",
-    label: "Online Status",
-    description: "Control who can see when you are actively online",
+    labelKey: "settings.privacy.onlineStatus",
+    descKey: "settings.privacy.onlineStatusDesc",
   },
   {
     key: "showLastSeen",
-    label: "Last Seen Timestamp",
-    description: "Control who can view your last active timestamp",
+    labelKey: "settings.privacy.lastSeen",
+    descKey: "settings.privacy.lastSeenDesc",
   },
   {
     key: "profilePhotoVisibility",
-    label: "Profile Photo",
-    description: "Control who can view your profile avatar",
+    labelKey: "settings.privacy.profilePhoto",
+    descKey: "settings.privacy.profilePhotoDesc",
   },
   {
     key: "bioVisibility",
-    label: "About & Bio",
-    description: "Control who can read your profile bio",
+    labelKey: "settings.privacy.bio",
+    descKey: "settings.privacy.bioDesc",
   },
   {
     key: "groupInvites",
-    label: "Group Invitations",
-    description: "Control who can add you directly to group communities",
+    labelKey: "settings.privacy.groupInvites",
+    descKey: "settings.privacy.groupInvitesDesc",
   },
   {
     key: "messageRequests",
-    label: "Direct Message Requests",
-    description: "Control who can initiate new 1-on-1 conversations with you",
+    labelKey: "settings.privacy.messageRequests",
+    descKey: "settings.privacy.messageRequestsDesc",
   },
 ];
 
 export function PrivacySettings({ privacy = {}, onUpdate }) {
+  const { t } = useTranslation();
   const [isBlockedOpen, setIsBlockedOpen] = useState(false);
 
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          Privacy & Visibility
+          {t("settings.privacy.title")}
         </h3>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          Manage who can see your personal information, presence, and read receipts.
+          {t("settings.privacy.subtitle")}
         </p>
       </div>
 
@@ -76,10 +78,10 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
           >
             <div className="min-w-0">
               <p className="text-xs font-semibold text-[var(--text-primary)]">
-                {field.label}
+                {t(field.labelKey)}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {field.description}
+                {t(field.descKey)}
               </p>
             </div>
 
@@ -90,7 +92,7 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
             >
               {VISIBILITY_CHOICES.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </option>
               ))}
             </select>
@@ -101,10 +103,10 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
         <label className="flex items-center justify-between gap-3 p-3.5 cursor-pointer">
           <div>
             <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Read Receipts
+              {t("settings.privacy.readReceipts")}
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Send blue double-ticks when you read incoming messages
+              {t("settings.privacy.readReceiptsDesc")}
             </p>
           </div>
           <input
@@ -119,10 +121,10 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5">
           <div>
             <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Default Disappearing Messages
+              {t("settings.privacy.disappearing")}
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Automatically apply message expiration to new chats
+              {t("settings.privacy.disappearingDesc")}
             </p>
           </div>
           <select
@@ -134,7 +136,7 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
           >
             {DISAPPEARING_CHOICES.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.labelKey)}
               </option>
             ))}
           </select>
@@ -153,10 +155,10 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
           </div>
           <div>
             <p className="text-xs font-bold text-[var(--text-primary)]">
-              Blocked Contacts
+              {t("settings.privacy.blockedContacts")}
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Review and unblock restricted accounts
+              {t("settings.privacy.blockedContactsDesc")}
             </p>
           </div>
         </div>

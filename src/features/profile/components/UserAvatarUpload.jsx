@@ -4,6 +4,7 @@
  */
 
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Camera, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/common/Avatar";
@@ -18,6 +19,7 @@ export function UserAvatarUpload({
   onUpload,
   onDelete,
 }) {
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
 
   const handleFileChange = async (e) => {
@@ -30,7 +32,7 @@ export function UserAvatarUpload({
     });
 
     if (!check.valid) {
-      toast.error("Invalid Profile Photo", { description: check.error });
+      toast.error(t("profile.invalidAvatarImage"), { description: check.error });
       e.target.value = "";
       return;
     }
@@ -65,8 +67,8 @@ export function UserAvatarUpload({
           type="button"
           disabled={isBusy}
           onClick={() => fileInputRef.current?.click()}
-          title="Change profile photo"
-          aria-label="Change profile photo"
+          title={t("profile.uploadAvatar")}
+          aria-label={t("profile.uploadAvatar")}
           className="absolute bottom-0.5 right-0.5 p-2 rounded-full bg-[var(--brand-primary)] text-white shadow-md hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           <Camera className="w-3.5 h-3.5" />
@@ -78,8 +80,8 @@ export function UserAvatarUpload({
             type="button"
             disabled={isBusy}
             onClick={() => onDelete?.()}
-            title="Remove profile photo"
-            aria-label="Remove profile photo"
+            title={t("profile.removeAvatar")}
+            aria-label={t("profile.removeAvatar")}
             className="absolute bottom-0.5 left-0.5 p-1.5 rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-500 disabled:opacity-50 transition-colors"
           >
             <Trash2 className="w-3 h-3" />

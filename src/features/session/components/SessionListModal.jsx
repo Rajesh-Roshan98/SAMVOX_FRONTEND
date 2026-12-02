@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Laptop, ShieldAlert, LogOut, RefreshCw } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Laptop, LogOut, RefreshCw } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/common/Button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -9,6 +10,7 @@ import { useSessions } from "../hooks/useSessions";
 import { APP_CONSTANTS } from "@/constants/appConstants";
 
 export function SessionListModal({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const [showRevokeOthersConfirm, setShowRevokeOthersConfirm] = useState(false);
   const [activeRevokingId, setActiveRevokingId] = useState(null);
 
@@ -45,7 +47,7 @@ export function SessionListModal({ isOpen, onClose }) {
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title="Connected Devices"
+        title={t("sessions.title")}
         size="lg"
       >
         <div className="space-y-4">
@@ -57,10 +59,10 @@ export function SessionListModal({ isOpen, onClose }) {
               </div>
               <div>
                 <p className="font-semibold text-[var(--text-primary)]">
-                  Active Logins ({totalActiveSessions} / {maxSessions})
+                  {t("sessions.activeLogins")} ({totalActiveSessions} / {maxSessions})
                 </p>
                 <p className="text-[11px] text-[var(--text-muted)]">
-                  Manage all hardware devices with access to your account.
+                  {t("sessions.subtitle")}
                 </p>
               </div>
             </div>
@@ -72,7 +74,7 @@ export function SessionListModal({ isOpen, onClose }) {
               isLoading={isRefetchingSessions}
               onClick={() => refetchSessions()}
               className="h-8 px-2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              title="Refresh sessions"
+              title={t("sessions.refreshTitle")}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefetchingSessions ? "animate-spin" : ""}`} />
             </Button>
@@ -88,7 +90,7 @@ export function SessionListModal({ isOpen, onClose }) {
               </div>
             ) : sessions.length === 0 ? (
               <div className="text-center py-8 text-xs text-[var(--text-muted)]">
-                No active device sessions found.
+                {t("sessions.noSessions")}
               </div>
             ) : (
               sessions.map((session) => (
@@ -106,7 +108,7 @@ export function SessionListModal({ isOpen, onClose }) {
           {hasOtherSessions && (
             <div className="pt-2 border-t border-[var(--border-default)] flex items-center justify-between">
               <span className="text-[11px] text-[var(--text-muted)]">
-                Lost a device? Disconnect other logins immediately.
+                {t("sessions.lostDeviceHint")}
               </span>
 
               <Button
@@ -118,7 +120,7 @@ export function SessionListModal({ isOpen, onClose }) {
                 leftIcon={<LogOut className="w-3.5 h-3.5 text-rose-500" />}
                 className="text-rose-500 border-rose-500/20 hover:bg-rose-500/10 text-xs"
               >
-                Log Out Others
+                {t("sessions.logOutOthers")}
               </Button>
             </div>
           )}
@@ -128,10 +130,10 @@ export function SessionListModal({ isOpen, onClose }) {
       {/* Confirmation Dialog for Bulk Revocation */}
       <ConfirmDialog
         isOpen={showRevokeOthersConfirm}
-        title="Log Out All Other Devices?"
-        message="This will immediately revoke access from all other phones, tablets, and computers. Your current session will stay active."
-        confirmLabel="Log Out Other Devices"
-        cancelLabel="Keep Logged In"
+        title={t("sessions.confirmTitle")}
+        message={t("sessions.confirmDesc")}
+        confirmLabel={t("sessions.confirmAction")}
+        cancelLabel={t("sessions.keepLoggedIn")}
         variant="danger"
         isLoading={isRevokingOthers}
         onConfirm={handleConfirmRevokeOthers}

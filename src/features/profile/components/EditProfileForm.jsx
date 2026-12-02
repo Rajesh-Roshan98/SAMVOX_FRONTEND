@@ -5,6 +5,7 @@
  */
 
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Save, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/common/Input";
@@ -16,6 +17,7 @@ const NAME_REGEX = /^[a-zA-Z\s'-]+$/;
 const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,30}$/;
 
 export function EditProfileForm({ profile, isSaving, onSave }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
@@ -52,22 +54,20 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
     const trimmedUsername = username.trim();
     const trimmedBio = bio.trim();
 
-    const maxBioLength = APP_CONSTANTS?.VALIDATION?.BIO_MAX_LENGTH || 160;
+    const maxBioLength = APP_CONSTANTS?.VALIDATION?.BIO_MAX_LENGTH || 150;
 
     if (!trimmedName || !NAME_REGEX.test(trimmedName)) {
-      toast.error("Name can only contain letters, spaces, hyphens, and apostrophes.");
+      toast.error(t("validation.nameChars"));
       return;
     }
 
     if (!trimmedUsername || !USERNAME_REGEX.test(trimmedUsername)) {
-      toast.error(
-        "Username must be 3–30 characters using only letters, numbers, and underscores."
-      );
+      toast.error(t("validation.usernameChars"));
       return;
     }
 
     if (trimmedBio.length > maxBioLength) {
-      toast.error(`Bio cannot exceed ${maxBioLength} characters.`);
+      toast.error(t("validation.bioMaxLength", { max: maxBioLength }));
       return;
     }
 
@@ -81,7 +81,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
     await onSave?.(payload);
   };
 
-  const bioMax = APP_CONSTANTS?.VALIDATION?.BIO_MAX_LENGTH || 160;
+  const bioMax = APP_CONSTANTS?.VALIDATION?.BIO_MAX_LENGTH || 150;
 
   return (
     <form
@@ -90,25 +90,25 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
     >
       <div>
         <h2 className="text-sm font-bold text-[var(--text-primary)]">
-          Personal Information
+          {t("profile.personalInfo")}
         </h2>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          Update how your name, handle, and bio appear to other SAMVOX members.
+          {t("profile.personalInfoDesc")}
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Display Name"
-          placeholder="Your full name"
+          label={t("profile.displayName")}
+          placeholder={t("profile.displayNamePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
 
         <Input
-          label="Username"
-          placeholder="username"
+          label={t("profile.username")}
+          placeholder={t("profile.usernamePlaceholder")}
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
@@ -117,8 +117,8 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
 
       <div className="space-y-1">
         <TextArea
-          label="Bio"
-          placeholder="Write a short bio about yourself..."
+          label={t("profile.bio")}
+          placeholder={t("profile.bioPlaceholder")}
           rows={3}
           maxLength={bioMax}
           value={bio}
@@ -138,7 +138,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           onClick={handleReset}
         >
           <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-          Discard
+          {t("common.discard")}
         </Button>
 
         <Button
@@ -149,7 +149,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           isLoading={isSaving}
         >
           <Save className="w-3.5 h-3.5 mr-1.5" />
-          Save Changes
+          {t("common.save")}
         </Button>
       </div>
     </form>

@@ -78,8 +78,11 @@ export const settingsApi = {
    * Matches backend: POST /api/v1/settings/export-data -> settingsValidation.requestDataExportSchema
    * @param {"json"|"html"} [format="json"]
    */
-  async requestDataExport(format = "json") {
-    return apiClient.post(`${API_ENDPOINTS.SETTINGS.BASE}/export-data`, { format });
+  async requestDataExport({ format = "html", verificationToken } = {}) {
+    return apiClient.post(`${API_ENDPOINTS.SETTINGS.BASE}/export-data`, {
+      format,
+      verificationToken,
+    });
   },
 };
 

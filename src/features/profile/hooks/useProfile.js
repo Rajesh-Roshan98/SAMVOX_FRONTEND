@@ -6,6 +6,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/i18n";
 import { profileApi } from "../api/profileApi";
 import { uploadApi } from "@/services/api/uploadApi";
 import { authStore } from "@/features/auth/store/authStore";
@@ -53,10 +54,10 @@ export function useProfile() {
     mutationFn: (payload) => profileApi.updateProfile(payload),
     onSuccess: (updated) => {
       syncUserToStore(updated);
-      toast.success("Profile updated");
+      toast.success(i18n.t("profile.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error("Profile Update Failed", { description: err.message });
+      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -77,10 +78,10 @@ export function useProfile() {
     onSuccess: (updated) => {
       syncUserToStore(updated);
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
-      toast.success("Profile photo updated");
+      toast.success(i18n.t("profile.toasts.avatarUpdated"));
     },
     onError: (err) => {
-      toast.error("Avatar Upload Failed", { description: err.message });
+      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -104,10 +105,10 @@ export function useProfile() {
     onSuccess: (updated) => {
       syncUserToStore(updated);
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
-      toast.success("Cover image updated");
+      toast.success(i18n.t("profile.toasts.coverUpdated"));
     },
     onError: (err) => {
-      toast.error("Cover Upload Failed", { description: err.message });
+      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
     },
   });
 
@@ -117,10 +118,10 @@ export function useProfile() {
     onSuccess: (updated) => {
       syncUserToStore(updated || { ...profile, avatar: null });
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
-      toast.success("Profile photo removed");
+      toast.success(i18n.t("profile.toasts.avatarRemoved"));
     },
     onError: (err) => {
-      toast.error("Failed to Remove Photo", { description: err.message });
+      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
     },
   });
 
