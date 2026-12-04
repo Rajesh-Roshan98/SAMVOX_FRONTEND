@@ -32,7 +32,7 @@ export function ChatHeader({ chat, onBack, onOpenInfo }) {
   const lastSeen = cachedPresence?.lastSeen ?? chat.lastSeen ?? null;
   const isTyping = Array.isArray(typingUsers) && typingUsers.length > 0;
 
-  let subtitle = "";
+  let subtitle;
   if (isTyping) {
     subtitle = t("chat.window.typing", { name: typingUsers[0]?.name || t("common.unknown") });
   } else if (isGroup) {

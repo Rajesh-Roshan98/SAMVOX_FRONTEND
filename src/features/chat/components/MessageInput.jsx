@@ -49,12 +49,18 @@ export function MessageInput({
   const setDraft = chatStore((state) => state.setDraft);
   const clearDraft = chatStore((state) => state.clearDraft);
 
-  const [editText, setEditText] = useState("");
+  const [prevEditingMessage, setPrevEditingMessage] = useState(editingMessage);
+  const [editText, setEditText] = useState(editingMessage?.content || "");
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [voiceNote, setVoiceNote] = useState(null); // { blob, duration }
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  if (prevEditingMessage !== editingMessage) {
+    setPrevEditingMessage(editingMessage);
+    setEditText(editingMessage?.content || "");
+  }
 
   const { settings } = useSettings();
   const enterToSend = Boolean(settings?.chat?.enterToSend);
@@ -62,22 +68,12 @@ export function MessageInput({
 
   const { notifyTyping, stopTyping } = useTyping(targetId);
 
-  // Sync edit mode text when editingMessage changes
+  // Focus textarea when entering edit or reply mode
   useEffect(() => {
-    if (editingMessage) {
-      setEditText(editingMessage.content || "");
-      textareaRef.current?.focus();
-    } else {
-      setEditText("");
-    }
-  }, [editingMessage]);
-
-  // Focus input when replying
-  useEffect(() => {
-    if (replyingTo) {
+    if (editingMessage || replyingTo) {
       textareaRef.current?.focus();
     }
-  }, [replyingTo]);
+  }, [editingMessage, replyingTo]);
 
   // Cleanup recorder on unmount
   useEffect(() => {

@@ -54,10 +54,11 @@ export function useTyping(targetId) {
 
   // Cleanup on conversation change or unmount
   useEffect(() => {
+    const remoteTimers = remoteTimersRef.current;
     return () => {
       stopTyping();
-      remoteTimersRef.current.forEach((timer) => clearTimeout(timer));
-      remoteTimersRef.current.clear();
+      remoteTimers.forEach((timer) => clearTimeout(timer));
+      remoteTimers.clear();
     };
   }, [targetId, stopTyping]);
 

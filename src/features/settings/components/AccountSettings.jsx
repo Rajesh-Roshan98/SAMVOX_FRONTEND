@@ -51,21 +51,29 @@ export function AccountSettings({
 
   const handleVerifyExportIdentity = async (e) => {
     e.preventDefault();
-    const res = await verifyIdentity({
-      method: verifyMethod,
-      password: verifyMethod === "password" ? exportPassword : undefined,
-      otp: verifyMethod === "otp" ? exportOtp : undefined,
-    });
-    const token = res?.verificationToken || res?.data?.verificationToken;
-    if (token) {
-      setVerificationToken(token);
+    try {
+      const res = await verifyIdentity({
+        method: verifyMethod,
+        password: verifyMethod === "password" ? exportPassword : undefined,
+        otp: verifyMethod === "otp" ? exportOtp : undefined,
+      });
+      const token = res?.verificationToken || res?.data?.verificationToken;
+      if (token) {
+        setVerificationToken(token);
+      }
+    } catch {
+      // Error toast is handled by useAuth mutation onError
     }
   };
 
   const handleFinalExportSubmit = async () => {
     if (!verificationToken) return;
-    await onRequestExport?.({ format: exportFormat, verificationToken });
-    handleCloseExportModal();
+    try {
+      await onRequestExport?.({ format: exportFormat, verificationToken });
+      handleCloseExportModal();
+    } catch {
+      // Error toast is handled by useSettings mutation onError
+    }
   };
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
@@ -148,16 +156,11 @@ export function AccountSettings({
       </div>
 
       {/* GDPR Data Export */}
-      <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 opacity-60">
+      <div className="p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h4 className="text-xs font-bold text-[var(--text-primary)]">
-              {t("settings.account.exportTitle")}
-            </h4>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--brand-primary)]/15 text-[var(--brand-primary)] border border-[var(--brand-primary)]/30">
-              {t("common.comingSoon")}
-            </span>
-          </div>
+          <h4 className="text-xs font-bold text-[var(--text-primary)]">
+            {t("settings.account.exportTitle")}
+          </h4>
           <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
             {t("settings.account.exportDesc")}
           </p>
@@ -167,7 +170,6 @@ export function AccountSettings({
           type="button"
           variant="outline"
           size="xs"
-          disabled
           onClick={() => setIsExportModalOpen(true)}
         >
           <Download className="w-3.5 h-3.5 mr-1.5" />
@@ -257,7 +259,7 @@ export function AccountSettings({
                       variant="ghost"
                       size="xs"
                       isLoading={isSendingStepUpOtp}
-                      onClick={() => sendStepUpOtp()}
+                      onClick={() => sendStepUpOtp().catch(() => {})}
                     >
                       {t("settings.account.exportSendOtpBtn")}
                     </Button>

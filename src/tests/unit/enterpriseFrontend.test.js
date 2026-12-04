@@ -118,6 +118,29 @@ describe("2. REST API Gateway Contract Parity", () => {
       format: "html",
       verificationToken: "step-up-tok",
     });
+
+    const { authApi } = await import("@/features/auth/api/authApi");
+    await authApi.loginWithGoogle({ code: "g-code" });
+    expect(postSpy).toHaveBeenCalledWith(
+      "/auth/google",
+      expect.objectContaining({ code: "g-code", deviceId: expect.any(String) })
+    );
+    await authApi.loginWithGithub({ code: "gh-code" });
+    expect(postSpy).toHaveBeenCalledWith(
+      "/auth/github",
+      expect.objectContaining({ code: "gh-code", deviceId: expect.any(String) })
+    );
+    await authApi.verifyTwoFactor({ mfaToken: "mfa-1", otp: "123456" });
+    expect(postSpy).toHaveBeenCalledWith(
+      "/auth/2fa/verify",
+      expect.objectContaining({ mfaToken: "mfa-1", otp: "123456" })
+    );
+    await authApi.enableTwoFactor();
+    expect(postSpy).toHaveBeenCalledWith("/auth/2fa/enable", {});
+    await authApi.confirmEnableTwoFactor({ otp: "123456" });
+    expect(postSpy).toHaveBeenCalledWith("/auth/2fa/confirm-enable", { otp: "123456" });
+    await authApi.disableTwoFactor({ password: "Valid@123" });
+    expect(postSpy).toHaveBeenCalledWith("/auth/2fa/disable", { password: "Valid@123" });
   });
 
   it("uploadApi sends FormData with upload timeout for uploadVoice and uploadAvatar", async () => {

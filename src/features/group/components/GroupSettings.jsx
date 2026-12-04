@@ -53,18 +53,20 @@ export function GroupSettings({
   const { emit } = useSocket();
   const groupId = group?.id || group?._id;
 
+  const [prevGroup, setPrevGroup] = useState(group);
   const [name, setName] = useState(group?.name || "");
   const [description, setDescription] = useState(group?.description || "");
   const [isPublic, setIsPublic] = useState(Boolean(group?.isPublic));
   const [dangerModal, setDangerModal] = useState(null); // "leave" | "delete" | null
 
-  useEffect(() => {
+  if (prevGroup !== group) {
+    setPrevGroup(group);
     if (group) {
       setName(group.name || "");
       setDescription(group.description || "");
       setIsPublic(Boolean(group.isPublic));
     }
-  }, [group]);
+  }
 
   // Emit non-destructive admin editing presence indicators
   const emitEditingStart = useCallback(() => {

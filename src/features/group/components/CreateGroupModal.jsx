@@ -35,6 +35,7 @@ export function CreateGroupModal({ isOpen, onClose }) {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [step, setStep] = useState(1);
   const [query, setQuery] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -48,6 +49,23 @@ export function CreateGroupModal({ isOpen, onClose }) {
   const [allowMemberInvite, setAllowMemberInvite] = useState(true);
   const [allowMemberEditInfo, setAllowMemberEditInfo] = useState(false);
   const [allowMemberSendMessages, setAllowMemberSendMessages] = useState(true);
+
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (!isOpen) {
+      setStep(1);
+      setSelectedUsers([]);
+      setName("");
+      setDescription("");
+      setIsPublic(false);
+      setIconFile(null);
+      setAllowMemberAdd(false);
+      setAllowMemberInvite(true);
+      setAllowMemberEditInfo(false);
+      setAllowMemberSendMessages(true);
+      setQuery("");
+    }
+  }
 
   const {
     isSearchActive,
@@ -71,23 +89,6 @@ export function CreateGroupModal({ isOpen, onClose }) {
       if (iconPreviewUrl) URL.revokeObjectURL(iconPreviewUrl);
     };
   }, [iconPreviewUrl]);
-
-  // Reset wizard state when closed
-  useEffect(() => {
-    if (!isOpen) {
-      setStep(1);
-      setSelectedUsers([]);
-      setName("");
-      setDescription("");
-      setIsPublic(false);
-      setIconFile(null);
-      setAllowMemberAdd(false);
-      setAllowMemberInvite(true);
-      setAllowMemberEditInfo(false);
-      setAllowMemberSendMessages(true);
-      setQuery("");
-    }
-  }, [isOpen, setQuery]);
 
   const toggleUserSelection = (user) => {
     const uid = (user.id || user._id).toString();

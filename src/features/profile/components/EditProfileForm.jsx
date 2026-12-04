@@ -4,7 +4,7 @@
  * and dispatches only modified fields to PATCH /api/v1/profile/update.
  */
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Save, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
@@ -18,17 +18,19 @@ const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,30}$/;
 
 export function EditProfileForm({ profile, isSaving, onSave }) {
   const { t } = useTranslation();
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
-  const [bio, setBio] = useState("");
+  const [prevProfile, setPrevProfile] = useState(profile);
+  const [name, setName] = useState(profile?.name || "");
+  const [username, setUsername] = useState(profile?.username || "");
+  const [bio, setBio] = useState(profile?.bio || "");
 
-  useEffect(() => {
+  if (prevProfile !== profile) {
+    setPrevProfile(profile);
     if (profile) {
       setName(profile.name || "");
       setUsername(profile.username || "");
       setBio(profile.bio || "");
     }
-  }, [profile]);
+  }
 
   const isDirty = useMemo(() => {
     if (!profile) return false;

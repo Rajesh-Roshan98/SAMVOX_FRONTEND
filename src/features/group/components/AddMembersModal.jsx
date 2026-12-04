@@ -3,7 +3,7 @@
  * Filters out users who are already group members and dispatches bulk addMembers (max 50).
  */
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { UserPlus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/common/Modal";
@@ -22,8 +22,17 @@ export function AddMembersModal({
   groupId,
   existingMembers = [],
 }) {
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [query, setQuery] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
+
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (!isOpen) {
+      setSelectedUsers([]);
+      setQuery("");
+    }
+  }
 
   const {
     isSearchActive,
@@ -36,13 +45,6 @@ export function AddMembersModal({
   const results = isSearchActive ? searchResults : recentContacts;
   const isSearching = isSearchActive ? isSearchingUsers : isLoadingRecent;
   const { addMembers, isAddingMembers } = useGroup(groupId);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setSelectedUsers([]);
-      setQuery("");
-    }
-  }, [isOpen, setQuery]);
 
   // Build Set of existing participant IDs
   const existingMemberIds = useMemo(() => {

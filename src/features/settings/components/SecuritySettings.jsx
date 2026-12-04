@@ -7,13 +7,18 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Smartphone, ChevronRight, ShieldCheck } from "lucide-react";
 import { SessionListModal } from "@/features/session/components/SessionListModal";
+import { Modal } from "@/components/common/Modal";
+import { Input } from "@/components/common/Input";
+import { PasswordInput } from "@/components/common/PasswordInput";
+import { Button } from "@/components/common/Button";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 const SECURITY_TOGGLES = [
   {
     key: "twoFactorEnabled",
     labelKey: "settings.security.twoFactor",
     descKey: "settings.security.twoFactorDesc",
-    comingSoon: true,
+    // comingSoon: true, // Flip to false when launching 2FA to users
   },
   {
     key: "loginAlerts",
@@ -29,7 +34,72 @@ const SECURITY_TOGGLES = [
 
 export function SecuritySettings({ security = {}, onUpdate }) {
   const { t } = useTranslation();
+  const {
+    enableTwoFactor,
+    isEnablingTwoFactor,
+    confirmEnableTwoFactor,
+    isConfirmingTwoFactor,
+    disableTwoFactor,
+    isDisablingTwoFactor,
+    sendStepUpOtp,
+    isSendingStepUpOtp,
+  } = useAuth();
+
   const [isSessionsOpen, setIsSessionsOpen] = useState(false);
+  const [twoFactorModalMode, setTwoFactorModalMode] = useState(null); // "enable" | "disable" | null
+  const [disableMethod, setDisableMethod] = useState("password"); // "password" | "otp"
+  const [twoFactorOtp, setTwoFactorOtp] = useState("");
+  const [disablePassword, setDisablePassword] = useState("");
+
+  const isSubmittingTwoFactor = isConfirmingTwoFactor || isDisablingTwoFactor;
+
+  const handleCloseTwoFactorModal = () => {
+    if (isSubmittingTwoFactor) return;
+    setTwoFactorModalMode(null);
+    setTwoFactorOtp("");
+    setDisablePassword("");
+  };
+
+  const handleToggleChange = async (key, checked) => {
+    if (key === "twoFactorEnabled") {
+      if (checked) {
+        try {
+          await enableTwoFactor();
+          setTwoFactorOtp("");
+          setTwoFactorModalMode("enable");
+        } catch {
+          // Error toast is handled by useAuth mutation onError
+        }
+      } else {
+        setDisableMethod("password");
+        setDisablePassword("");
+        setTwoFactorOtp("");
+        setTwoFactorModalMode("disable");
+      }
+      return;
+    }
+    onUpdate?.({ [key]: checked });
+  };
+
+  const handleConfirmTwoFactor = async (e) => {
+    e.preventDefault();
+    try {
+      if (twoFactorModalMode === "enable") {
+        await confirmEnableTwoFactor({ otp: twoFactorOtp });
+        onUpdate?.({ twoFactorEnabled: true });
+      } else if (twoFactorModalMode === "disable") {
+        await disableTwoFactor(
+          disableMethod === "otp" ? { otp: twoFactorOtp } : { password: disablePassword }
+        );
+        onUpdate?.({ twoFactorEnabled: false });
+      }
+      setTwoFactorModalMode(null);
+      setTwoFactorOtp("");
+      setDisablePassword("");
+    } catch {
+      // Error toast is handled by useAuth mutation onError
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -68,10 +138,10 @@ export function SecuritySettings({ security = {}, onUpdate }) {
             </div>
             <input
               type="checkbox"
-              disabled={Boolean(item.comingSoon)}
+              disabled={Boolean(item.comingSoon) || isEnablingTwoFactor}
               checked={item.comingSoon ? false : Boolean(security[item.key])}
               onChange={(e) =>
-                !item.comingSoon && onUpdate?.({ [item.key]: e.target.checked })
+                !item.comingSoon && handleToggleChange(item.key, e.target.checked)
               }
               className="h-4 w-4 accent-[var(--brand-primary)] cursor-pointer disabled:cursor-not-allowed shrink-0"
             />
@@ -130,6 +200,103 @@ export function SecuritySettings({ security = {}, onUpdate }) {
         isOpen={isSessionsOpen}
         onClose={() => setIsSessionsOpen(false)}
       />
+      <Modal
+        isOpen={Boolean(twoFactorModalMode)}
+        onClose={handleCloseTwoFactorModal}
+        title={
+          twoFactorModalMode === "enable"
+            ? t("settings.security.enableTwoFactorTitle", "Enable Two-Factor Authentication")
+            : t("settings.security.disableTwoFactorTitle", "Disable Two-Factor Authentication")
+        }
+        size="sm"
+      >
+        <form onSubmit={handleConfirmTwoFactor} className="space-y-4">
+          {twoFactorModalMode === "enable" ? (
+            <Input
+              label={t("auth.verifyEmail.otpLabel")}
+              placeholder={t("auth.verifyEmail.otpPlaceholder")}
+              maxLength={6}
+              value={twoFactorOtp}
+              onChange={(e) => setTwoFactorOtp(e.target.value.replace(/\D/g, ""))}
+              required
+            />
+          ) : (
+            <div className="space-y-3">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDisableMethod((m) => (m === "password" ? "otp" : "password"));
+                    setDisablePassword("");
+                    setTwoFactorOtp("");
+                  }}
+                  className="text-[11px] font-medium text-[var(--brand-primary)] hover:underline"
+                >
+                  {disableMethod === "password"
+                    ? t("settings.account.exportUseOtpLink")
+                    : t("settings.account.exportUsePasswordLink")}
+                </button>
+              </div>
+
+              {disableMethod === "password" ? (
+                <PasswordInput
+                  label={t("settings.account.deletePasswordLabel")}
+                  placeholder={t("settings.account.deletePasswordPlaceholder")}
+                  value={disablePassword}
+                  onChange={(e) => setDisablePassword(e.target.value)}
+                  required
+                />
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      isLoading={isSendingStepUpOtp}
+                      onClick={() => sendStepUpOtp().catch(() => {})}
+                    >
+                      {t("settings.account.exportSendOtpBtn")}
+                    </Button>
+                  </div>
+                  <Input
+                    label={t("auth.verifyEmail.otpLabel")}
+                    placeholder={t("auth.verifyEmail.otpPlaceholder")}
+                    maxLength={6}
+                    value={twoFactorOtp}
+                    onChange={(e) => setTwoFactorOtp(e.target.value.replace(/\D/g, ""))}
+                    required
+                  />
+                </div>
+              )}
+            </div>
+          )}
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isSubmittingTwoFactor}
+              onClick={handleCloseTwoFactorModal}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={
+                twoFactorModalMode === "enable" || disableMethod === "otp"
+                  ? twoFactorOtp.length < 6
+                  : !disablePassword
+              }
+              isLoading={isConfirmingTwoFactor || isDisablingTwoFactor}
+            >
+              {t("common.confirm")}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

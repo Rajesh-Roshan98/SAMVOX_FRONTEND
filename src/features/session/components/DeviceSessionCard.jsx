@@ -55,24 +55,8 @@ export function DeviceSessionCard({ session, onRevoke, isRevoking = false }) {
   } = session;
 
   const renderDeviceIcon = () => {
-    const normalizedOs = (os || "").toLowerCase();
-    if (normalizedOs.includes("ios") || normalizedOs.includes("android")) {
-      return <Smartphone className="w-5 h-5" />;
-    }
-    if (normalizedOs.includes("ipad") || normalizedOs.includes("tablet")) {
-      return <Tablet className="w-5 h-5" />;
-    }
-    if (
-      normalizedOs.includes("mac") ||
-      normalizedOs.includes("windows") ||
-      normalizedOs.includes("linux")
-    ) {
-      return <Laptop className="w-5 h-5" />;
-    }
-    if (browser && !browser.toLowerCase().includes("unknown")) {
-      return <Monitor className="w-5 h-5" />;
-    }
-    return <Globe className="w-5 h-5" />;
+    const IconComponent = getDeviceIcon(os, browser);
+    return <IconComponent className="w-5 h-5" />;
   };
 
   const handleConfirmRevoke = async () => {

@@ -81,7 +81,11 @@ export function UserSearchModal({ isOpen, onClose }) {
               <EmptyState
                 icon={<Search className="w-6 h-6" />}
                 title={t("users.search.noResults")}
-                description={t("users.search.promptDesc")}
+                description={
+                  debouncedQuery
+                    ? `No accounts matched "${debouncedQuery}".`
+                    : t("users.search.promptDesc")
+                }
               />
             ) : (
               <div className="space-y-1">

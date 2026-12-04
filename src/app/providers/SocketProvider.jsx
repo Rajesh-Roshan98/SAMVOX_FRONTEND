@@ -11,6 +11,7 @@ import { reconnectManager } from "@/services/socket/reconnectManager";
 import { registerSocketHandlers, unregisterSocketHandlers } from "@/services/socket/socketHandlers";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const SocketContext = createContext({
   socket: null,
   isConnected: false,
@@ -46,8 +47,6 @@ export function SocketProvider({ children }) {
     const activeSocket = socketClient.connectSocket();
     if (!activeSocket) return;
 
-    setSocket(activeSocket);
-
     // 2. Initialize Reconnection Manager
     reconnectManager.initialize(activeSocket, (status) => {
       setConnectionStatus(status);
@@ -56,12 +55,11 @@ export function SocketProvider({ children }) {
     // 3. Register Domain Query Handlers
     registerSocketHandlers(activeSocket, queryClient);
 
-    // 4. Initial status sync
-    if (activeSocket.connected) {
-      setConnectionStatus("connected");
-    } else {
-      setConnectionStatus("connecting");
-    }
+    // 4. Initial status sync via microtask to avoid synchronous effect cascading renders
+    queueMicrotask(() => {
+      setSocket(activeSocket);
+      setConnectionStatus(activeSocket.connected ? "connected" : "connecting");
+    });
 
     return () => {
       unregisterSocketHandlers(activeSocket);

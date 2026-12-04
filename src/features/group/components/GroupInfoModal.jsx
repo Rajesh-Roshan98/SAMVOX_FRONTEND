@@ -3,7 +3,7 @@
  * Combines group identity, icon upload, Members tab, Invite Link manager, and Settings tab.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import {
   Users,
   Link2,
@@ -28,8 +28,14 @@ import { formatDate } from "@/utils/dateUtils";
 import { cn } from "@/utils/cn";
 
 export function GroupInfoModal({ isOpen, onClose, groupId }) {
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [activeTab, setActiveTab] = useState("members");
   const iconInputRef = useRef(null);
+
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (!isOpen) setActiveTab("members");
+  }
 
   const {
     group,
@@ -59,10 +65,6 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
     leaveGroup,
     deleteGroup,
   } = useGroup(isOpen ? groupId : null);
-
-  useEffect(() => {
-    if (!isOpen) setActiveTab("members");
-  }, [isOpen]);
 
   const handleAvatarChange = async (e) => {
     const file = e.target.files?.[0];

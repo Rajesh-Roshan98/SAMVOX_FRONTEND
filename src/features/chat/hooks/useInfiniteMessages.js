@@ -14,17 +14,22 @@ export function useInfiniteMessages(targetId) {
   const previousMessageCountRef = useRef(0);
   const isInitialLoadRef = useRef(true);
 
+  const [prevTargetId, setPrevTargetId] = useState(targetId);
   const [showScrollButton, setShowScrollButton] = useState(false);
+
+  if (prevTargetId !== targetId) {
+    setPrevTargetId(targetId);
+    setShowScrollButton(false);
+  }
 
   const messageState = useMessages(targetId);
   const { messages, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = messageState;
 
-  // Reset scroll tracking whenever switching conversations
+  // Reset scroll refs whenever switching conversations
   useEffect(() => {
     isInitialLoadRef.current = true;
     previousScrollHeightRef.current = 0;
     previousMessageCountRef.current = 0;
-    setShowScrollButton(false);
   }, [targetId]);
 
   // Trigger upward pagination while preserving scroll anchor

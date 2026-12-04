@@ -25,11 +25,21 @@ import { APP_CONSTANTS } from "@/constants/appConstants";
 
 export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
   const { t } = useTranslation();
+  const [prevChatId, setPrevChatId] = useState(chatId);
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMessage, setEditingMessage] = useState(null);
   const [lightboxMedia, setLightboxMedia] = useState(null); // { url, type }
   const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
   const [isGroupInfoOpen, setIsGroupInfoOpen] = useState(false);
+
+  // Reset reply/edit/drawer state synchronously when switching conversations
+  if (prevChatId !== chatId) {
+    setPrevChatId(chatId);
+    setReplyingTo(null);
+    setEditingMessage(null);
+    setIsProfileDrawerOpen(false);
+    setIsGroupInfoOpen(false);
+  }
 
   const { joinChatRoom, leaveChatRoom } = useSocket();
   const { chats } = useChats();
@@ -68,14 +78,6 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
       leaveChatRoom(chatId);
     };
   }, [chatId, joinChatRoom, leaveChatRoom]);
-
-  // Reset reply/edit state when switching conversations
-  useEffect(() => {
-    setReplyingTo(null);
-    setEditingMessage(null);
-    setIsProfileDrawerOpen(false);
-    setIsGroupInfoOpen(false);
-  }, [chatId]);
 
   if (!chatId) {
     return (
