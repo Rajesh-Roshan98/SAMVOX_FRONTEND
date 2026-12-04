@@ -116,3 +116,49 @@
 .bg-brand-primary:hover {
   background-color: var(--brand-primary-hover);
 }
+
+/* Landing Page Showcase Animations */
+@keyframes samvox-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes samvox-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes samvox-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-samvox-float {
+  animation: samvox-float 6s ease-in-out infinite;
+}
+
+.animate-samvox-glow {
+  animation: samvox-glow-pulse 5s ease-in-out infinite;
+}
+
+.animate-samvox-eq {
+  transform-origin: center;
+  animation: samvox-eq-bar 1.4s ease-in-out infinite;
+}
