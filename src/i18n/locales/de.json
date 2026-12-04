@@ -123,6 +123,19 @@
       "accountDeleted": "Kontolöschung geplant",
       "accountDeletedDesc": "Ihr Konto ist zur Löschung vorgesehen und kann innerhalb von 30 Tagen durch erneutes Anmelden wiederhergestellt werden.",
       "accountDeleteFailed": "Kontolöschung fehlgeschlagen"
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "subtitle": "Geben Sie den 6-stelligen Anmelde-Bestätigungscode ein, der an {{email}} gesendet wurde",
+      "codeLabel": "6-stelliger Authenticator- / E-Mail-Code",
+      "codePlaceholder": "6-stelligen Code eingeben",
+      "submit": "Bestätigen & Anmelden",
+      "backToLogin": "Anderes Konto verwenden"
+    },
+    "oauth": {
+      "orContinueWith": "Oder fortfahren mit",
+      "google": "Mit Google fortfahren",
+      "github": "Mit GitHub fortfahren"
     }
   },
   "settings": {
@@ -252,7 +265,9 @@
         "never": "Nie"
       },
       "manageDevices": "Verbundene Geräte verwalten",
-      "manageDevicesDesc": "Aktive Hardware-Sitzungen prüfen oder entfernte Geräte abmelden"
+      "manageDevicesDesc": "Aktive Hardware-Sitzungen prüfen oder entfernte Geräte abmelden",
+      "enableTwoFactorTitle": "Zwei-Faktor-Authentifizierung aktivieren",
+      "disableTwoFactorTitle": "Zwei-Faktor-Authentifizierung deaktivieren"
     },
     "account": {
       "title": "Konto & Speicher",
@@ -267,7 +282,7 @@
       "lowData": "Datensparmodus",
       "lowDataDesc": "Vorabladen von Medien im Hintergrund und Bandbreitennutzung reduzieren",
       "exportTitle": "Daten exportieren",
-      "exportDesc": "Portables Archiv Ihres Profils, Ihrer Einstellungen und Nachrichten herunterladen",
+      "exportDesc": "Portables Archiv Ihres Profils, Ihrer Einstellungen und Nachrichten herunterladen (Download-Link läuft in 24 Stunden ab)",
       "exportFormatJson": "JSON-Archiv (.json)",
       "exportFormatHtml": "Lesbarer Bericht (.html)",
       "requestExport": "Export anfordern",
@@ -569,9 +584,152 @@
     "navAriaLabel": "Startseiten-Navigation",
     "signIn": "Anmelden",
     "getStarted": "Jetzt starten",
-    "heroTitle": "Echtzeit-Messaging für Geschwindigkeit und Klarheit",
-    "heroSubtitle": "Verbinden Sie sich geräteübergreifend mit Einzelpersonen und Communities – mit synchronisierten Sitzungen und Datenschutzkontrollen.",
-    "openWorkspace": "Arbeitsbereich öffnen"
+    "openWorkspace": "Arbeitsbereich öffnen",
+    "heroTitle": "Gespräche, die Menschen näherbringen.",
+    "heroSubtitle": "Verbinden Sie sich über Echtzeit-Nachrichten, Gruppenchats, Sprachnotizen und geräteübergreifenden Zugriff – entwickelt, damit Sie verbunden und in Kontrolle bleiben.",
+    "hero": {
+      "eyebrow": "Samvaad + Voice"
+    },
+    "nav": {
+      "features": "Funktionen",
+      "howItWorks": "Funktionsweise",
+      "multiDevice": "Multi-Geräte",
+      "security": "Sicherheit",
+      "faq": "FAQ"
+    },
+    "preview": {
+      "windowTitle": "SAMVOX Arbeitsbereich",
+      "badge": "SAMVOX-Oberflächenvorschau",
+      "sidebarTitle": "Unterhaltungen",
+      "contact1Snippet": "Sprachnotiz (0:24)",
+      "groupTitle": "Produktdesign",
+      "groupSnippet": "Rohan: Aktualisierte Notizen geteilt.",
+      "contact3Snippet": "Bis heute um 16 Uhr!",
+      "incomingMsg": "Hallo! Passt es heute Nachmittag noch, das neue Gruppenlayout gemeinsam anzusehen?",
+      "outgoingMsg": "Ja, alles ist bereit. Ich habe gerade eine kurze Sprachnotiz mit der Zusammenfassung geschickt.",
+      "voiceNoteLabel": "Sprachnotiz • 0:24",
+      "waveformAria": "Audio-Wellenform-Vorschau"
+    },
+    "capabilities": {
+      "eyebrow": "Kernfunktionen",
+      "title": "Alles, was Sie für fokussierte Gespräche brauchen.",
+      "subtitle": "Für alltägliche Kommunikation entwickelt – klar, reaktionsschnell und einfach zu verwalten.",
+      "items": {
+        "messaging": {
+          "title": "Echtzeit-Messaging",
+          "description": "Senden und empfangen Sie Nachrichten, verfolgen Sie Gespräche und sehen Sie Zustell-, Lese- und Tipp-Indikatoren.",
+          "benefit": "Natürliche, reaktionsschnelle Kommunikation."
+        },
+        "groups": {
+          "title": "Gruppenunterhaltungen",
+          "description": "Bringen Sie Menschen zusammen, verwalten Sie Gruppenmitglieder und organisieren Sie gemeinsame Diskussionen.",
+          "benefit": "Einfachere Zusammenarbeit und Kommunikation."
+        },
+        "media": {
+          "title": "Medien & Sprache",
+          "description": "Drücken Sie sich mit unterstützten Sprachnotizen, Bildern und Dateianhängen aus.",
+          "benefit": "Ausdrucksstärkere Gespräche."
+        },
+        "control": {
+          "title": "Volle Kontrolle",
+          "description": "Verwalten Sie Datenschutzeinstellungen, blockierte Kontakte, Benachrichtigungen und Kontoeinstellungen.",
+          "benefit": "Mehr Kontrolle über Ihr Kommunikationserlebnis."
+        }
+      }
+    },
+    "continuity": {
+      "eyebrow": "Multi-Geräte",
+      "title": "Ein Konto. Ihre Geräte. Ihre Gespräche.",
+      "subtitle": "Greifen Sie auf unterstützten Geräten auf Ihre Unterhaltungen zu und behalten Sie die Kontrolle über aktive Anmeldungen.",
+      "benefits": {
+        "independent": {
+          "title": "Unabhängige Gerätesitzungen",
+          "description": "Bleiben Sie gleichzeitig in mehreren Browsern oder auf mehreren Geräten angemeldet."
+        },
+        "visibility": {
+          "title": "Klare Sitzungsübersicht",
+          "description": "Prüfen Sie aktive Geräte, Browserdetails und letzte Aktivitäten an einem Ort."
+        },
+        "revocation": {
+          "title": "Sitzungen aus der Ferne beenden",
+          "description": "Melden Sie jedes unbekannte Gerät jederzeit mit einem Klick ab."
+        }
+      },
+      "previewHeader": "Verbundene Sitzungen",
+      "previewLabel": "Beispielhafte Sitzungsvorschau",
+      "currentBadge": "Dieses Gerät",
+      "statusActive": "Aktiv",
+      "statusManaged": "Angemeldet",
+      "devices": {
+        "desktop": {
+          "name": "Desktop-Browser",
+          "meta": "Beispielsitzung • Jetzt aktiv"
+        },
+        "mobile": {
+          "name": "Mobiler Browser",
+          "meta": "Beispielsitzung • Kürzlich aktiv"
+        },
+        "tablet": {
+          "name": "Tablet-Browser",
+          "meta": "Beispielsitzung • Angemeldet"
+        }
+      }
+    },
+    "trust": {
+      "eyebrow": "Datenschutz & Sicherheit",
+      "title": "Praktischer Schutz rund um Ihr Konto.",
+      "subtitle": "Legen Sie fest, wer Sie erreichen darf, schützen Sie Ihre Anmeldungen und behalten Sie die Kontrolle über Ihre Daten.",
+      "items": {
+        "security": {
+          "title": "Kontosicherheit",
+          "description": "Schützen Sie Ihr Konto mit Passwort oder unterstütztem OAuth-Login, optionaler E-Mail-2FA, Sicherheitsbenachrichtigungen und Sitzungsverwaltung."
+        },
+        "privacy": {
+          "title": "Datenschutzkontrollen",
+          "description": "Bestimmen Sie, wer Online-Status, Zuletzt-online-Zeit, Profilbild und Bio sieht, verwalten Sie Lesebestätigungen sowie selbstlöschende Nachrichten und blockieren Sie Kontakte."
+        },
+        "transparency": {
+          "title": "Datentransparenz",
+          "description": "Ihre Kontodaten werden ausschließlich für Ihren SAMVOX-Arbeitsbereich ohne Werbe-Tracker von Drittanbietern verwendet. Exportieren Sie Ihr Archiv oder planen Sie die Kontolöschung jederzeit."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Häufig gestellte Fragen",
+      "subtitle": "Klare Antworten dazu, wie SAMVOX heute funktioniert.",
+      "items": {
+        "howItWorks": {
+          "question": "Wie funktioniert SAMVOX?",
+          "answer": "Erstellen Sie ein Konto mit Ihrer E-Mail oder unterstütztem Google-/GitHub-Login und starten Sie Einzel- oder Gruppengespräche im Browser mit Echtzeit-Nachrichten, Sprachnotizen und Dateifreigabe."
+        },
+        "multiDevice": {
+          "question": "Kann ich SAMVOX auf mehreren Geräten nutzen?",
+          "answer": "Ja. Sie können sich in mehreren Browsern und auf mehreren Geräten anmelden (bis zu Ihrem Sitzungslimit), verbundene Sitzungen in den Sicherheitseinstellungen einsehen und jede Sitzung aus der Ferne beenden."
+        },
+        "accountProtection": {
+          "question": "Wie schützt SAMVOX mein Konto?",
+          "answer": "SAMVOX unterstützt verifizierte E-Mail-Registrierung, optionale Zwei-Faktor-Verifizierung, Sicherheitsbenachrichtigungen bei Anmeldungen und Passwortänderungen, Sitzungsverwaltung und identitätsgeprüften Datenexport."
+        },
+        "pricing": {
+          "question": "Ist SAMVOX kostenlos?",
+          "answer": "Ja. Sie können ein SAMVOX-Konto erstellen und Nachrichten, Gruppenchats, Medienfreigabe sowie Kontoeinstellungen ohne kostenpflichtiges Abonnement nutzen."
+        }
+      }
+    },
+    "cta": {
+      "title": "Starten Sie Ihr erstes Gespräch auf SAMVOX.",
+      "subtitle": "Erstellen Sie in wenigen Augenblicken Ihr Konto und laden Sie Kontakte in fokussierte Einzel- oder Gruppenchats ein.",
+      "primary": "Konto erstellen"
+    },
+    "footer": {
+      "summary": "Echtzeit-Direkt- und Gruppennachrichten für Klarheit, geräteübergreifenden Zugriff und volle Nutzerkontrolle.",
+      "product": "Produkt",
+      "resources": "Sicherheit & Hilfe",
+      "account": "Konto",
+      "accountRecovery": "Kontowiederherstellung",
+      "tagline": "Entwickelt für fokussierte Kommunikation."
+    }
   },
   "validation": {
     "emailRequired": "E-Mail-Adresse ist erforderlich.",

@@ -108,6 +108,19 @@
       "resendIn": "Resend in {{time}}",
       "backToLogin": "Back to Sign In"
     },
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "subtitle": "Enter the 6-digit login verification code sent to {{email}}",
+      "codeLabel": "6-Digit Authenticator / Email Code",
+      "codePlaceholder": "Enter 6-digit code",
+      "submit": "Verify & Sign In",
+      "backToLogin": "Use a different account"
+    },
+    "oauth": {
+      "orContinueWith": "Or continue with",
+      "google": "Continue with Google",
+      "github": "Continue with GitHub"
+    },
     "toasts": {
       "loginSuccess": "Welcome back!",
       "loginFailed": "Sign In Failed",
@@ -239,6 +252,8 @@
       "subtitle": "Protect your account and manage active device logins",
       "twoFactor": "Two-Factor Authentication (2FA)",
       "twoFactorDesc": "Require an OTP verification step when signing in from a new device",
+      "enableTwoFactorTitle": "Enable Two-Factor Authentication",
+      "disableTwoFactorTitle": "Disable Two-Factor Authentication",
       "loginAlerts": "Unrecognized Login Alerts",
       "loginAlertsDesc": "Notify immediately whenever your account is accessed from a new IP or browser",
       "deviceNotifications": "Device Registration Alerts",
@@ -267,7 +282,7 @@
       "lowData": "Low Data Mode",
       "lowDataDesc": "Reduce background media prefetching and bandwidth usage",
       "exportTitle": "Export Your Data",
-      "exportDesc": "Download a portable archive of your profile, settings, and messages",
+      "exportDesc": "Download a portable archive of your profile, settings, and messages (download link expires in 24 hours)",
       "exportFormatHtml": "Readable Report (.html) — Recommended",
       "exportFormatJson": "JSON Archive (.json)",
       "requestExport": "Export Account Data",
@@ -569,9 +584,152 @@
     "navAriaLabel": "Storefront navigation",
     "signIn": "Sign In",
     "getStarted": "Get Started",
-    "heroTitle": "Real-Time Messaging Built for Speed and Clarity",
-    "heroSubtitle": "Connect with individuals and communities across devices with synchronized sessions and privacy controls.",
-    "openWorkspace": "Open Workspace"
+    "openWorkspace": "Open Workspace",
+    "heroTitle": "Conversations that bring people closer.",
+    "heroSubtitle": "Connect with people through real-time messaging, group conversations, voice notes, and multi-device access—built to keep you connected and in control.",
+    "hero": {
+      "eyebrow": "Samvaad + Voice"
+    },
+    "nav": {
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "multiDevice": "Multi-Device",
+      "security": "Security",
+      "faq": "FAQ"
+    },
+    "preview": {
+      "windowTitle": "SAMVOX Workspace",
+      "badge": "SAMVOX interface preview",
+      "sidebarTitle": "Conversations",
+      "contact1Snippet": "Voice note (0:24)",
+      "groupTitle": "Product Design",
+      "groupSnippet": "Rohan: Shared the updated notes.",
+      "contact3Snippet": "See you at 4 PM!",
+      "incomingMsg": "Hey! Are we still good to review the new group layout this afternoon?",
+      "outgoingMsg": "Yes, everything is ready. I just sent a quick voice note with the summary.",
+      "voiceNoteLabel": "Voice Note • 0:24",
+      "waveformAria": "Audio waveform preview"
+    },
+    "capabilities": {
+      "eyebrow": "Core Capabilities",
+      "title": "Everything you need for focused conversations.",
+      "subtitle": "Designed around everyday communication—clear, responsive, and easy to manage.",
+      "items": {
+        "messaging": {
+          "title": "Real-Time Messaging",
+          "description": "Send and receive messages, follow conversations, and see supported delivery, read, and typing indicators.",
+          "benefit": "Natural, responsive communication."
+        },
+        "groups": {
+          "title": "Group Conversations",
+          "description": "Bring people together, manage group members, and organize shared discussions.",
+          "benefit": "Easier collaboration and communication."
+        },
+        "media": {
+          "title": "Rich Media & Voice",
+          "description": "Express yourself through supported voice notes, images, and file attachments.",
+          "benefit": "More expressive conversations."
+        },
+        "control": {
+          "title": "Control Your Experience",
+          "description": "Manage supported privacy preferences, blocked users, notifications, and account settings.",
+          "benefit": "More control over your communication experience."
+        }
+      }
+    },
+    "continuity": {
+      "eyebrow": "Multi-Device",
+      "title": "One account. Your devices. Your conversations.",
+      "subtitle": "Access your conversations across supported devices while maintaining control over where your account is signed in.",
+      "benefits": {
+        "independent": {
+          "title": "Independent device sessions",
+          "description": "Stay signed in on multiple browsers or devices at the same time."
+        },
+        "visibility": {
+          "title": "Clear session visibility",
+          "description": "Review active devices, browser details, and recent activity in one place."
+        },
+        "revocation": {
+          "title": "Remote session revocation",
+          "description": "Sign out any device you no longer recognize whenever you choose."
+        }
+      },
+      "previewHeader": "Connected Sessions",
+      "previewLabel": "Illustrative session preview",
+      "currentBadge": "This Device",
+      "statusActive": "Active",
+      "statusManaged": "Signed In",
+      "devices": {
+        "desktop": {
+          "name": "Desktop Browser",
+          "meta": "Sample session • Active now"
+        },
+        "mobile": {
+          "name": "Mobile Browser",
+          "meta": "Sample session • Active recently"
+        },
+        "tablet": {
+          "name": "Tablet Browser",
+          "meta": "Sample session • Signed in"
+        }
+      }
+    },
+    "trust": {
+      "eyebrow": "Privacy & Security",
+      "title": "Practical protections built around your account.",
+      "subtitle": "Manage who can reach you, keep your sign-ins protected, and stay in control of your data.",
+      "items": {
+        "security": {
+          "title": "Account Security",
+          "description": "Protect your account with password or supported OAuth sign-in, optional email-based two-factor verification, security alert emails, and active session revocation."
+        },
+        "privacy": {
+          "title": "Privacy Controls",
+          "description": "Decide who can see your online status, last seen timestamp, profile photo, and bio, manage read receipts and disappearing message defaults, and block unwanted contacts."
+        },
+        "transparency": {
+          "title": "Data Transparency",
+          "description": "Your account data is used strictly to run your SAMVOX workspace without third-party advertising trackers. Export your archive or schedule account deletion anytime."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions",
+      "subtitle": "Clear answers about how SAMVOX works today.",
+      "items": {
+        "howItWorks": {
+          "question": "How does SAMVOX work?",
+          "answer": "Create an account with your email or supported Google/GitHub sign-in, then start one-on-one or group conversations in your browser with real-time messaging, voice notes, and file sharing."
+        },
+        "multiDevice": {
+          "question": "Can I use SAMVOX on multiple devices?",
+          "answer": "Yes. You can sign in across multiple browsers and devices (up to your active session limit), view your connected sessions in Security Settings, and revoke any session remotely."
+        },
+        "accountProtection": {
+          "question": "How does SAMVOX protect my account?",
+          "answer": "SAMVOX supports verified email registration, optional two-factor verification, security alert notifications for logins and password changes, active session management, and identity-verified data export."
+        },
+        "pricing": {
+          "question": "Is SAMVOX free?",
+          "answer": "Yes. You can create a SAMVOX account and use messaging, group conversations, media sharing, and account settings without a paid subscription."
+        }
+      }
+    },
+    "cta": {
+      "title": "Start your first conversation on SAMVOX.",
+      "subtitle": "Create your account in moments and invite people into focused direct or group chats.",
+      "primary": "Create Your Account"
+    },
+    "footer": {
+      "summary": "Real-time direct and group messaging designed for clarity, multi-device access, and user control.",
+      "product": "Product",
+      "resources": "Security & Help",
+      "account": "Account",
+      "accountRecovery": "Account Recovery",
+      "tagline": "Built for focused communication."
+    }
   },
   "validation": {
     "emailRequired": "Email address is required.",

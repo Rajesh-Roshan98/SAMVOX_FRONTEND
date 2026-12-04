@@ -123,6 +123,19 @@
       "accountDeleted": "Suppression du compte planifiée",
       "accountDeletedDesc": "Votre compte est programmé pour être supprimé et peut être restauré sous 30 jours en vous reconnectant.",
       "accountDeleteFailed": "Échec de la suppression du compte"
+    },
+    "twoFactor": {
+      "title": "Authentification à deux facteurs",
+      "subtitle": "Entrez le code de vérification de connexion à 6 chiffres envoyé à {{email}}",
+      "codeLabel": "Code d'authentification / e-mail à 6 chiffres",
+      "codePlaceholder": "Entrez le code à 6 chiffres",
+      "submit": "Vérifier et se connecter",
+      "backToLogin": "Utiliser un autre compte"
+    },
+    "oauth": {
+      "orContinueWith": "Ou continuer avec",
+      "google": "Continuer avec Google",
+      "github": "Continuer avec GitHub"
     }
   },
   "settings": {
@@ -252,7 +265,9 @@
         "never": "Jamais"
       },
       "manageDevices": "Gérer les appareils connectés",
-      "manageDevicesDesc": "Consulter les sessions matérielles actives ou révoquer des appareils à distance"
+      "manageDevicesDesc": "Consulter les sessions matérielles actives ou révoquer des appareils à distance",
+      "enableTwoFactorTitle": "Activer l'authentification à deux facteurs",
+      "disableTwoFactorTitle": "Désactiver l'authentification à deux facteurs"
     },
     "account": {
       "title": "Compte et stockage",
@@ -267,7 +282,7 @@
       "lowData": "Mode faible consommation de données",
       "lowDataDesc": "Réduire le préchargement en arrière-plan et l'utilisation de la bande passante",
       "exportTitle": "Exporter vos données",
-      "exportDesc": "Téléchargez une archive portable de votre profil, paramètres et messages",
+      "exportDesc": "Téléchargez une archive portable de votre profil, paramètres et messages (le lien de téléchargement expire dans 24 heures)",
       "exportFormatJson": "Archive JSON (.json)",
       "exportFormatHtml": "Rapport lisible (.html)",
       "requestExport": "Demander l'export",
@@ -569,9 +584,152 @@
     "navAriaLabel": "Navigation vitrine",
     "signIn": "Se connecter",
     "getStarted": "Commencer",
-    "heroTitle": "Messagerie en temps réel conçue pour la rapidité et la clarté",
-    "heroSubtitle": "Connectez-vous avec des personnes et des communautés sur tous vos appareils avec sessions synchronisées et contrôles de confidentialité.",
-    "openWorkspace": "Ouvrir l'espace"
+    "openWorkspace": "Ouvrir l'espace",
+    "heroTitle": "Des conversations qui rapprochent.",
+    "heroSubtitle": "Échangez via la messagerie en temps réel, les discussions de groupe, les notes vocales et l'accès multi-appareils—conçu pour vous garder connecté et maître de vos échanges.",
+    "hero": {
+      "eyebrow": "Samvaad + Voix"
+    },
+    "nav": {
+      "features": "Fonctionnalités",
+      "howItWorks": "Fonctionnement",
+      "multiDevice": "Multi-appareils",
+      "security": "Sécurité",
+      "faq": "FAQ"
+    },
+    "preview": {
+      "windowTitle": "Espace SAMVOX",
+      "badge": "Aperçu de l'interface SAMVOX",
+      "sidebarTitle": "Conversations",
+      "contact1Snippet": "Note vocale (0:24)",
+      "groupTitle": "Design Produit",
+      "groupSnippet": "Rohan : Notes mises à jour partagées.",
+      "contact3Snippet": "À tout à l'heure à 16h !",
+      "incomingMsg": "Salut ! On se retrouve cet après-midi pour revoir la nouvelle mise en page de groupe ?",
+      "outgoingMsg": "Oui, tout est prêt. Je viens d'envoyer une courte note vocale avec le résumé.",
+      "voiceNoteLabel": "Note vocale • 0:24",
+      "waveformAria": "Aperçu de l'onde audio"
+    },
+    "capabilities": {
+      "eyebrow": "Capacités clés",
+      "title": "Tout ce dont vous avez besoin pour des échanges clairs.",
+      "subtitle": "Pensé pour la communication quotidienne—fluide, réactif et simple à gérer.",
+      "items": {
+        "messaging": {
+          "title": "Messagerie en temps réel",
+          "description": "Envoyez et recevez des messages, suivez vos discussions et voyez les indicateurs d'envoi, de lecture et de saisie.",
+          "benefit": "Une communication naturelle et réactive."
+        },
+        "groups": {
+          "title": "Discussions de groupe",
+          "description": "Rassemblez vos contacts, gérez les membres et organisez vos échanges communs.",
+          "benefit": "Une collaboration plus simple."
+        },
+        "media": {
+          "title": "Médias riches et voix",
+          "description": "Exprimez-vous avec des notes vocales, des images et des pièces jointes.",
+          "benefit": "Des conversations plus expressives."
+        },
+        "control": {
+          "title": "Maîtrisez votre expérience",
+          "description": "Gérez vos préférences de confidentialité, utilisateurs bloqués, notifications et paramètres du compte.",
+          "benefit": "Plus de contrôle sur vos échanges."
+        }
+      }
+    },
+    "continuity": {
+      "eyebrow": "Multi-appareils",
+      "title": "Un compte. Vos appareils. Vos conversations.",
+      "subtitle": "Accédez à vos discussions sur vos appareils tout en gardant le contrôle sur les sessions connectées.",
+      "benefits": {
+        "independent": {
+          "title": "Sessions indépendantes par appareil",
+          "description": "Restez connecté simultanément sur plusieurs navigateurs ou appareils."
+        },
+        "visibility": {
+          "title": "Visibilité claire des sessions",
+          "description": "Consultez vos appareils actifs, navigateurs et activités récentes au même endroit."
+        },
+        "revocation": {
+          "title": "Révocation à distance",
+          "description": "Déconnectez immédiatement tout appareil que vous ne reconnaissez plus."
+        }
+      },
+      "previewHeader": "Sessions connectées",
+      "previewLabel": "Aperçu illustratif de session",
+      "currentBadge": "Cet appareil",
+      "statusActive": "Actif",
+      "statusManaged": "Connecté",
+      "devices": {
+        "desktop": {
+          "name": "Navigateur ordinateur",
+          "meta": "Session exemple • Actif maintenant"
+        },
+        "mobile": {
+          "name": "Navigateur mobile",
+          "meta": "Session exemple • Actif récemment"
+        },
+        "tablet": {
+          "name": "Navigateur tablette",
+          "meta": "Session exemple • Connecté"
+        }
+      }
+    },
+    "trust": {
+      "eyebrow": "Confidentialité et sécurité",
+      "title": "Des protections concrètes pour votre compte.",
+      "subtitle": "Choisissez qui peut vous contacter, protégez vos connexions et gardez le contrôle sur vos données.",
+      "items": {
+        "security": {
+          "title": "Sécurité du compte",
+          "description": "Protégez votre compte par mot de passe ou OAuth pris en charge, vérification optionnelle à deux facteurs par e-mail, alertes de sécurité et révocation des sessions."
+        },
+        "privacy": {
+          "title": "Contrôles de confidentialité",
+          "description": "Décidez qui voit votre statut en ligne, dernière connexion, photo et bio, gérez les confirmations de lecture, les messages éphémères par défaut et les contacts bloqués."
+        },
+        "transparency": {
+          "title": "Transparence des données",
+          "description": "Vos données servent uniquement à faire fonctionner votre espace SAMVOX, sans traceurs publicitaires tiers. Exportez votre archive ou planifiez la suppression du compte à tout moment."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions fréquentes",
+      "subtitle": "Des réponses claires sur le fonctionnement actuel de SAMVOX.",
+      "items": {
+        "howItWorks": {
+          "question": "Comment fonctionne SAMVOX ?",
+          "answer": "Créez un compte avec votre e-mail ou via Google/GitHub, puis lancez des discussions individuelles ou de groupe dans votre navigateur avec messagerie en temps réel, notes vocales et partage de fichiers."
+        },
+        "multiDevice": {
+          "question": "Puis-je utiliser SAMVOX sur plusieurs appareils ?",
+          "answer": "Oui. Vous pouvez vous connecter sur plusieurs navigateurs et appareils (dans la limite de vos sessions actives), consulter vos appareils connectés dans les paramètres de sécurité et révoquer toute session à distance."
+        },
+        "accountProtection": {
+          "question": "Comment SAMVOX protège-t-il mon compte ?",
+          "answer": "SAMVOX prend en charge la vérification d'e-mail, la double authentification optionnelle, les alertes de sécurité lors des connexions et changements de mot de passe, la gestion des sessions et l'export de données vérifié."
+        },
+        "pricing": {
+          "question": "SAMVOX est-il gratuit ?",
+          "answer": "Oui. Vous pouvez créer un compte SAMVOX et utiliser la messagerie, les groupes, le partage de médias et les paramètres du compte sans abonnement payant."
+        }
+      }
+    },
+    "cta": {
+      "title": "Lancez votre première conversation sur SAMVOX.",
+      "subtitle": "Créez votre compte en quelques instants et invitez vos contacts dans des discussions claires.",
+      "primary": "Créer votre compte"
+    },
+    "footer": {
+      "summary": "Messagerie directe et de groupe en temps réel conçue pour la clarté, l'accès multi-appareils et le contrôle utilisateur.",
+      "product": "Produit",
+      "resources": "Sécurité et aide",
+      "account": "Compte",
+      "accountRecovery": "Récupération de compte",
+      "tagline": "Conçu pour une communication ciblée."
+    }
   },
   "validation": {
     "emailRequired": "L'adresse e-mail est requise.",
