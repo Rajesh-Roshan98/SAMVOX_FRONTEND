@@ -33,6 +33,12 @@ export function useAuth() {
   const loginMutation = useMutation({
     mutationFn: (credentials) => authApi.login(credentials),
     onSuccess: (data) => {
+      if (data?.requiresTwoFactor) {
+        toast.info(i18n.t("auth.toasts.otpSent"), {
+          description: data?.message,
+        });
+        return;
+      }
       // Backend returns ApiResponse: { user, tokens: { accessToken }, session }
       setAuth(data);
       toast.success(i18n.t("auth.toasts.loginSuccess"), {
@@ -97,10 +103,18 @@ export function useAuth() {
     },
   });
 
-  // 5. VERIFY EMAIL OTP MUTATION
+  // 5. VERIFY EMAIL OTP MUTATION (Auto-logs into workspace immediately)
   const verifyEmailMutation = useMutation({
     mutationFn: (payload) => authApi.verifyOtp(payload),
-    onSuccess: () => {
+    onSuccess: (data) => {
+      if (data?.tokens?.accessToken && data?.user) {
+        setAuth(data);
+        toast.success(i18n.t("auth.toasts.verifySuccess"), {
+          description: data.user?.username || data.user?.email,
+        });
+        navigate(ROUTES.CHAT.BASE, { replace: true });
+        return;
+      }
       toast.success(i18n.t("auth.toasts.verifySuccess"));
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
     },
@@ -183,6 +197,93 @@ export function useAuth() {
     },
   });
 
+  // 9. TWO-FACTOR LOGIN CHALLENGE VERIFICATION
+  const verifyTwoFactorMutation = useMutation({
+    mutationFn: (payload) => authApi.verifyTwoFactor(payload),
+    onSuccess: (data) => {
+      setAuth(data);
+      toast.success(i18n.t("auth.toasts.loginSuccess"), {
+        description: data.user?.username || data.user?.email,
+      });
+      navigate(ROUTES.CHAT.BASE, { replace: true });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.verifyFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  // 10. SOCIAL OAUTH MUTATIONS (GOOGLE & GITHUB)
+  const loginWithGoogleMutation = useMutation({
+    mutationFn: (payload) => authApi.loginWithGoogle(payload),
+    onSuccess: (data) => {
+      setAuth(data);
+      toast.success(i18n.t("auth.toasts.loginSuccess"), {
+        description: data.user?.username || data.user?.email,
+      });
+      navigate(ROUTES.CHAT.BASE, { replace: true });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.loginFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  const loginWithGithubMutation = useMutation({
+    mutationFn: (payload) => authApi.loginWithGithub(payload),
+    onSuccess: (data) => {
+      setAuth(data);
+      toast.success(i18n.t("auth.toasts.loginSuccess"), {
+        description: data.user?.username || data.user?.email,
+      });
+      navigate(ROUTES.CHAT.BASE, { replace: true });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.loginFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  // 11. TWO-FACTOR SETTINGS MANAGEMENT (ENABLE / CONFIRM / DISABLE)
+  const enableTwoFactorMutation = useMutation({
+    mutationFn: () => authApi.enableTwoFactor(),
+    onSuccess: (data) => {
+      toast.success(i18n.t("auth.toasts.otpSent"), { description: data?.message });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.otpFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  const confirmEnableTwoFactorMutation = useMutation({
+    mutationFn: (payload) => authApi.confirmEnableTwoFactor(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "Two-factor authentication enabled");
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.verifyFailed")), {
+        description: error.message,
+      });
+    },
+  });
+
+  const disableTwoFactorMutation = useMutation({
+    mutationFn: (payload) => authApi.disableTwoFactor(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "Two-factor authentication disabled");
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, "Failed to Disable 2FA"), {
+        description: error.message,
+      });
+    },
+  });
+
   return {
     user,
     isAuthenticated,
@@ -206,6 +307,18 @@ export function useAuth() {
     isSendingStepUpOtp: sendStepUpOtpMutation.isPending,
     verifyIdentity: verifyIdentityMutation.mutateAsync,
     isVerifyingIdentity: verifyIdentityMutation.isPending,
+    verifyTwoFactor: verifyTwoFactorMutation.mutateAsync,
+    isVerifyingTwoFactor: verifyTwoFactorMutation.isPending,
+    loginWithGoogle: loginWithGoogleMutation.mutateAsync,
+    isLoggingInWithGoogle: loginWithGoogleMutation.isPending,
+    loginWithGithub: loginWithGithubMutation.mutateAsync,
+    isLoggingInWithGithub: loginWithGithubMutation.isPending,
+    enableTwoFactor: enableTwoFactorMutation.mutateAsync,
+    isEnablingTwoFactor: enableTwoFactorMutation.isPending,
+    confirmEnableTwoFactor: confirmEnableTwoFactorMutation.mutateAsync,
+    isConfirmingTwoFactor: confirmEnableTwoFactorMutation.isPending,
+    disableTwoFactor: disableTwoFactorMutation.mutateAsync,
+    isDisablingTwoFactor: disableTwoFactorMutation.isPending,
   };
 }
 

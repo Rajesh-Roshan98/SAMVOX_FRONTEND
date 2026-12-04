@@ -96,10 +96,11 @@ export function Avatar({
       } ${className}`}
     >
       <div
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[var(--border-subtle)] ${sizeConfig.box}`}
+        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] ${sizeConfig.box}`}
       >
         {src && !imageError ? (
           <img
+            key={src}
             src={src}
             alt={alt || name}
             onError={() => setImageError(true)}

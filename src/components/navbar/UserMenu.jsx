@@ -56,9 +56,10 @@ export function UserMenu({ className = "" }) {
             className="flex items-center gap-2 rounded-full p-0.5 transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
             <Avatar
-              size="sm"
+              size="md"
               src={user?.avatar || user?.avatarUrl}
               name={user?.name || user?.username || "SAMVOX User"}
+              className="ring-2 ring-[var(--border-default)] hover:ring-[var(--brand-primary)] transition-all"
             />
           </button>
         }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { User, Lock } from "lucide-react";
+import { User, Lock, ShieldCheck } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { Input } from "@/components/common/Input";
@@ -9,15 +9,22 @@ import { PasswordInput } from "@/components/common/PasswordInput";
 import { Button } from "@/components/common/Button";
 import { PENDING_VERIFY_EMAIL_KEY } from "./VerifyEmailForm";
 
-export function LoginForm() {
+export function LoginForm({ initialTwoFactorChallenge = null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { login, isLoggingIn } = useAuth();
+  const {
+    login,
+    isLoggingIn,
+    verifyTwoFactor,
+    isVerifyingTwoFactor,
+  } = useAuth();
   const [formData, setFormData] = useState({
     identifier: "",
     password: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
+  const [twoFactorChallenge, setTwoFactorChallenge] = useState(initialTwoFactorChallenge);
+  const [twoFactorOtp, setTwoFactorOtp] = useState("");
 
   const validate = () => {
     const errors = {};
@@ -58,7 +65,13 @@ export function LoginForm() {
     if (!validate()) return;
 
     try {
-      await login(formData);
+      const res = await login(formData);
+      if (res?.requiresTwoFactor && res?.mfaToken) {
+        setTwoFactorChallenge({
+          mfaToken: res.mfaToken,
+          email: res.email || formData.identifier,
+        });
+      }
     } catch (err) {
       if (err?.code === "EMAIL_NOT_VERIFIED") {
         handleGoToVerifyEmail();
@@ -67,6 +80,69 @@ export function LoginForm() {
       }
     }
   };
+
+  const handleVerifyTwoFactor = async (e) => {
+    e.preventDefault();
+    if (!twoFactorChallenge?.mfaToken || twoFactorOtp.trim().length < 6) return;
+    try {
+      await verifyTwoFactor({
+        mfaToken: twoFactorChallenge.mfaToken,
+        otp: twoFactorOtp.trim(),
+      });
+    } catch {
+      // Error toast is handled by useAuth mutation onError
+    }
+  };
+
+  if (twoFactorChallenge) {
+    return (
+      <form onSubmit={handleVerifyTwoFactor} className="space-y-4" noValidate>
+        <div className="p-3 rounded-xl border border-[var(--brand-primary)]/30 bg-[var(--brand-primary)]/10 text-xs text-[var(--text-primary)] space-y-1">
+          <div className="flex items-center gap-1.5 font-semibold">
+            <ShieldCheck className="w-4 h-4 text-[var(--brand-primary)]" />
+            <span>{t("auth.twoFactor.title")}</span>
+          </div>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            {t("auth.twoFactor.subtitle", { email: twoFactorChallenge.email })}
+          </p>
+        </div>
+
+        <Input
+          label={t("auth.twoFactor.codeLabel")}
+          name="twoFactorOtp"
+          type="text"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder={t("auth.twoFactor.codePlaceholder")}
+          value={twoFactorOtp}
+          onChange={(e) => setTwoFactorOtp(e.target.value.replace(/\D/g, ""))}
+          required
+        />
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          disabled={twoFactorOtp.length < 6}
+          isLoading={isVerifyingTwoFactor}
+          className="w-full"
+        >
+          {t("auth.twoFactor.submit")}
+        </Button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setTwoFactorChallenge(null);
+            setTwoFactorOtp("");
+          }}
+          className="w-full text-center text-xs text-[var(--brand-primary)] hover:underline"
+        >
+          {t("auth.twoFactor.backToLogin")}
+        </button>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -114,16 +190,6 @@ export function LoginForm() {
       >
         {t("auth.login.submit")}
       </Button>
-
-      <p className="text-center text-xs text-[var(--text-muted)] pt-2">
-        {t("auth.login.noAccount")}{" "}
-        <Link
-          to={ROUTES.AUTH.REGISTER}
-          className="font-semibold text-[var(--brand-primary)] hover:underline"
-        >
-          {t("auth.login.createAccount")}
-        </Link>
-      </p>
     </form>
   );
 }

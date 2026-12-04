@@ -65,6 +65,8 @@ export const authApi = {
       email: email.trim().toLowerCase(),
       otp: otp.trim(),
       purpose,
+      deviceId: deviceStorage.getOrCreateDeviceId(),
+      deviceName: deviceStorage.getOrCreateDeviceName(),
     });
   },
 
@@ -141,6 +143,47 @@ export const authApi = {
   async verifyIdentity({ method = "password", password, otp }) {
     return apiClient.post(API_ENDPOINTS.AUTH.VERIFY_IDENTITY, {
       method,
+      ...(password ? { password } : {}),
+      ...(otp ? { otp: otp.trim() } : {}),
+    });
+  },
+
+  async loginWithGoogle({ code, idToken }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.GOOGLE, {
+      ...(code ? { code } : {}),
+      ...(idToken ? { idToken } : {}),
+      deviceId: deviceStorage.getOrCreateDeviceId(),
+      deviceName: deviceStorage.getOrCreateDeviceName(),
+    });
+  },
+
+  async loginWithGithub({ code }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.GITHUB, {
+      code,
+      deviceId: deviceStorage.getOrCreateDeviceId(),
+      deviceName: deviceStorage.getOrCreateDeviceName(),
+    });
+  },
+
+  async verifyTwoFactor({ mfaToken, otp }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_VERIFY, {
+      mfaToken,
+      otp: otp.trim(),
+      deviceId: deviceStorage.getOrCreateDeviceId(),
+      deviceName: deviceStorage.getOrCreateDeviceName(),
+    });
+  },
+
+  async enableTwoFactor() {
+    return apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_ENABLE, {});
+  },
+
+  async confirmEnableTwoFactor({ otp }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_CONFIRM, { otp: otp.trim() });
+  },
+
+  async disableTwoFactor({ password, otp }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_DISABLE, {
       ...(password ? { password } : {}),
       ...(otp ? { otp: otp.trim() } : {}),
     });

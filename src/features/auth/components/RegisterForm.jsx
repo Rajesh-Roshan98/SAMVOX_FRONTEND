@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User, Mail, Lock } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
@@ -102,7 +102,7 @@ export function RegisterForm() {
   const strength = evaluatePasswordStrength(formData.password);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
       <Input
         label={t("auth.register.nameLabel")}
         name="name"
@@ -175,16 +175,6 @@ export function RegisterForm() {
       >
         {t("auth.register.submit")}
       </Button>
-
-      <p className="text-center text-xs text-[var(--text-muted)] pt-2">
-        {t("auth.register.hasAccount")}{" "}
-        <Link
-          to={ROUTES.AUTH.LOGIN}
-          className="font-semibold text-[var(--brand-primary)] hover:underline"
-        >
-          {t("auth.register.signIn")}
-        </Link>
-      </p>
     </form>
   );
 }

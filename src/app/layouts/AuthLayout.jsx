@@ -1,6 +1,6 @@
 import { Link, Outlet } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
-import Logo from "@/components/common/Logo";
+import { LogoMark } from "@/components/common/Logo";
 import { ArrowLeft } from "lucide-react";
 
 /**
@@ -9,9 +9,9 @@ import { ArrowLeft } from "lucide-react";
  */
 export function AuthLayout() {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
+    <div className="min-h-screen overflow-y-auto flex flex-col justify-between bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
       {/* 1. HEADER (Return navigation to landing page) */}
-      <header className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <header className="w-full px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0">
         <Link
           to={ROUTES.HOME}
           className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded"
@@ -22,25 +22,25 @@ export function AuthLayout() {
       </header>
 
       {/* 2. AUTHENTICATION CARD CONTAINER */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md space-y-6">
-          <div className="text-center">
-            <Link
-              to={ROUTES.HOME}
-              className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded-lg"
-            >
-              <Logo size="lg" layout="vertical" showSubtitle />
-            </Link>
-          </div>
-
-          <div className="p-6 sm:p-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
+      <main className="flex-1 flex items-center justify-center p-3 sm:p-4">
+        <div className="w-full max-w-md">
+          <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
+            <div className="flex justify-center mb-3">
+              <Link
+                to={ROUTES.HOME}
+                aria-label="SAMVOX Home"
+                className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded-xl"
+              >
+                <LogoMark size={40} />
+              </Link>
+            </div>
             <Outlet />
           </div>
         </div>
       </main>
 
       {/* 3. MINIMAL COPYRIGHT FOOTER */}
-      <footer className="py-4 text-center text-xs text-[var(--text-muted)]">
+      <footer className="py-2.5 text-center text-xs text-[var(--text-muted)] shrink-0">
         SAMVOX &bull; Secure Real-Time Workspace
       </footer>
     </div>
