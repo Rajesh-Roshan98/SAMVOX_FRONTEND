@@ -6,6 +6,7 @@
 import { SOCKET_EVENTS } from "@/constants/socketEvents";
 import { queryKeys } from "@/constants/queryKeys";
 import { authStore } from "@/features/auth/store/authStore";
+import { chatStore } from "@/features/chat/store/chatStore";
 import { deviceStorage } from "@/services/storage/deviceStorage";
 import { toast } from "sonner";
 import i18n from "@/i18n";
@@ -22,6 +23,30 @@ export function registerSocketHandlers(socket, queryClient) {
   // ========================================================
   // 1. PRESENCE SYNCHRONIZATION
   // ========================================================
+  const updateChatListPresence = (targetUserId, isOnline, lastSeen) => {
+    queryClient.setQueryData(queryKeys.chats.list(), (oldChats) => {
+      if (!Array.isArray(oldChats)) return oldChats;
+      return oldChats.map((chat) => {
+        const peerId =
+          chat.participant?._id ||
+          chat.participant?.id ||
+          chat.otherUser?._id ||
+          chat.otherUser?.id;
+
+        if (peerId && peerId.toString() === targetUserId.toString()) {
+          return {
+            ...chat,
+            isOnline,
+            lastSeen,
+            participant: chat.participant ? { ...chat.participant, isOnline, lastSeen } : chat.participant,
+            otherUser: chat.otherUser ? { ...chat.otherUser, isOnline, lastSeen } : chat.otherUser,
+          };
+        }
+        return chat;
+      });
+    });
+  };
+
   socket.on(SOCKET_EVENTS.USER_ONLINE, (payload) => {
     // Payload from connectionHandler: { userId, isOnline: true, lastSeen: null }
     if (!payload?.userId) return;
@@ -32,21 +57,22 @@ export function registerSocketHandlers(socket, queryClient) {
       lastSeen: null,
     }));
 
-    // Invalidate conversation list presence indicators
-    queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+    updateChatListPresence(payload.userId, true, null);
   });
 
   socket.on(SOCKET_EVENTS.USER_OFFLINE, (payload) => {
     // Payload from disconnectHandler: { userId, isOnline: false, lastSeen: Date }
     if (!payload?.userId) return;
 
+    const lastSeen = payload.lastSeen || new Date().toISOString();
+
     queryClient.setQueryData(queryKeys.users.presence([payload.userId]), () => ({
       userId: payload.userId,
       isOnline: false,
-      lastSeen: payload.lastSeen || new Date().toISOString(),
+      lastSeen,
     }));
 
-    queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+    updateChatListPresence(payload.userId, false, lastSeen);
   });
 
   // ========================================================
@@ -57,6 +83,24 @@ export function registerSocketHandlers(socket, queryClient) {
     if (!message || !targetChatId) return;
 
     const incomingId = message.id || message._id;
+    const currentUser = authStore.getState().user;
+    const currentUserId = currentUser?.id || currentUser?._id;
+    const senderId =
+      message.senderId ||
+      message.sender?.id ||
+      message.sender?._id ||
+      (typeof message.sender === "string" ? message.sender : null);
+    const isFromSelf = Boolean(
+      currentUserId && senderId && senderId.toString() === currentUserId.toString()
+    );
+
+    // Acknowledge delivery to sender when another user's message reaches this active client
+    if (!isFromSelf && incomingId) {
+      socket.emit(SOCKET_EVENTS.MESSAGE_DELIVERED, {
+        targetId: targetChatId,
+        messageId: incomingId,
+      });
+    }
 
     // A. Update Active Chat Infinite Message Timeline
     queryClient.setQueryData(
@@ -80,21 +124,40 @@ export function registerSocketHandlers(socket, queryClient) {
     );
 
     // B. Update Chat List Snippet and Unread Counts
+    const activeChatId = chatStore.getState().activeChatId;
+    let chatFoundInList = false;
+
     queryClient.setQueryData(queryKeys.chats.list(), (oldChats) => {
       if (!Array.isArray(oldChats)) return oldChats;
 
       return oldChats.map((chat) => {
         if ((chat.id || chat._id) === targetChatId) {
+          chatFoundInList = true;
+          const prevLastId = chat.lastMessage?.id || chat.lastMessage?._id;
+          const alreadyProcessed = Boolean(incomingId && prevLastId === incomingId);
+          const isViewingChat = activeChatId === targetChatId;
+
+          let nextUnread = chat.unreadCount || 0;
+          if (isViewingChat) {
+            nextUnread = 0;
+          } else if (!isFromSelf && !alreadyProcessed) {
+            nextUnread += 1;
+          }
+
           return {
             ...chat,
             lastMessage: message,
-            unreadCount: (chat.unreadCount || 0) + 1,
+            unreadCount: nextUnread,
             updatedAt: message.createdAt || new Date().toISOString(),
           };
         }
         return chat;
       });
     });
+
+    if (!chatFoundInList) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+    }
   });
 
   // Sync live message edits, soft-deletes, and reactions into active timeline cache
@@ -123,6 +186,53 @@ export function registerSocketHandlers(socket, queryClient) {
   socket.on(SOCKET_EVENTS.MESSAGE_EDITED, patchMessageInCache);
   socket.on(SOCKET_EVENTS.MESSAGE_DELETED, patchMessageInCache);
   socket.on(SOCKET_EVENTS.MESSAGE_REACTION, patchMessageInCache);
+
+  // Sync live delivery (double grey tick) and seen (double blue tick) receipts
+  const applyReceiptStatus = (payload, statusField) => {
+    const targetChatId = payload?.targetId || payload?.chatId;
+    const msgId = payload?.messageId || payload?.id || payload?._id;
+    if (!targetChatId) return;
+
+    const mergeStatus = (msg) => {
+      const nextStatus = { ...(msg.status || {}), delivered: true };
+      if (statusField === "seen") nextStatus.seen = true;
+      return { ...msg, status: nextStatus };
+    };
+
+    queryClient.setQueryData(
+      queryKeys.messages.infinite(targetChatId.toString()),
+      (oldData) => {
+        if (!oldData || !oldData.pages) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => ({
+            ...page,
+            messages: (page.messages || []).map((m) =>
+              !msgId || (m.id || m._id) === msgId ? mergeStatus(m) : m
+            ),
+          })),
+        };
+      }
+    );
+
+    queryClient.setQueryData(queryKeys.chats.list(), (oldChats) => {
+      if (!Array.isArray(oldChats)) return oldChats;
+      return oldChats.map((chat) => {
+        if ((chat.id || chat._id) !== targetChatId.toString()) return chat;
+        if (!chat.lastMessage || typeof chat.lastMessage !== "object") return chat;
+        const lastId = chat.lastMessage.id || chat.lastMessage._id;
+        if (msgId && lastId && lastId !== msgId) return chat;
+        return { ...chat, lastMessage: mergeStatus(chat.lastMessage) };
+      });
+    });
+  };
+
+  socket.on(SOCKET_EVENTS.MESSAGE_DELIVERED, (payload) =>
+    applyReceiptStatus(payload, "delivered")
+  );
+  socket.on(SOCKET_EVENTS.MESSAGE_SEEN, (payload) =>
+    applyReceiptStatus(payload, "seen")
+  );
 
   // ========================================================
   // 3. REMOTE MULTI-DEVICE SESSION TERMINATION
@@ -332,6 +442,8 @@ export function unregisterSocketHandlers(socket) {
   socket.off(SOCKET_EVENTS.MESSAGE_EDITED);
   socket.off(SOCKET_EVENTS.MESSAGE_DELETED);
   socket.off(SOCKET_EVENTS.MESSAGE_REACTION);
+  socket.off(SOCKET_EVENTS.MESSAGE_DELIVERED);
+  socket.off(SOCKET_EVENTS.MESSAGE_SEEN);
   socket.off(SOCKET_EVENTS.SESSION_REVOKED);
   socket.off(SOCKET_EVENTS.SOCKET_RATE_LIMITED);
   socket.off(SOCKET_EVENTS.NOTIFICATION_NEW || "notification:new");

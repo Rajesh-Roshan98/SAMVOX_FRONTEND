@@ -11,7 +11,7 @@ import { Button } from '@/components/common/Button';
 function NotFoundPage() {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <div className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="max-w-md w-full text-center space-y-5 p-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
         
         {/* ================= ICON EMBLEM ================= */}

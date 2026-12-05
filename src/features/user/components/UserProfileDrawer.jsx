@@ -116,7 +116,7 @@ export function UserProfileDrawer({
       <aside
         role="dialog"
         aria-label="Contact information"
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-[var(--bg-surface)] border-l border-[var(--border-default)] shadow-2xl flex flex-col overflow-hidden"
+        className="fixed inset-y-0 right-0 z-50 w-full max-w-sm 2xl:max-w-md bg-[var(--bg-surface)] border-l border-[var(--border-default)] shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Top Bar */}
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border-default)]">

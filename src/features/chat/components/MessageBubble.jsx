@@ -140,7 +140,7 @@ export function MessageBubble({
       {/* Bubble Container */}
       <div
         className={cn(
-          "relative max-w-[78%] sm:max-w-[68%] rounded-2xl px-3.5 py-2 shadow-2xs transition-colors",
+          "relative min-w-0 max-w-[82%] sm:max-w-[70%] 2xl:max-w-[60%] rounded-2xl px-3.5 py-2 shadow-2xs transition-colors",
           isOwn
             ? "bg-[var(--brand-primary)] text-white"
             : "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)]",
@@ -269,7 +269,7 @@ export function MessageBubble({
                   src={message.mediaUrl}
                   controls
                   preload="metadata"
-                  className="h-9 max-w-[230px]"
+                  className="h-9 w-full max-w-[230px]"
                 />
               )}
 

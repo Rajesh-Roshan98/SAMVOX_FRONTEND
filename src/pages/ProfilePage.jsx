@@ -30,7 +30,7 @@ function ProfilePage() {
 
   if (isLoading && !profile) {
     return (
-      <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+      <div className="max-w-4xl 2xl:max-w-5xl mx-auto space-y-6">
         <Skeleton className="h-56 w-full rounded-2xl" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Skeleton className="h-64 w-full rounded-2xl" />
@@ -42,7 +42,7 @@ function ProfilePage() {
 
   if (error && !profile) {
     return (
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="max-w-4xl 2xl:max-w-5xl mx-auto p-4 sm:p-6">
         <ErrorState
           title={t("profile.unableToLoad")}
           message={error.message || t("profile.unableToLoadDesc")}
@@ -53,7 +53,7 @@ function ProfilePage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+    <div className="max-w-4xl 2xl:max-w-5xl mx-auto space-y-6">
       <ProfileCard
         profile={profile}
         isUploadingAvatar={isUploadingAvatar}

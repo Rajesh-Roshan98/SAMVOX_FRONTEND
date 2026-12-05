@@ -81,7 +81,7 @@ export function SessionListModal({ isOpen, onClose }) {
           </div>
 
           {/* Session List Feed */}
-          <div className="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-[50dvh] overflow-y-auto pr-1">
             {isLoadingSessions ? (
               <div className="space-y-2">
                 <Skeleton className="h-16 w-full rounded-xl" />

@@ -266,6 +266,7 @@ export function MessageInput({
       {showEmojiPicker && (
         <div className="absolute bottom-full left-3 mb-2 z-30">
           <EmojiPicker
+            align="left"
             onSelect={handleEmojiSelect}
             onClose={() => setShowEmojiPicker(false)}
           />

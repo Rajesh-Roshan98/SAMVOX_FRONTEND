@@ -92,7 +92,7 @@ export function NotificationDropdown() {
         <div
           role="dialog"
           aria-label={t("notifications.title")}
-          className="absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl z-50 overflow-hidden"
+          className="fixed inset-x-3 top-[72px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl z-50 overflow-hidden"
         >
           {/* Header */}
           <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">

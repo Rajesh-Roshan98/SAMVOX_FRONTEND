@@ -15,6 +15,7 @@ export const SOCKET_EVENTS = {
   MESSAGE_EDITED: "message:edited",
   MESSAGE_DELETED: "message:deleted",
   MESSAGE_REACTION: "message:reaction",
+  MESSAGE_DELIVERED: "message:delivered",
   MESSAGE_SEEN: "message:seen",
   TYPING_START: "typing:start",
   TYPING_STOP: "typing:stop",

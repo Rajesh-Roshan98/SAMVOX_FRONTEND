@@ -9,9 +9,9 @@ import { ArrowLeft } from "lucide-react";
  */
 export function AuthLayout() {
   return (
-    <div className="min-h-screen overflow-y-auto flex flex-col justify-between bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
+    <div className="min-h-dvh overflow-y-auto flex flex-col justify-between bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
       {/* 1. HEADER (Return navigation to landing page) */}
-      <header className="w-full px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0">
+      <header className="sticky top-0 z-40 h-16 w-full px-4 sm:px-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between shrink-0">
         <Link
           to={ROUTES.HOME}
           className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded"
@@ -23,8 +23,8 @@ export function AuthLayout() {
 
       {/* 2. AUTHENTICATION CARD CONTAINER */}
       <main className="flex-1 flex items-center justify-center p-3 sm:p-4">
-        <div className="w-full max-w-md">
-          <div className="p-5 sm:p-6 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
+        <div className="w-full max-w-md 2xl:max-w-[480px]">
+          <div className="p-5 sm:p-7 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
             <div className="flex justify-center mb-3">
               <Link
                 to={ROUTES.HOME}

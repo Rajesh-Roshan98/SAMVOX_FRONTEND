@@ -22,6 +22,9 @@ import { OnlineStatus } from "@/components/common/OnlineStatus";
 import { UnreadBadge } from "@/components/common/UnreadBadge";
 import { Dropdown } from "@/components/common/Dropdown";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { SeenStatus } from "./SeenStatus";
+import { authStore } from "@/features/auth/store/authStore";
+import { isOwnMessage, resolveMessageDeliveryState } from "../utils/messageHelpers";
 import { chatStore } from "../store/chatStore";
 import { getChatId } from "../hooks/useChats";
 import { queryKeys } from "@/constants/queryKeys";
@@ -71,6 +74,7 @@ export function ChatItem({
   const queryClient = useQueryClient();
 
   const chatId = getChatId(chat);
+  const currentUserId = authStore((state) => state.user?.id || state.user?._id);
   const draft = chatStore((state) => state.drafts[chatId]);
   const typingUsers = chatStore((state) => state.typingByChat[chatId]);
 
@@ -88,6 +92,11 @@ export function ChatItem({
 
   const isTyping = Array.isArray(typingUsers) && typingUsers.length > 0;
   const msgType = (chat.lastMessage?.messageType || chat.lastMessage?.type || "").toLowerCase();
+  const showLastMessageTicks =
+    Boolean(chat.lastMessage) &&
+    typeof chat.lastMessage === "object" &&
+    !chat.lastMessage.isDeleted &&
+    isOwnMessage(chat.lastMessage, currentUserId);
 
   const menuItems = [
     {
@@ -205,6 +214,12 @@ export function ChatItem({
                       : "text-[var(--text-muted)]"
                   )}
                 >
+                  {showLastMessageTicks && (
+                    <SeenStatus
+                      status={resolveMessageDeliveryState(chat.lastMessage)}
+                      className="w-3 h-3"
+                    />
+                  )}
                   {msgType === "image" && <ImageIcon className="w-3 h-3 shrink-0" />}
                   {(msgType === "voice" || msgType === "audio") && (
                     <Mic className="w-3 h-3 shrink-0" />

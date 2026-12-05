@@ -57,17 +57,13 @@ function getInitials(name = "") {
   return (segments[0][0] + segments[segments.length - 1][0]).toUpperCase();
 }
 
-/**
- * @param {Object} props
- * @param {string} [props.src=""] - Image source URL
- * @param {string} [props.alt=""] - Alternative text for screen readers
- * @param {string} [props.name=""] - Name used for fallback initials and color hashing
- * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} [props.size='md'] - Dimensions token
- * @param {'online' | 'offline' | 'away' | 'busy' | null} [props.status=null] - Presence indicator
- * @param {boolean} [props.isGroup=false] - Display hash icon instead of initials
- * @param {string} [props.className=""] - Additional container styling classes
- * @param {(() => void) | null} [props.onClick=null] - Interactive click handler
- */
+function resolveAvatarSrc(src) {
+  if (!src) return "";
+  if (typeof src === "string") return src;
+  if (typeof src === "object" && typeof src.url === "string") return src.url;
+  return "";
+}
+
 export function Avatar({
   src = "",
   alt = "",
@@ -78,10 +74,12 @@ export function Avatar({
   className = "",
   onClick = null,
 }) {
-  const [imageError, setImageError] = useState(false);
+  const resolvedSrc = resolveAvatarSrc(src);
+  const [failedSrc, setFailedSrc] = useState("");
   const sizeConfig = SIZES[size] || SIZES.md;
   const initials = getInitials(name || alt);
   const fallbackBg = getDeterministicColor(name || alt);
+  const showImage = Boolean(resolvedSrc) && failedSrc !== resolvedSrc;
 
   const isClickable = typeof onClick === "function";
 
@@ -96,14 +94,14 @@ export function Avatar({
       } ${className}`}
     >
       <div
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] ${sizeConfig.box}`}
+        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] ${sizeConfig.box}`}
       >
-        {src && !imageError ? (
+        {showImage ? (
           <img
-            key={src}
-            src={src}
-            alt={alt || name}
-            onError={() => setImageError(true)}
+            key={resolvedSrc}
+            src={resolvedSrc}
+            alt={alt || name || "User avatar"}
+            onError={() => setFailedSrc(resolvedSrc)}
             className="h-full w-full object-cover"
           />
         ) : (

@@ -57,7 +57,7 @@ function SettingsPage() {
 
   if (isLoading && !settings) {
     return (
-      <div className="max-w-5xl mx-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="max-w-5xl 2xl:max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6">
         <Skeleton className="h-72 w-full rounded-2xl" />
         <Skeleton className="h-96 md:col-span-3 w-full rounded-2xl" />
       </div>
@@ -66,7 +66,7 @@ function SettingsPage() {
 
   if (error && !settings) {
     return (
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="max-w-5xl 2xl:max-w-6xl mx-auto p-4 sm:p-6">
         <ErrorState
           title={t("settings.unableToLoad")}
           message={error.message || t("settings.unableToLoadDesc")}
@@ -77,7 +77,7 @@ function SettingsPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-4 sm:p-6">
+    <div className="max-w-5xl 2xl:max-w-6xl mx-auto">
       <div className="mb-6">
         <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
           {t("settings.title")}

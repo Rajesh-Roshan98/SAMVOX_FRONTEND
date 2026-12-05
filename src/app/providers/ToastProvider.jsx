@@ -14,9 +14,9 @@ export function ToastProvider({ children }) {
       {children}
       <Toaster
         theme={resolvedTheme}
-        position="top-right"
-        offset={{ top: 72, right: 16 }}
-        mobileOffset={{ top: 68, right: 12 }}
+        position="bottom-right"
+        offset={{ bottom: 20, right: 20 }}
+        mobileOffset={{ bottom: 16, right: 12 }}
         closeButton
         richColors
         expand={false}

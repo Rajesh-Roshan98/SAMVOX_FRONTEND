@@ -28,10 +28,10 @@ export function ChatPage() {
 
   return (
     <div className="h-full w-full flex overflow-hidden bg-[var(--bg-app)]">
-      {/* Left Sidebar: Full width on mobile when no chat is open; fixed 340-380px on desktop */}
+      {/* Left Sidebar: Full width on mobile when no chat is open; responsive width on desktop & 4K */}
       <div
         className={cn(
-          "h-full w-full md:w-[350px] lg:w-[380px] shrink-0",
+          "h-full w-full md:w-[320px] lg:w-[360px] 2xl:w-[420px] shrink-0",
           chatId ? "hidden md:block" : "block"
         )}
       >

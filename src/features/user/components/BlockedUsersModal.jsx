@@ -77,7 +77,7 @@ export function BlockedUsersModal({ isOpen, onClose }) {
             {t("users.blocked.emptyDesc")}
           </p>
 
-          <div className="max-h-[50vh] overflow-y-auto space-y-1.5 pr-1">
+          <div className="max-h-[50dvh] overflow-y-auto space-y-1.5 pr-1">
             {blockedUsers.length === 0 ? (
               <EmptyState
                 icon={<ShieldOff className="w-6 h-6" />}

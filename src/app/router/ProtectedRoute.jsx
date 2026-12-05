@@ -19,7 +19,7 @@ export function ProtectedRoute() {
   // Prevent flash-of-unauthenticated-redirect while silent refresh evaluates
   if (isInitializing) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-white dark:bg-neutral-950">
+      <div className="flex h-dvh w-full items-center justify-center bg-white dark:bg-neutral-950">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900 dark:border-neutral-700 dark:border-t-white" />
           <span className="text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
@@ -33,7 +33,7 @@ export function ProtectedRoute() {
   // Anchor user on current route if offline rather than prematurely evicting to /login
   if (isClientOffline && !isAuthenticated) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center p-6 bg-[var(--bg-app)]">
+      <div className="flex h-dvh w-full items-center justify-center p-6 bg-[var(--bg-app)]">
         <div className="max-w-md w-full">
           <ErrorState
             error={{
@@ -51,7 +51,7 @@ export function ProtectedRoute() {
   // Anchor user on current route if server unreachable rather than prematurely evicting to /login
   if (isServerUnreachable && !isAuthenticated) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center p-6 bg-[var(--bg-app)]">
+      <div className="flex h-dvh w-full items-center justify-center p-6 bg-[var(--bg-app)]">
         <div className="max-w-md w-full">
           <ErrorState
             error={{

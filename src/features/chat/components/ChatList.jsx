@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MessageSquare, Archive, Search } from "lucide-react";
+import { MessageSquare, Archive, Search, CheckCheck, Users } from "lucide-react";
 import { ChatItem } from "./ChatItem";
 import { ChatSkeleton } from "./ChatSkeleton";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -21,6 +21,7 @@ export function ChatList({ onOpenNewChat }) {
   const activeChatId = chatStore((state) => state.activeChatId);
   const setActiveChatId = chatStore((state) => state.setActiveChatId);
   const activeFilter = chatStore((state) => state.activeFilter);
+  const setActiveFilter = chatStore((state) => state.setActiveFilter);
   const searchQuery = chatStore((state) => state.searchQuery);
 
   const {
@@ -82,6 +83,40 @@ export function ChatList({ onOpenNewChat }) {
             icon={<Search className="w-6 h-6" />}
             title={t("chat.sidebar.noSearchResults")}
             description={t("chat.sidebar.noChatsDesc")}
+          />
+        </div>
+      );
+    }
+
+    if (activeFilter === "unread") {
+      return (
+        <div className="p-6">
+          <EmptyState
+            icon={<CheckCheck className="w-6 h-6" />}
+            title="No unread messages"
+            description="You're all caught up across your conversations."
+            action={
+              <Button size="sm" variant="outline" onClick={() => setActiveFilter("all")}>
+                View All Chats
+              </Button>
+            }
+          />
+        </div>
+      );
+    }
+
+    if (activeFilter === "groups") {
+      return (
+        <div className="p-6">
+          <EmptyState
+            icon={<Users className="w-6 h-6" />}
+            title="No group chats yet"
+            description="Create a group conversation to message multiple people together."
+            action={
+              <Button size="sm" variant="outline" onClick={() => setActiveFilter("all")}>
+                View All Chats
+              </Button>
+            }
           />
         </div>
       );

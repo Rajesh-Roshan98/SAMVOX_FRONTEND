@@ -9,10 +9,10 @@ import { chatStore } from "../store/chatStore";
 import { cn } from "@/utils/cn";
 
 const FILTER_TABS = [
-  { id: "all", labelKey: "common.ok" },
-  { id: "unread", labelKey: "chat.window.unreadCount_other" },
-  { id: "groups", labelKey: "nav.chats" },
-  { id: "archived", labelKey: "chat.sidebar.title" },
+  { id: "all", labelKey: "chat.sidebar.filters.all" },
+  { id: "unread", labelKey: "chat.sidebar.filters.unread" },
+  { id: "groups", labelKey: "chat.sidebar.filters.groups" },
+  { id: "archived", labelKey: "chat.sidebar.filters.archived" },
 ];
 
 export function ChatSearch({ unreadTotal = 0, archivedCount = 0 }) {

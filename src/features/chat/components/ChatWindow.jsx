@@ -59,11 +59,14 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
 
   const activeChat = cachedChat || fetchedChat?.chat || fetchedChat || null;
   const isGroupChat = Boolean(activeChat?.isGroupChat);
+  const resolvedGroupId = isGroupChat
+    ? activeChat?.groupId || activeChat?.group?.id || activeChat?.group?._id || chatId || null
+    : null;
   const targetModel = isGroupChat
     ? APP_CONSTANTS?.TARGET_MODELS?.GROUP || "Group"
     : APP_CONSTANTS?.TARGET_MODELS?.CHAT || "Chat";
 
-  const { canSendMessages } = useGroup(isGroupChat ? chatId : null);
+  const { canSendMessages } = useGroup(resolvedGroupId);
   const { editMessage } = useMessages(chatId);
   const { sendMessage, isSending, retrySendMessage } = useSendMessage(
     chatId,
@@ -177,11 +180,11 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
       )}
 
       {/* Group Community Info & Role Management Modal */}
-      {isGroupChat && chatId && (
+      {isGroupChat && resolvedGroupId && (
         <GroupInfoModal
           isOpen={isGroupInfoOpen}
           onClose={() => setIsGroupInfoOpen(false)}
-          groupId={chatId}
+          groupId={resolvedGroupId}
         />
       )}
     </div>

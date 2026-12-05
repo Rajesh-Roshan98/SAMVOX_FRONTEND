@@ -15,6 +15,7 @@ const FREQUENT_EMOJIS = [
  */
 export function EmojiPicker({
   onSelect,
+  align = "right",
   className = "",
   buttonClassName = "",
 }) {
@@ -50,7 +51,11 @@ export function EmojiPicker({
       </button>
 
       {isOpen && (
-        <div className="absolute bottom-full right-0 mb-2 z-50 w-64 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 shadow-xl">
+        <div
+          className={`absolute bottom-full mb-2 z-50 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 shadow-xl ${
+            align === "left" ? "left-0" : "right-0"
+          }`}
+        >
           <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Quick Reactions
           </div>

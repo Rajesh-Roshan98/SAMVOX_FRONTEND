@@ -109,8 +109,8 @@ export function MessageActions({
     <>
       <div
         className={cn(
-          "flex items-center gap-0.5 px-1.5 py-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-md opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150",
-          isOwn ? "mr-1.5" : "ml-1.5"
+          "hidden group-hover:flex group-focus-within:flex items-center gap-0.5 px-1.5 py-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-md absolute -top-9 z-20 max-w-[calc(100vw-2rem)] overflow-x-auto no-scrollbar",
+          isOwn ? "right-3" : "left-3"
         )}
       >
         {QUICK_REACTIONS.map((emoji) => (

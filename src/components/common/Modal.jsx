@@ -14,18 +14,27 @@ import { X } from "lucide-react";
  * @param {boolean} [props.showClose=true]
  * @param {string} [props.className='']
  */
+const SIZE_CLASSES = {
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg 2xl:max-w-xl",
+  xl: "max-w-xl 2xl:max-w-2xl",
+};
+
 export function Modal({
   isOpen,
   onClose,
   title = "",
   description = "",
   children,
+  size = "",
   maxWidth = "max-w-md",
   showClose = true,
   className = "",
 }) {
   const { t } = useTranslation();
   const overlayRef = useRef(null);
+  const resolvedMaxWidth = (size && SIZE_CLASSES[size]) || maxWidth;
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -60,7 +69,7 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none"
     >
       <div
-        className={`relative w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl transition-all ${maxWidth} ${className}`}
+        className={`relative w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-2xl transition-all ${resolvedMaxWidth} ${className}`}
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex flex-col">

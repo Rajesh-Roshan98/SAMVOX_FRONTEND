@@ -48,7 +48,7 @@ export function MediaViewer({
       className="fixed inset-0 z-50 flex flex-col items-center justify-between p-4 bg-black/90 select-none backdrop-blur-xs"
     >
       <div className="flex w-full items-center justify-between text-white">
-        <span className="text-xs font-medium tracking-wide truncate max-w-xs opacity-80">
+        <span className="text-xs font-medium tracking-wide truncate max-w-[65vw] sm:max-w-md opacity-80">
           {fileName}
         </span>
 
@@ -75,7 +75,7 @@ export function MediaViewer({
         </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center p-2 max-h-[85vh] w-full">
+      <div className="flex flex-1 items-center justify-center p-2 max-h-[85dvh] w-full">
         {type === "video" ? (
           <video
             src={src}

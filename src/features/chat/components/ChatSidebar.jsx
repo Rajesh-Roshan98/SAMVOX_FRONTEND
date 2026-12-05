@@ -48,7 +48,7 @@ export function ChatSidebar({ onOpenCreateGroup }) {
 
   const sidebarMenuItems = [
     {
-      label: t("chat.sidebar.title"),
+      label: t("chat.sidebar.filters.archived"),
       icon: <Archive className="w-4 h-4" />,
       onClick: () => setActiveFilter("archived"),
     },

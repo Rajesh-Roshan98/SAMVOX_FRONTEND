@@ -33,7 +33,7 @@ export function MessageList({
   onOpenMedia,
 }) {
   const currentUserId = authStore((state) => state.user?.id || state.user?._id);
-  const { emit } = useSocket();
+  const { emit, isConnected } = useSocket();
   const queryClient = useQueryClient();
   const acknowledgedIdsRef = useRef(new Set());
 
@@ -60,7 +60,7 @@ export function MessageList({
 
   // Dispatch seen/read receipts for incoming unread messages when conversation is open
   useEffect(() => {
-    if (!targetId || !currentUserId || messages.length === 0) return;
+    if (!targetId || !currentUserId || !isConnected || messages.length === 0) return;
 
     const unreadIncoming = messages.filter((msg) => {
       const id = getMessageId(msg);
@@ -80,10 +80,12 @@ export function MessageList({
     if (unreadIncoming.length === 0) return;
 
     const unreadIds = unreadIncoming.map((m) => getMessageId(m));
+    const didEmit = emit(SOCKET_EVENTS.MESSAGE_SEEN, { targetId });
+    if (!didEmit) return;
+
     unreadIds.forEach((id) => acknowledgedIdsRef.current.add(id));
 
-    // Emit fast-path socket read ack and mark latest message seen via REST
-    emit(SOCKET_EVENTS.MESSAGE_READ_BULK, { targetId, messageIds: unreadIds });
+    // Mark latest message seen via REST
     const latestId = unreadIds[unreadIds.length - 1];
     messageApi.markMessageSeen(latestId).catch(() => {});
 
@@ -94,7 +96,7 @@ export function MessageList({
         (chat.id || chat._id) === targetId ? { ...chat, unreadCount: 0 } : chat
       );
     });
-  }, [messages, targetId, currentUserId, emit, queryClient]);
+  }, [messages, targetId, currentUserId, isConnected, emit, queryClient]);
 
   if (isLoading) {
     return (

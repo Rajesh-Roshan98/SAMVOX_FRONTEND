@@ -71,8 +71,11 @@ export function AccountSettings({
     try {
       await onRequestExport?.({ format: exportFormat, verificationToken });
       handleCloseExportModal();
-    } catch {
-      // Error toast is handled by useSettings mutation onError
+    } catch (error) {
+      const status = error?.status || error?.response?.status;
+      if (status === 403) {
+        setVerificationToken("");
+      }
     }
   };
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
@@ -198,26 +201,32 @@ export function AccountSettings({
               {[
                 { value: "html", label: t("settings.account.exportFormatHtml") },
                 { value: "json", label: t("settings.account.exportFormatJson") },
-              ].map((opt) => (
-                <label
-                  key={opt.value}
-                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
-                    exportFormat === opt.value
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10 font-semibold text-[var(--text-primary)]"
-                      : "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="gdprExportFormat"
-                    value={opt.value}
-                    checked={exportFormat === opt.value}
-                    onChange={() => setExportFormat(opt.value)}
-                    className="accent-[var(--brand-primary)]"
-                  />
-                  <span>{opt.label}</span>
-                </label>
-              ))}
+              ].map((opt) => {
+                const isLocked = Boolean(verificationToken);
+                return (
+                  <label
+                    key={opt.value}
+                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs transition-colors ${
+                      isLocked ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+                    } ${
+                      exportFormat === opt.value
+                        ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/10 font-semibold text-[var(--text-primary)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="gdprExportFormat"
+                      value={opt.value}
+                      checked={exportFormat === opt.value}
+                      disabled={isLocked}
+                      onChange={() => !isLocked && setExportFormat(opt.value)}
+                      className="accent-[var(--brand-primary)] disabled:cursor-not-allowed"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 
