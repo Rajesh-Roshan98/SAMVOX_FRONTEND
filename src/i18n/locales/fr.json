@@ -390,7 +390,13 @@
       "newGroup": "Nouveau groupe",
       "noChats": "Aucune conversation pour le moment",
       "noChatsDesc": "Démarrez une nouvelle discussion ou créez un groupe pour commencer.",
-      "noSearchResults": "Aucune conversation correspondante"
+      "noSearchResults": "Aucune conversation correspondante",
+      "filters": {
+        "all": "Tous",
+        "unread": "Non lus",
+        "groups": "Groupes",
+        "archived": "Archivés"
+      }
     },
     "window": {
       "selectChat": "Sélectionnez une conversation",
@@ -594,8 +600,7 @@
       "features": "Fonctionnalités",
       "howItWorks": "Fonctionnement",
       "multiDevice": "Multi-appareils",
-      "security": "Sécurité",
-      "faq": "FAQ"
+      "security": "Sécurité"
     },
     "preview": {
       "windowTitle": "Espace SAMVOX",
@@ -635,7 +640,8 @@
           "description": "Gérez vos préférences de confidentialité, utilisateurs bloqués, notifications et paramètres du compte.",
           "benefit": "Plus de contrôle sur vos échanges."
         }
-      }
+      },
+      "exploreAll": "Découvrir toutes les fonctionnalités"
     },
     "continuity": {
       "eyebrow": "Multi-appareils",
@@ -653,25 +659,6 @@
         "revocation": {
           "title": "Révocation à distance",
           "description": "Déconnectez immédiatement tout appareil que vous ne reconnaissez plus."
-        }
-      },
-      "previewHeader": "Sessions connectées",
-      "previewLabel": "Aperçu illustratif de session",
-      "currentBadge": "Cet appareil",
-      "statusActive": "Actif",
-      "statusManaged": "Connecté",
-      "devices": {
-        "desktop": {
-          "name": "Navigateur ordinateur",
-          "meta": "Session exemple • Actif maintenant"
-        },
-        "mobile": {
-          "name": "Navigateur mobile",
-          "meta": "Session exemple • Actif récemment"
-        },
-        "tablet": {
-          "name": "Navigateur tablette",
-          "meta": "Session exemple • Connecté"
         }
       }
     },
@@ -692,30 +679,8 @@
           "title": "Transparence des données",
           "description": "Vos données servent uniquement à faire fonctionner votre espace SAMVOX, sans traceurs publicitaires tiers. Exportez votre archive ou planifiez la suppression du compte à tout moment."
         }
-      }
-    },
-    "faq": {
-      "eyebrow": "FAQ",
-      "title": "Questions fréquentes",
-      "subtitle": "Des réponses claires sur le fonctionnement actuel de SAMVOX.",
-      "items": {
-        "howItWorks": {
-          "question": "Comment fonctionne SAMVOX ?",
-          "answer": "Créez un compte avec votre e-mail ou via Google/GitHub, puis lancez des discussions individuelles ou de groupe dans votre navigateur avec messagerie en temps réel, notes vocales et partage de fichiers."
-        },
-        "multiDevice": {
-          "question": "Puis-je utiliser SAMVOX sur plusieurs appareils ?",
-          "answer": "Oui. Vous pouvez vous connecter sur plusieurs navigateurs et appareils (dans la limite de vos sessions actives), consulter vos appareils connectés dans les paramètres de sécurité et révoquer toute session à distance."
-        },
-        "accountProtection": {
-          "question": "Comment SAMVOX protège-t-il mon compte ?",
-          "answer": "SAMVOX prend en charge la vérification d'e-mail, la double authentification optionnelle, les alertes de sécurité lors des connexions et changements de mot de passe, la gestion des sessions et l'export de données vérifié."
-        },
-        "pricing": {
-          "question": "SAMVOX est-il gratuit ?",
-          "answer": "Oui. Vous pouvez créer un compte SAMVOX et utiliser la messagerie, les groupes, le partage de médias et les paramètres du compte sans abonnement payant."
-        }
-      }
+      },
+      "exploreSecurity": "Explorer le Centre de sécurité"
     },
     "cta": {
       "title": "Lancez votre première conversation sur SAMVOX.",
@@ -786,5 +751,770 @@
     "rateLimitDesc": "Vous envoyez des requêtes trop rapidement. Veuillez patienter un instant.",
     "reconnecting": "Reconnexion...",
     "disconnected": "Déconnecté"
+  },
+  "publicCommon": {
+    "home": "Accueil",
+    "lastUpdated": "Dernière mise à jour",
+    "tableOfContents": "Sur cette page",
+    "legalQuestions": "Une question sur ce document ?",
+    "contactSupportLink": "Visiter le Centre d'aide →"
+  },
+  "publicNav": {
+    "items": {
+      "features": {
+        "label": "Fonctionnalités",
+        "desc": "Messagerie, groupes, médias et sessions"
+      },
+      "security": {
+        "label": "Centre de sécurité",
+        "desc": "Authentification, jetons et protection"
+      },
+      "help": {
+        "label": "Centre d'aide",
+        "desc": "Guides détaillés et dépannage"
+      }
+    },
+    "switchToLight": "Passer au thème clair",
+    "switchToDark": "Passer au thème sombre",
+    "languageLabel": "Choisir la langue",
+    "footerGroups": {
+      "product": "Produit",
+      "resources": "Ressources",
+      "legal": "Légal"
+    },
+    "footerLinks": {
+      "features": "Fonctionnalités",
+      "security": "Centre de sécurité",
+      "help": "Centre d'aide",
+      "privacy": "Confidentialité",
+      "terms": "Conditions d'utilisation"
+    }
+  },
+  "featuresPage": {
+    "meta": {
+      "title": "Features",
+      "description": "Explore verified SAMVOX capabilities: 1-to-1 messaging, group chats, voice notes, media sharing, real-time presence, and multi-device session controls."
+    },
+    "breadcrumb": "Features",
+    "hero": {
+      "eyebrow": "Product Capabilities",
+      "title": "Messaging, groups, and sessions—built to work together.",
+      "subtitle": "A closer look at the tools that power your daily conversations and workspace settings.",
+      "secondaryAction": "Review Security Controls"
+    },
+    "demo": {
+      "ariaLabel": "Interactive feature preview",
+      "tabs": {
+        "messaging": "Messaging",
+        "groups": "Groups",
+        "media": "Media & Voice",
+        "sessions": "Sessions"
+      },
+      "messaging": {
+        "incoming": "Are we ready to share the updated schedule with the team?",
+        "outgoing": "Yes—uploaded the PDF and left a short voice summary.",
+        "status": "Delivered & Read"
+      },
+      "groups": {
+        "name": "Design & Product",
+        "badge": "Role-managed",
+        "roleOwner": "Group Creator",
+        "roleAdmin": "Moderators",
+        "roleMember": "Participants"
+      },
+      "media": {
+        "voiceLabel": "Voice Note Recording",
+        "voiceMeta": "Audio message preview",
+        "docLabel": "Project_Brief.pdf",
+        "docMeta": "Document attachment"
+      },
+      "sessions": {
+        "current": "Current Browser Session",
+        "currentMeta": "Signed in · Active browser session",
+        "other": "Secondary Device",
+        "otherMeta": "Manageable from Security Settings"
+      },
+      "caption": "Illustrative interface preview of verified SAMVOX capabilities."
+    },
+    "sections": {
+      "messaging": {
+        "title": "One-to-One Messaging",
+        "subtitle": "Fast, structured direct conversations with clear feedback at every step.",
+        "items": {
+          "direct": {
+            "title": "Direct conversations",
+            "description": "Start 1-to-1 chats with any user and browse your message history seamlessly."
+          },
+          "statuses": {
+            "title": "Delivery & read indicators",
+            "description": "Track pending, sent, delivered, and read states (subject to user read-receipt preferences)."
+          },
+          "typing": {
+            "title": "Live typing indicators",
+            "description": "See when a contact is actively composing a reply in real time."
+          },
+          "actions": {
+            "title": "Replies, edits & reactions",
+            "description": "Reply to specific messages, edit sent text, add emoji reactions, or delete messages."
+          }
+        }
+      },
+      "groups": {
+        "title": "Group Communication",
+        "subtitle": "Coordinate shared discussions with structured roles and group controls.",
+        "items": {
+          "creation": {
+            "title": "Large group chats",
+            "description": "Create groups with custom names, descriptions, icons, and multiple participants."
+          },
+          "roles": {
+            "title": "Owner, Admin & Member roles",
+            "description": "Assign multiple admins to help manage participants and group information."
+          },
+          "settings": {
+            "title": "Messaging & edit permissions",
+            "description": "Restrict sending messages or editing group info to admins when focused announcements are needed."
+          },
+          "invites": {
+            "title": "Invite links & join requests",
+            "description": "Share group invite links and review member additions cleanly."
+          }
+        }
+      },
+      "realtime": {
+        "title": "Real-Time Presence & Updates",
+        "subtitle": "Instant synchronization keeps conversations and notifications current.",
+        "items": {
+          "presence": {
+            "title": "Presence & last-seen",
+            "description": "Display online, away when idle, busy, or offline status according to your privacy settings."
+          },
+          "delivery": {
+            "title": "Instant state sync",
+            "description": "New messages, edits, reactions, and read updates arrive without manual page refreshes."
+          },
+          "reconnect": {
+            "title": "Automatic reconnection",
+            "description": "Built-in reconnection handling restores live updates when network connectivity recovers."
+          },
+          "notifications": {
+            "title": "In-app & email alerts",
+            "description": "Receive real-time notification badges alongside configurable email and security alerts."
+          }
+        }
+      },
+      "account": {
+        "title": "Account, Privacy & Preferences",
+        "subtitle": "Tailor visibility, appearance, and personal data handling from Settings.",
+        "items": {
+          "profile": {
+            "title": "Profile customization",
+            "description": "Update your display name, unique username, bio, avatar, and cover banner."
+          },
+          "privacy": {
+            "title": "Granular visibility",
+            "description": "Choose Everyone, Contacts, or Nobody for online status, last seen, photo, bio, and invites."
+          },
+          "themes": {
+            "title": "Themes & 4 languages",
+            "description": "Switch between Light, Dark, or System themes and English, Hindi, French, or German."
+          },
+          "export": {
+            "title": "Data export & deletion",
+            "description": "Export your account archive in JSON or HTML format, or schedule deletion with a 30-day grace period."
+          }
+        }
+      },
+      "sessions": {
+        "title": "Session & Device Management",
+        "subtitle": "Stay signed in across devices while keeping full visibility and revocation control.",
+        "items": {
+          "limit": {
+            "title": "Multiple active devices",
+            "description": "Use SAMVOX across multiple browsers and devices simultaneously."
+          },
+          "metadata": {
+            "title": "Device & browser details",
+            "description": "Inspect device name, browser, operating system, and recent activity in Security Settings."
+          },
+          "revoke": {
+            "title": "Remote revocation",
+            "description": "Revoke individual sessions or log out all other devices in one action."
+          },
+          "alerts": {
+            "title": "Login & device alerts",
+            "description": "Enable notifications for new sign-ins and unfamiliar device activity."
+          }
+        }
+      }
+    },
+    "mediaOverview": {
+      "eyebrow": "Media & Attachments",
+      "title": "Share voice, images, documents, and video",
+      "subtitle": "Express yourself in 1-to-1 and group conversations with built-in media support.",
+      "items": {
+        "images": {
+          "title": "Images & Avatars",
+          "description": "Share photos in chat and customize your profile avatar and cover banner."
+        },
+        "voice": {
+          "title": "Voice Notes & Audio",
+          "description": "Record and send voice messages directly from the conversation composer."
+        },
+        "documents": {
+          "title": "Documents & Files",
+          "description": "Attach PDFs, office documents, text files, and archives cleanly."
+        },
+        "videos": {
+          "title": "Video Clips",
+          "description": "Send and preview video clips inside your direct and group threads."
+        }
+      }
+    }
+  },
+  "securityPage": {
+    "meta": {
+      "title": "Security Center",
+      "description": "Transparent overview of how SAMVOX protects user accounts, active sessions, and application requests."
+    },
+    "breadcrumb": "Security Center",
+    "hero": {
+      "eyebrow": "Security Center",
+      "title": "Security deserves more than a promise.",
+      "subtitle": "An honest, transparent look at how SAMVOX protects user accounts, active sessions, and application requests—without exaggerated claims.",
+      "primaryAction": "Visit Help Center",
+      "secondaryAction": "Read Privacy Policy"
+    },
+    "diagram": {
+      "title": "Verified Request & Session Protection Flow",
+      "step1": "Origin validation & HTTP security headers",
+      "step2": "Session-bound anti-CSRF verification",
+      "step3": "Short-lived access token verification",
+      "step4": "Device session & rotating token check",
+      "caption": "High-level overview of SAMVOX request protection layers."
+    },
+    "overview": {
+      "eyebrow": "Security Philosophy",
+      "title": "Defense in depth, documented plainly",
+      "description": "We treat security as an ongoing engineering practice rather than a marketing slogan. Rather than making absolute guarantees, SAMVOX layers standard cryptographic hashing, token rotation, CSRF binding, and rate limiting across authentication, sessions, and API endpoints."
+    },
+    "auth": {
+      "title": "Account Authentication",
+      "items": {
+        "passwords": {
+          "title": "Password hashing & length rules",
+          "description": "Passwords (8–16 characters) are protected using strong one-way cryptographic hashing before storage."
+        },
+        "lockout": {
+          "title": "Brute-force lockout",
+          "description": "Repeated failed sign-in attempts automatically trigger temporary account lockouts to deter brute-force attacks."
+        },
+        "otp": {
+          "title": "Time-limited verification OTPs",
+          "description": "Verification codes for email confirmation and password resets expire quickly and enforce strict attempt and resend limits."
+        },
+        "twoFactor": {
+          "title": "Optional email two-factor verification",
+          "description": "Users can enable email-based two-factor verification in Security Settings alongside mandatory security alert emails."
+        }
+      }
+    },
+    "sessions": {
+      "title": "Session & Token Security",
+      "items": {
+        "tokens": {
+          "title": "Short-lived access tokens",
+          "description": "Short-lived access tokens are bound to SAMVOX and refreshed automatically while your session remains valid."
+        },
+        "rotation": {
+          "title": "Refresh token rotation & hashing",
+          "description": "Rotating refresh tokens detect token reuse and are stored only in hashed form."
+        },
+        "limits": {
+          "title": "Bounded active sessions",
+          "description": "Accounts support multiple concurrent sessions (up to 10 devices), and revoked sessions are periodically purged."
+        },
+        "revocation": {
+          "title": "Individual & bulk revocation",
+          "description": "Users can revoke any specific device session or log out all other devices immediately, triggering real-time socket disconnect."
+        }
+      }
+    },
+    "application": {
+      "title": "Application & Request Controls",
+      "items": {
+        "csrf": {
+          "title": "Session-bound CSRF protection",
+          "description": "State-changing requests validate an expiring signed anti-CSRF token bound to your active session."
+        },
+        "origin": {
+          "title": "Strict Origin & CORS validation",
+          "description": "Cross-origin requests are checked against authorized client origins alongside strict HTTP security headers."
+        },
+        "rateLimit": {
+          "title": "Automated rate limiting",
+          "description": "Adaptive rate limits protect sign-in, verification codes, password resets, messaging, and uploads from automated abuse."
+        },
+        "headers": {
+          "title": "Input validation & error hygiene",
+          "description": "Request payloads are validated by schema middleware and checked against strict size limits."
+        }
+      }
+    },
+    "data": {
+      "title": "Data Protection & Storage",
+      "items": {
+        "storage": {
+          "title": "Isolated data & session storage",
+          "description": "User, conversation, and session records are stored in access-controlled database and caching layers."
+        },
+        "media": {
+          "title": "Managed media storage",
+          "description": "Uploaded avatars, voice notes, images, and files are stored through managed cloud media infrastructure."
+        },
+        "exports": {
+          "title": "Rate-limited data exports",
+          "description": "Data export requests in JSON or HTML format are rate-limited and remain available for a temporary download window."
+        },
+        "deletion": {
+          "title": "30-day deletion grace period",
+          "description": "Deleting an account revokes all active sessions immediately and schedules permanent removal after a 30-day restoration window."
+        }
+      }
+    },
+    "encryptionNote": {
+      "title": "Encryption & Message Scope",
+      "description": "SAMVOX protects traffic in transit over HTTPS/TLS when deployed and enforces strict server-side access controls, but does not currently implement end-to-end encryption (E2EE). Messages are stored on the server to support multi-device history and data export."
+    }
+  },
+  "helpPage": {
+    "meta": {
+      "title": "Help Center",
+      "description": "Search SAMVOX guides for account setup, messaging, groups, media sharing, active sessions, privacy, and troubleshooting."
+    },
+    "breadcrumb": "Help Center",
+    "hero": {
+      "eyebrow": "Help Center",
+      "title": "How can we help you today?",
+      "subtitle": "Search step-by-step guides and troubleshooting tips for every part of SAMVOX."
+    },
+    "searchPlaceholder": "Search articles (e.g., password, group, session, upload)...",
+    "clearSearch": "Clear search",
+    "allCategories": "All Categories",
+    "resultsCount_one": "{{count}} article found",
+    "resultsCount_other": "{{count}} articles found",
+    "resetFilters": "Reset filters",
+    "noResultsTitle": "No matching articles found",
+    "noResultsDesc": "Try a different keyword or clear the category filter to browse all guides.",
+    "readArticle": "Read guide",
+    "stepsHeading": "Step-by-step instructions",
+    "relatedArticles": "Related guides",
+    "backToHelp": "Back to Help Center",
+    "stillNeedHelp": "Explore all SAMVOX features →",
+    "articleNotFoundTitle": "Article not found",
+    "articleNotFoundDesc": "The help guide you requested could not be found.",
+    "cta": {
+      "title": "Want to learn more about SAMVOX?",
+      "description": "Explore our complete capabilities or review how accounts and sessions are protected.",
+      "primary": "Explore Features",
+      "secondary": "Security Center"
+    },
+    "categories": {
+      "gettingStarted": {
+        "title": "Getting Started",
+        "description": "Account creation, sign-in, profile setup, and first chats."
+      },
+      "accountLogin": {
+        "title": "Account & Login",
+        "description": "Password resets, login troubleshooting, and session expiry."
+      },
+      "messaging": {
+        "title": "Messaging",
+        "description": "Sending messages, delivery/read ticks, and managing chats."
+      },
+      "groups": {
+        "title": "Groups",
+        "description": "Creating groups, managing members, and admin permissions."
+      },
+      "media": {
+        "title": "Media & Attachments",
+        "description": "Images, voice notes, documents, formats, and upload limits."
+      },
+      "devices": {
+        "title": "Devices & Sessions",
+        "description": "Viewing signed-in devices and revoking remote sessions."
+      },
+      "privacySecurity": {
+        "title": "Privacy & Security",
+        "description": "Visibility controls, blocking contacts, and account safety."
+      },
+      "troubleshooting": {
+        "title": "Troubleshooting",
+        "description": "Connection issues, missing updates, and loading problems."
+      }
+    },
+    "articles": {
+      "create-account": {
+        "title": "Creating a SAMVOX account",
+        "summary": "Register with your email address and verify your account with a 6-digit code.",
+        "steps": [
+          "Open the Get Started (Register) page from the top navigation bar.",
+          "Enter your full name, unique username (3–30 characters), email address, and a password (8–16 characters including letters, numbers, and a special character).",
+          "Submit the form to receive a 6-digit email verification code.",
+          "Enter the verification code promptly before it expires to activate your account."
+        ],
+        "note": "If you do not see the email, wait briefly before requesting a new verification code."
+      },
+      "sign-in": {
+        "title": "Signing in to SAMVOX",
+        "summary": "Access your workspace using your email/username and password.",
+        "steps": [
+          "Select Sign In from the navigation bar.",
+          "Enter your registered email address or username and password.",
+          "If two-factor verification is enabled on your account, enter the 6-digit verification code sent to your email."
+        ],
+        "note": "If your account is within a 30-day deletion grace period, signing back in restores it."
+      },
+      "complete-profile": {
+        "title": "Completing your profile",
+        "summary": "Add a display name, bio, profile photo, and cover banner.",
+        "steps": [
+          "Open your Profile page from the workspace navigation menu.",
+          "Update your display name, username, or bio and click Save Changes.",
+          "Upload a profile avatar (up to 5 MB) or cover banner (up to 8 MB) in JPEG, PNG, WebP, or GIF format."
+        ]
+      },
+      "start-conversation": {
+        "title": "Starting a conversation",
+        "summary": "Find another user and open a direct 1-to-1 chat.",
+        "steps": [
+          "Open the Chat workspace and select New Direct Message in the sidebar.",
+          "Search for the user by name or username.",
+          "Select the user to open or create the direct conversation and send your first message."
+        ]
+      },
+      "reset-password": {
+        "title": "Resetting a forgotten password",
+        "summary": "Recover account access using an email reset code.",
+        "steps": [
+          "On the Sign In page, select Forgot Password.",
+          "Enter your registered email address and submit the request.",
+          "Enter the 6-digit reset code sent to your email and choose a new 8–16 character password."
+        ],
+        "note": "Password reset requests are rate-limited to protect your account from automated abuse."
+      },
+      "resolve-login": {
+        "title": "Resolving login problems",
+        "summary": "What to check if your credentials are rejected or your account is locked.",
+        "steps": [
+          "Confirm your username or email spelling and ensure Caps Lock is off.",
+          "If you entered an incorrect password multiple times, wait for the temporary security lockout to clear automatically.",
+          "Use Forgot Password if you are unsure of your current password."
+        ]
+      },
+      "session-expiration": {
+        "title": "Understanding session expiration",
+        "summary": "Why you may be asked to sign in again after inactivity or revocation.",
+        "steps": [
+          "SAMVOX uses short-lived access tokens paired with rotating refresh tokens to keep sessions secure.",
+          "If your refresh token expires or is revoked from another device, your browser clears the local session and redirects to Sign In.",
+          "Sign in again to establish a new active session."
+        ]
+      },
+      "send-messages": {
+        "title": "Sending, editing, and reacting to messages",
+        "summary": "Use text formatting, replies, edits, and emoji reactions in chats.",
+        "steps": [
+          "Select a conversation and type your message (up to 5,000 characters) in the composer.",
+          "Press Send (or Enter if Enter-to-Send is enabled in Chat Settings).",
+          "Hover or open message actions to reply, edit, add an emoji reaction, or delete."
+        ]
+      },
+      "message-statuses": {
+        "title": "Understanding delivery and read statuses",
+        "summary": "What pending, sent, delivered, and read indicators mean.",
+        "steps": [
+          "Pending (clock) indicates the message is currently being transmitted.",
+          "Sent (single check) means the SAMVOX server has received and stored the message.",
+          "Delivered (double check) means the message reached the recipient's active session.",
+          "Read (highlighted double check) means the recipient viewed the message with read receipts enabled."
+        ],
+        "note": "If either participant disables Read Receipts in Privacy Settings, read indicators are not shown."
+      },
+      "manage-conversations": {
+        "title": "Pinning, muting, and archiving chats",
+        "summary": "Keep important conversations organized in your sidebar.",
+        "steps": [
+          "Open a conversation's options menu from the chat list or header.",
+          "Pin up to 5 important conversations to keep them at the top of your list.",
+          "Mute notifications or archive inactive chats without deleting message history."
+        ]
+      },
+      "create-group": {
+        "title": "Creating a group conversation",
+        "summary": "Bring up to 256 people together in a shared chat.",
+        "steps": [
+          "In the Chat sidebar, select New Group.",
+          "Enter a group name (3–100 characters) and an optional description.",
+          "Select initial members and confirm creation."
+        ]
+      },
+      "manage-group-members": {
+        "title": "Adding, removing, and promoting group members",
+        "summary": "Manage group participants and admin roles.",
+        "steps": [
+          "Open the group header and select Group Info.",
+          "In the Members tab, owners and admins can add new participants or remove existing ones.",
+          "Group owners can promote up to 10 members to Admin or demote admins."
+        ]
+      },
+      "group-settings": {
+        "title": "Configuring group permissions",
+        "summary": "Control who can send messages and edit group details.",
+        "steps": [
+          "Open Group Info and switch to the Settings tab (available to group admins/owners).",
+          "Toggle 'Only Admins Can Send Messages' for announcement-style groups.",
+          "Toggle 'Only Admins Can Edit Group Info' to lock the group name, icon, and description."
+        ]
+      },
+      "share-media-files": {
+        "title": "Uploading images, voice notes, and files",
+        "summary": "Share attachments in 1-to-1 and group chats.",
+        "steps": [
+          "Click the attachment icon in the message composer to select images, videos, or documents (up to 10 files at once).",
+          "Use the microphone control to record and send a voice note.",
+          "Review the file preview and send."
+        ]
+      },
+      "supported-formats": {
+        "title": "Supported file formats and size limits",
+        "summary": "Exact file types and megabyte limits enforced by SAMVOX.",
+        "steps": [
+          "Images: JPEG, PNG, WebP, GIF up to 10 MB (Avatars: 5 MB, Covers: 8 MB).",
+          "Voice notes & audio: MP3, WAV, OGG, M4A up to 10 MB.",
+          "Documents: PDF, DOC, DOCX, PPT, PPTX, ZIP, TXT up to 25 MB.",
+          "Videos: MP4, WebM, MOV up to 50 MB."
+        ]
+      },
+      "upload-problems": {
+        "title": "Resolving media upload problems",
+        "summary": "Fix failed or rejected file attachments.",
+        "steps": [
+          "Verify the file format and size against the SAMVOX limits.",
+          "Ensure you are uploading no more than 10 files in a single batch.",
+          "Check your internet connection and wait briefly if you have uploaded many files in a short period."
+        ]
+      },
+      "manage-privacy": {
+        "title": "Managing privacy settings",
+        "summary": "Control who can view your presence, last seen, photo, and bio.",
+        "steps": [
+          "Open Settings → Privacy.",
+          "Set Online Status, Last Seen, Profile Photo, Bio, Group Invites, and Message Requests to Everyone, Contacts, or Nobody.",
+          "Toggle Read Receipts or set a default Disappearing Messages timer (Off, 24h, 7d, 90d)."
+        ]
+      },
+      "block-users": {
+        "title": "Blocking and unblocking users",
+        "summary": "Prevent unwanted contact from specific users.",
+        "steps": [
+          "Open a user's contact drawer or profile and select Block User.",
+          "To manage or unblock users later, open the Blocked Users list in Settings."
+        ]
+      },
+      "account-protection": {
+        "title": "Protecting your SAMVOX account",
+        "summary": "Best practices using SAMVOX's built-in security controls.",
+        "steps": [
+          "Use a unique 8–16 character password with letters, numbers, and symbols.",
+          "Enable Two-Factor Verification and Login Alerts in Settings → Security.",
+          "Periodically review Connected Devices & Sessions and revoke devices you no longer use."
+        ]
+      },
+      "connection-problems": {
+        "title": "Fixing connection & loading issues",
+        "summary": "What to do when SAMVOX shows offline, reconnecting, or fails to load.",
+        "steps": [
+          "Check your local internet or Wi-Fi connection and wait for automatic reconnection if the offline banner appears.",
+          "If a Maintenance Mode notice appears, wait briefly until the maintenance window concludes.",
+          "Refresh the browser tab or clear site cache if stale assets prevent loading."
+        ]
+      },
+      "messages-not-appearing": {
+        "title": "Troubleshooting missing or delayed messages",
+        "summary": "Steps to resolve sync delays in a conversation.",
+        "steps": [
+          "Confirm you are online and not viewing an archived or muted filter.",
+          "Reload the page to re-establish the Socket.IO connection and fetch the latest history.",
+          "Ensure you have not blocked the sender and that group messaging is not restricted to admins."
+        ]
+      },
+      "manage-sessions": {
+        "title": "Managing active devices & sessions",
+        "summary": "Inspect signed-in browsers and revoke any device remotely.",
+        "steps": [
+          "Open Settings → Security → Connected Devices & Sessions.",
+          "Review the device name, browser, OS, and 'This Device' badge for up to 10 active sessions.",
+          "Click Revoke next to an unrecognized device, or choose Log Out Other Devices to end all other sessions immediately."
+        ],
+        "note": "Revoking a session disconnects that device's real-time socket immediately."
+      }
+    }
+  },
+  "privacyPage": {
+    "meta": {
+      "title": "Privacy Policy",
+      "description": "How SAMVOX collects, stores, processes, and protects account, message, session, and media data."
+    },
+    "breadcrumb": "Privacy Policy",
+    "eyebrow": "Data & Privacy",
+    "title": "Understanding how your information is handled.",
+    "subtitle": "A transparent overview of the data SAMVOX processes to operate your messaging workspace.",
+    "lastUpdated": "2026-12-04",
+    "sections": {
+      "intro": {
+        "title": "Introduction and Scope",
+        "body": "This Privacy Policy explains how SAMVOX collects, uses, stores, and protects information when you visit our public website or use the SAMVOX messaging application."
+      },
+      "accountData": {
+        "title": "Account and Profile Information",
+        "body": "When you register, we store your display name, unique username, email address, securely hashed password, optional bio, avatar, cover image, and user preferences (theme, language, privacy, notifications, and chat settings)."
+      },
+      "messages": {
+        "title": "Messages and Communication Information",
+        "body": "Direct messages, group messages, replies, emoji reactions, edit/deletion flags, and delivery/read states are stored on SAMVOX servers to provide conversation history and multi-device synchronization. SAMVOX does not currently use end-to-end encryption."
+      },
+      "deviceSession": {
+        "title": "Device and Session Information",
+        "body": "To support multi-device login (up to 10 active sessions) and security alerts, SAMVOX records device identifiers, device names, browser and OS details, IP addresses, approximate location metadata, and hashed session tokens."
+      },
+      "media": {
+        "title": "Media and Uploaded Files",
+        "body": "Images, voice notes, audio, documents, and videos you upload are processed by the SAMVOX media service and stored via managed cloud media storage."
+      },
+      "cookies": {
+        "title": "Cookies and Authentication Technologies",
+        "body": "SAMVOX uses essential security cookies for CSRF protection and authentication, along with browser localStorage and sessionStorage for theme, language, and device preferences. No third-party advertising trackers are integrated."
+      },
+      "usage": {
+        "title": "How Information Is Used",
+        "body": "Information is used strictly to authenticate your account, deliver real-time messages and notifications, enforce rate limits and abuse protections, and provide requested features such as data export."
+      },
+      "providers": {
+        "title": "Data Storage and Infrastructure Providers",
+        "body": "SAMVOX relies on managed database, caching, cloud media storage, and email delivery providers to store account data, deliver notifications, and operate core messaging features."
+      },
+      "retention": {
+        "title": "Data Retention and Deletion",
+        "body": "You may export your data in JSON or HTML format (available for a temporary download window) or schedule account deletion in Settings. Account deletion triggers a 30-day grace period during which signing in restores the account; after 30 days, permanent removal applies. Inactive sessions and read notifications are also cleaned up periodically."
+      },
+      "security": {
+        "title": "Security Practices and Limitations",
+        "body": "We protect accounts with strong one-way password hashing, short-lived access tokens, rotating refresh tokens, CSRF validation, and rate limiting. However, no online system can guarantee absolute security, and messages are accessible to the server while stored."
+      },
+      "rights": {
+        "title": "User Privacy Rights",
+        "body": "You can inspect and update your profile, adjust visibility settings (Online Status, Last Seen, Photo, Bio), block users, revoke active sessions, export your data archive, or delete your account directly within SAMVOX."
+      },
+      "children": {
+        "title": "Children's Privacy",
+        "body": "SAMVOX is not directed to children under the minimum age required by applicable law in your jurisdiction. Do not register an account if you do not meet applicable age requirements."
+      },
+      "updates": {
+        "title": "Policy Updates",
+        "body": "We may update this Privacy Policy as SAMVOX evolves. Material changes will be reflected by updating the Last Updated date above."
+      }
+    },
+    "highlights": {
+      "storage": {
+        "label": "Data Storage",
+        "value": "Access-controlled server & cloud media storage"
+      },
+      "tracking": {
+        "label": "Trackers",
+        "value": "Zero third-party advertising trackers"
+      },
+      "control": {
+        "label": "Your Control",
+        "value": "JSON/HTML export & 30-day deletion grace"
+      }
+    },
+    "crossLink": "Read Terms of Service"
+  },
+  "termsPage": {
+    "meta": {
+      "title": "Terms of Service",
+      "description": "Rules and conditions governing the use of the SAMVOX communication platform."
+    },
+    "breadcrumb": "Terms of Service",
+    "eyebrow": "Rules & Terms",
+    "title": "The terms that guide your use of SAMVOX.",
+    "subtitle": "Clear conditions for creating an account, communicating responsibly, and using SAMVOX services.",
+    "lastUpdated": "2026-12-04",
+    "sections": {
+      "acceptance": {
+        "title": "Acceptance of Terms",
+        "body": "By accessing or using SAMVOX, you agree to be bound by these Terms of Service and applicable acceptable-use rules."
+      },
+      "eligibility": {
+        "title": "Eligibility Requirements",
+        "body": "You must be legally permitted to use online communication services in your jurisdiction and provide accurate registration details."
+      },
+      "account": {
+        "title": "Account Registration and Security",
+        "body": "You are responsible for safeguarding your password, verification codes, and active device sessions. Notify us promptly if you suspect unauthorized access."
+      },
+      "acceptableUse": {
+        "title": "Acceptable Use and Prohibited Activities",
+        "body": "You agree not to use SAMVOX for harassment, spam, impersonation, automated scraping, bypassing rate limits, or distributing unlawful or malicious content."
+      },
+      "content": {
+        "title": "User-Generated Content and Media",
+        "body": "You retain ownership of messages and media you share, and grant SAMVOX the limited technical license needed to transmit, store, and display that content to your chosen recipients."
+      },
+      "intellectualProperty": {
+        "title": "Intellectual Property Rights",
+        "body": "The SAMVOX name, logo, interface design, and software components remain the property of their respective owners."
+      },
+      "termination": {
+        "title": "Account Suspension and Termination",
+        "body": "You may delete your account anytime in Settings. SAMVOX may restrict or suspend accounts that violate these Terms or threaten platform stability."
+      },
+      "availability": {
+        "title": "Service Availability and Limitations",
+        "body": "SAMVOX may enter maintenance mode or experience temporary interruptions. Features, upload limits, and session caps may be adjusted to protect service reliability."
+      },
+      "disclaimers": {
+        "title": "Disclaimer of Warranties",
+        "body": "SAMVOX is provided on an 'as is' and 'as available' basis without warranties of uninterrupted availability or fitness for a particular purpose."
+      },
+      "liability": {
+        "title": "Limitation of Liability",
+        "body": "To the fullest extent permitted by applicable law, SAMVOX is not liable for indirect, incidental, or consequential damages arising from your use of the service."
+      },
+      "changes": {
+        "title": "Changes to the Service and Terms",
+        "body": "We may update these Terms periodically. Continued use of SAMVOX after updates constitutes acceptance of the revised Terms."
+      },
+      "privacyReference": {
+        "title": "Data Handling and Privacy",
+        "body": "How SAMVOX collects, stores, retains, and lets you export or delete your personal data is governed by our"
+      }
+    },
+    "highlights": {
+      "ownership": {
+        "label": "Your Content",
+        "value": "You retain ownership of messages & media"
+      },
+      "conduct": {
+        "label": "Acceptable Use",
+        "value": "No spam, harassment, or rate-limit abuse"
+      },
+      "service": {
+        "label": "Service Availability",
+        "value": "Provided as-is with maintenance windows"
+      }
+    },
+    "crossLink": "Read Privacy Policy"
   }
 }
