@@ -4,9 +4,15 @@
  */
 
 const ROUTES = Object.freeze({
-  // Public Storefront
+  // Public Storefront & Information Architecture
   HOME: "/",
   LANDING: "/",
+  FEATURES: "/features",
+  SECURITY: "/security",
+  HELP: "/help",
+  HELP_ARTICLE: "/help/:slug",
+  PRIVACY: "/privacy",
+  TERMS: "/terms",
 
   // Public Auth Routes
   AUTH: {
@@ -42,6 +48,7 @@ const ROUTES = Object.freeze({
 const ROUTE_BUILDERS = Object.freeze({
   chatRoom: (chatId) => `/chat/${chatId}`,
   settingsTab: (tabName) => `/settings/${tabName}`,
+  helpArticle: (slug) => `/help/${slug}`,
 });
 
 // ================= EXPORTS =================

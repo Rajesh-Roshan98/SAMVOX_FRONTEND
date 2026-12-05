@@ -1,5 +1,7 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ShieldCheck, Sliders, FileText } from "lucide-react";
+import { ShieldCheck, Sliders, FileText, ArrowRight } from "lucide-react";
+import { ROUTES } from "@/constants/routes";
 import Reveal from "@/features/landing/components/Reveal";
 
 const TRUST_CATEGORIES = [
@@ -20,7 +22,7 @@ function TrustSection() {
       id="trust"
       className="py-20 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-2xl mx-auto mb-14 space-y-3">
           <div className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)]">
             {t("landing.trust.eyebrow")}
@@ -31,6 +33,15 @@ function TrustSection() {
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
             {t("landing.trust.subtitle")}
           </p>
+          <div className="pt-1">
+            <Link
+              to={ROUTES.SECURITY}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+            >
+              <span>{t("landing.trust.exploreSecurity")}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">

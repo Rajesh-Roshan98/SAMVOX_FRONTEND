@@ -1,5 +1,7 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MessageSquare, Users, Mic, SlidersHorizontal } from "lucide-react";
+import { MessageSquare, Users, Mic, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { ROUTES } from "@/constants/routes";
 import Reveal from "@/features/landing/components/Reveal";
 
 const CAPABILITY_ITEMS = [
@@ -21,7 +23,7 @@ function CapabilityPillars() {
       id="capabilities"
       className="py-20 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl mb-14 space-y-3">
           <div className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)]">
             {t("landing.capabilities.eyebrow")}
@@ -32,6 +34,15 @@ function CapabilityPillars() {
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
             {t("landing.capabilities.subtitle")}
           </p>
+          <div className="pt-1">
+            <Link
+              to={ROUTES.FEATURES}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+            >
+              <span>{t("landing.capabilities.exploreAll")}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">

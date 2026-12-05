@@ -14,7 +14,7 @@ function ProductPreview() {
   return (
     <div
       id="overview"
-      className="relative w-full max-w-5xl mx-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-lg overflow-hidden text-[var(--text-primary)]"
+      className="relative w-full max-w-5xl 2xl:max-w-6xl mx-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-lg overflow-hidden text-[var(--text-primary)]"
     >
       {/* Window Chrome */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">

@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { ArrowDown, Sparkles } from "lucide-react";
+import usePageMeta from "@/hooks/usePageMeta";
+import { ROUTES } from "@/constants/routes";
 
 import landingHeroShowcaseImg from "@/assets/images/landing-hero-showcase.jpg";
 import ProductPreview from "@/features/landing/components/ProductPreview";
 import CapabilityPillars from "@/features/landing/components/CapabilityPillars";
 import DeviceContinuitySection from "@/features/landing/components/DeviceContinuitySection";
 import TrustSection from "@/features/landing/components/TrustSection";
-import FAQSection from "@/features/landing/components/FAQSection";
 import Reveal from "@/features/landing/components/Reveal";
 
 /**
@@ -17,10 +18,16 @@ import Reveal from "@/features/landing/components/Reveal";
 function LandingPage() {
   const { t } = useTranslation();
 
+  usePageMeta({
+    title: "SAMVOX — Where Conversations Connect",
+    description: t("landing.heroSubtitle"),
+    path: ROUTES.LANDING,
+  });
+
   return (
     <div id="top" className="w-full">
       {/* 1. HERO SECTION (Visual Product Storytelling) */}
-      <section className="pt-10 sm:pt-16 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section className="pt-10 sm:pt-16 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl 2xl:max-w-[1440px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left: Headline & Exploration */}
           <Reveal className="lg:col-span-6 text-center lg:text-left space-y-5">
@@ -29,7 +36,7 @@ function LandingPage() {
               <span>{t("landing.hero.eyebrow")}</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.08]">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.08] break-words">
               {t("landing.heroTitle")}
             </h1>
 
@@ -44,13 +51,6 @@ function LandingPage() {
               >
                 <span>{t("landing.nav.features")}</span>
                 <ArrowDown className="w-4 h-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href="#overview"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-              >
-                <span>{t("landing.nav.howItWorks")}</span>
               </a>
             </div>
           </Reveal>
@@ -67,7 +67,7 @@ function LandingPage() {
                 <img
                   src={landingHeroShowcaseImg}
                   alt={t("landing.preview.badge")}
-                  className="w-full h-auto rounded-xl object-cover select-none"
+                  className="w-full aspect-[16/10] rounded-xl object-cover select-none"
                 />
               </div>
             </div>
@@ -88,9 +88,6 @@ function LandingPage() {
 
       {/* 5. PRIVACY & SECURITY */}
       <TrustSection />
-
-      {/* 6. FREQUENTLY ASKED QUESTIONS */}
-      <FAQSection />
     </div>
   );
 }

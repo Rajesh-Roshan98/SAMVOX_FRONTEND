@@ -34,6 +34,12 @@ import ProtectedRoute from "./ProtectedRoute";
 // 4. Lazy-Loaded Pages
 // ==========================================
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
+const FeaturesPage = lazy(() => import("@/pages/FeaturesPage"));
+const SecurityPage = lazy(() => import("@/pages/SecurityPage"));
+const HelpCenterPage = lazy(() => import("@/pages/HelpCenterPage"));
+const HelpArticlePage = lazy(() => import("@/pages/HelpArticlePage"));
+const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("@/pages/TermsOfServicePage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 const VerifyEmailPage = lazy(() => import("@/pages/VerifyEmailPage"));
@@ -87,7 +93,7 @@ function RootErrorFallback() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[var(--bg-app)]">
+    <div className="min-h-dvh flex flex-col items-center justify-center p-6 bg-[var(--bg-app)]">
       <div className="max-w-md w-full">
         <ErrorState
           error={error?._isParsedApiError ? error : null}
@@ -120,6 +126,30 @@ const router = createBrowserRouter([
         path: ROUTES.LANDING,
         element: withSuspense(LandingPage),
       },
+      {
+        path: ROUTES.FEATURES,
+        element: withSuspense(FeaturesPage),
+      },
+      {
+        path: ROUTES.SECURITY,
+        element: withSuspense(SecurityPage),
+      },
+      {
+        path: ROUTES.HELP,
+        element: withSuspense(HelpCenterPage),
+      },
+      {
+        path: ROUTES.HELP_ARTICLE,
+        element: withSuspense(HelpArticlePage),
+      },
+      {
+        path: ROUTES.PRIVACY,
+        element: withSuspense(PrivacyPolicyPage),
+      },
+      {
+        path: ROUTES.TERMS,
+        element: withSuspense(TermsOfServicePage),
+      },
     ],
   },
 
@@ -145,15 +175,25 @@ const router = createBrowserRouter([
             path: ROUTES.AUTH.VERIFY_EMAIL,
             element: withSuspense(VerifyEmailPage),
           },
-          {
-            path: ROUTES.AUTH.FORGOT_PASSWORD,
-            element: withSuspense(ForgotPasswordPage),
-          },
-          {
-            path: ROUTES.AUTH.RESET_PASSWORD,
-            element: withSuspense(ResetPasswordPage),
-          },
         ],
+      },
+    ],
+  },
+
+  // ----------------------------------------------------
+  // 2B. ACCOUNT RECOVERY (Accessible whether logged in or out)
+  // ----------------------------------------------------
+  {
+    element: <AuthLayout />,
+    errorElement: <RootErrorFallback />,
+    children: [
+      {
+        path: ROUTES.AUTH.FORGOT_PASSWORD,
+        element: withSuspense(ForgotPasswordPage),
+      },
+      {
+        path: ROUTES.AUTH.RESET_PASSWORD,
+        element: withSuspense(ResetPasswordPage),
       },
     ],
   },

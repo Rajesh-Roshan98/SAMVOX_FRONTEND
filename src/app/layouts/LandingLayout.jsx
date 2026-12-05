@@ -1,33 +1,65 @@
 import { useState, useEffect } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ROUTES } from "@/constants/routes";
 import { APP_CONFIG } from "@/constants/appConstants";
 import { authStore } from "@/features/auth/store/authStore";
+import { useTheme } from "@/hooks/useTheme";
+import { LANGUAGE_METADATA, SUPPORTED_UI_LANGUAGES } from "@/i18n";
 import Logo from "@/components/common/Logo";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, Moon, Sun, X, Globe } from "lucide-react";
 
-const NAV_LINKS = [
-  { key: "features", href: "#capabilities" },
-  { key: "howItWorks", href: "#overview" },
-  { key: "multiDevice", href: "#continuity" },
-  { key: "security", href: "#trust" },
-  { key: "faq", href: "#faq" },
+const PRIMARY_NAV_LINKS = [
+  { key: "features", to: ROUTES.FEATURES },
+  { key: "security", to: ROUTES.SECURITY },
+  { key: "help", to: ROUTES.HELP },
+];
+
+const FOOTER_GROUPS = [
+  {
+    key: "product",
+    links: [
+      { key: "features", to: ROUTES.FEATURES },
+      { key: "security", to: ROUTES.SECURITY },
+    ],
+  },
+  {
+    key: "resources",
+    links: [{ key: "help", to: ROUTES.HELP }],
+  },
+  {
+    key: "legal",
+    links: [
+      { key: "privacy", to: ROUTES.PRIVACY },
+      { key: "terms", to: ROUTES.TERMS },
+    ],
+  },
 ];
 
 /**
  * LandingLayout
- * Shared public storefront layout with responsive accessible header, mobile menu, and structured footer.
+ * Streamlined public layout for SAMVOX's 6-route public architecture.
  */
 export function LandingLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const isAuthenticated = authStore((state) => state.isAuthenticated);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Scroll to top on route navigation when no hash fragment is present
+  useEffect(() => {
+    if (!location.hash && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [location.pathname, location.hash]);
+
+  // Close mobile menu on Escape
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
         setIsMobileMenuOpen(false);
       }
     };
@@ -37,37 +69,70 @@ export function LandingLayout() {
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
+  const handleLanguageChange = (e) => {
+    i18n.changeLanguage(e.target.value);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
+    <div className="min-h-dvh flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
       {/* 1. PUBLIC NAVIGATION HEADER */}
       <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link
-            to={ROUTES.HOME}
-            onClick={closeMobileMenu}
-            className="focus-visible:rounded-lg focus-visible:outline-none"
-            aria-label={t("nav.homeAriaLabel")}
-          >
-            <Logo size="md" showSubtitle />
-          </Link>
+          <div className="flex items-center gap-8">
+            <Link
+              to={ROUTES.HOME}
+              onClick={closeMobileMenu}
+              className="focus-visible:rounded-lg focus-visible:outline-none"
+              aria-label={t("nav.homeAriaLabel")}
+            >
+              <Logo size="md" showSubtitle />
+            </Link>
 
-          <nav
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-secondary)]"
-            aria-label={t("landing.navAriaLabel")}
-          >
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.key}
-                href={item.href}
-                className="hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded px-1 py-0.5"
-              >
-                {t(`landing.nav.${item.key}`)}
-              </a>
-            ))}
-          </nav>
+            <nav
+              className="hidden md:flex items-center gap-2"
+              aria-label={t("landing.navAriaLabel")}
+            >
+              {PRIMARY_NAV_LINKS.map((item) => {
+                const isActive =
+                  location.pathname === item.to ||
+                  (item.to === ROUTES.HELP && location.pathname.startsWith("/help/"));
+                return (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                      isActive
+                        ? "bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                    }`}
+                  >
+                    {t(`publicNav.items.${item.key}.label`)}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex items-center gap-3">
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                resolvedTheme === "dark"
+                  ? t("publicNav.switchToLight")
+                  : t("publicNav.switchToDark")
+              }
+              className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+            >
+              {resolvedTheme === "dark" ? (
+                <Sun className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2.5">
               {isAuthenticated ? (
                 <Link
                   to={ROUTES.CHAT.BASE}
@@ -117,15 +182,15 @@ export function LandingLayout() {
             aria-label={t("landing.navAriaLabel")}
             className="md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 space-y-2"
           >
-            {NAV_LINKS.map((item) => (
-              <a
+            {PRIMARY_NAV_LINKS.map((item) => (
+              <Link
                 key={item.key}
-                href={item.href}
+                to={item.to}
                 onClick={closeMobileMenu}
-                className="block px-3 py-2 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors"
+                className="flex items-center min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors"
               >
-                {t(`landing.nav.${item.key}`)}
-              </a>
+                {t(`publicNav.items.${item.key}.label`)}
+              </Link>
             ))}
 
             <div className="pt-3 mt-2 border-t border-[var(--border-subtle)] flex flex-col gap-2">
@@ -169,55 +234,54 @@ export function LandingLayout() {
 
       {/* 3. PUBLIC FOOTER */}
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
-            <div className="space-y-3">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
+            <div className="lg:col-span-2 space-y-4">
               <Logo size="sm" showSubtitle />
               <p className="text-sm text-[var(--text-muted)] max-w-xs leading-relaxed">
                 {t("landing.footer.summary")}
               </p>
+
+              {/* Language Switcher */}
+              <div className="inline-flex items-center gap-2 pt-1">
+                <Globe className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+                <label htmlFor="footer-language-select" className="sr-only">
+                  {t("publicNav.languageLabel")}
+                </label>
+                <select
+                  id="footer-language-select"
+                  value={i18n.resolvedLanguage || i18n.language || "en"}
+                  onChange={handleLanguageChange}
+                  className="h-8 px-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-app)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                >
+                  {SUPPORTED_UI_LANGUAGES.map((code) => (
+                    <option key={code} value={code}>
+                      {LANGUAGE_METADATA[code]?.nativeLabel || code.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                {t("landing.footer.product")}
-              </h3>
-              <ul className="space-y-1.5 text-sm">
-                <li>
-                  <a href="#capabilities" className="hover:text-[var(--text-primary)] transition-colors">
-                    {t("landing.nav.features")}
-                  </a>
-                </li>
-                <li>
-                  <a href="#overview" className="hover:text-[var(--text-primary)] transition-colors">
-                    {t("landing.nav.howItWorks")}
-                  </a>
-                </li>
-                <li>
-                  <a href="#continuity" className="hover:text-[var(--text-primary)] transition-colors">
-                    {t("landing.nav.multiDevice")}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                {t("landing.footer.resources")}
-              </h3>
-              <ul className="space-y-1.5 text-sm">
-                <li>
-                  <a href="#trust" className="hover:text-[var(--text-primary)] transition-colors">
-                    {t("landing.nav.security")}
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="hover:text-[var(--text-primary)] transition-colors">
-                    {t("landing.nav.faq")}
-                  </a>
-                </li>
-              </ul>
-            </div>
+            {FOOTER_GROUPS.map((group) => (
+              <div key={group.key} className="space-y-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                  {t(`publicNav.footerGroups.${group.key}`)}
+                </h3>
+                <ul className="space-y-2 text-sm">
+                  {group.links.map((link) => (
+                    <li key={link.key}>
+                      <Link
+                        to={link.to}
+                        className="hover:text-[var(--text-primary)] transition-colors"
+                      >
+                        {t(`publicNav.footerLinks.${link.key}`)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
