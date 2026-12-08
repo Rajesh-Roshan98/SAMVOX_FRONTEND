@@ -224,7 +224,7 @@ export function MessageBubble({
                     ) : (
                       <a
                         key={idx}
-                        href={att.url}
+                        href={/^(https?:|blob:)/i.test(att.url || "") ? att.url : "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={cn(
@@ -278,7 +278,7 @@ export function MessageBubble({
               message.mediaUrl &&
               (!message.attachments || message.attachments.length === 0) && (
                 <a
-                  href={message.mediaUrl}
+                  href={/^(https?:|blob:)/i.test(message.mediaUrl || "") ? message.mediaUrl : "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(

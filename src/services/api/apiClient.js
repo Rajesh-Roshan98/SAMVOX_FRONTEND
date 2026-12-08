@@ -16,23 +16,36 @@ import { logger } from "@/utils/logger";
  * Checks for __Host-XSRF-TOKEN (production) first, falling back to XSRF-TOKEN (development).
  * @returns {string|null}
  */
+let inMemoryCsrfToken = null;
+
+export function setCsrfToken(token) {
+  if (token && typeof token === "string") {
+    inMemoryCsrfToken = token;
+  }
+}
+
+export function clearCsrfToken() {
+  inMemoryCsrfToken = null;
+}
+
 export function getCsrfTokenFromCookie() {
-  if (typeof document === "undefined") return null;
+  if (typeof document !== "undefined" && document.cookie) {
+    const cookies = document.cookie.split("; ");
+    const prodCookiePrefix = "__Host-XSRF-TOKEN=";
+    const devCookiePrefix = "XSRF-TOKEN=";
 
-  const cookies = document.cookie ? document.cookie.split("; ") : [];
-  const prodCookiePrefix = "__Host-XSRF-TOKEN=";
-  const devCookiePrefix = "XSRF-TOKEN=";
-
-  for (const cookie of cookies) {
-    if (cookie.startsWith(prodCookiePrefix)) {
-      return decodeURIComponent(cookie.slice(prodCookiePrefix.length));
-    }
-    if (cookie.startsWith(devCookiePrefix)) {
-      return decodeURIComponent(cookie.slice(devCookiePrefix.length));
+    for (const cookie of cookies) {
+      if (cookie.startsWith(prodCookiePrefix)) {
+        return decodeURIComponent(cookie.slice(prodCookiePrefix.length));
+      }
+      if (cookie.startsWith(devCookiePrefix)) {
+        return decodeURIComponent(cookie.slice(devCookiePrefix.length));
+      }
     }
   }
 
-  return null;
+  // Cross-origin fallback (Vercel frontend -> Render backend) where document.cookie cannot read backend cookies
+  return inMemoryCsrfToken;
 }
 
 // Instantiate master Axios client
@@ -64,6 +77,7 @@ export async function bootstrapCsrf() {
     });
 
     const token = res.data?.data?.csrfToken || res.data?.csrfToken || getCsrfTokenFromCookie();
+    if (token) setCsrfToken(token);
     return token;
   } catch (error) {
     logger.error("Security", "Failed to bootstrap CSRF token", error);
@@ -91,15 +105,7 @@ apiClient.interceptors.request.use(
     if (config.method && mutatingMethods.includes(config.method.toLowerCase())) {
       let csrfToken = getCsrfTokenFromCookie();
 
-      // Never bootstrap a fresh guest CSRF token just to probe /auth/refresh-token on cold boot
-      if (!csrfToken && config.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN)) {
-        return Promise.reject({
-          response: { status: HTTP_STATUS.UNAUTHORIZED, data: { message: "No active session." } },
-          config,
-        });
-      }
-
-      // If missing on cold boot, attempt quick bootstrap
+      // If missing on cold boot (or cross-origin Vercel -> Render return), bootstrap CSRF token first
       if (!csrfToken) {
         csrfToken = await bootstrapCsrf();
       }
@@ -137,17 +143,21 @@ const STATUS_FALLBACK_MESSAGES = {
 // ==========================================
 apiClient.interceptors.response.use(
   (response) => {
-    // Automatically unpack the backend ApiResponse wrapper ({ success, statusCode, message, data })
-    if (
+    const payload =
       response.data &&
       typeof response.data === "object" &&
       "data" in response.data &&
       response.data.data !== null &&
       response.data.data !== undefined
-    ) {
-      return response.data.data;
+        ? response.data.data
+        : response.data;
+
+    // Capture rotated csrfToken from login, verifyEmail, and refresh responses across origins
+    if (payload && typeof payload === "object" && payload.csrfToken) {
+      setCsrfToken(payload.csrfToken);
     }
-    return response.data;
+
+    return payload;
   },
   async (error) => {
     const originalRequest = error.config;

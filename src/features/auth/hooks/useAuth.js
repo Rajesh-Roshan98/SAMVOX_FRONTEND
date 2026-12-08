@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import i18n from "@/i18n";
 import { authApi } from "../api/authApi";
 import { authStore } from "../store/authStore";
+import { clearCsrfToken } from "@/services/api/apiClient";
 import { socketClient } from "@/services/socket/socketClient";
 import { ROUTES } from "@/constants/routes";
 
@@ -148,8 +149,10 @@ export function useAuth() {
       // Proceed with client-side teardown even if network dispatch fails
     } finally {
       socketClient.disconnectSocket();
+      clearCsrfToken();
       clearAuth();
       queryClient.clear();
+      sessionStorage.clear();
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
       toast.info(i18n.t("auth.toasts.logoutSuccess"));
     }
@@ -160,8 +163,10 @@ export function useAuth() {
     mutationFn: (payload) => authApi.deleteAccount(payload),
     onSuccess: (data) => {
       socketClient.disconnectSocket();
+      clearCsrfToken();
       clearAuth();
       queryClient.clear();
+      sessionStorage.clear();
       toast.success(i18n.t("auth.toasts.accountDeleted"), {
         description:
           data?.message ||

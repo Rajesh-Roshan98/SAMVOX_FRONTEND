@@ -40,6 +40,7 @@ export function MediaViewer({
   }, [isOpen, onClose]);
 
   if (!isOpen || !src) return null;
+  const safeSrc = /^(https?:|blob:)/i.test(src) ? src : "#";
 
   return createPortal(
     <div
@@ -54,7 +55,7 @@ export function MediaViewer({
 
         <div className="flex items-center gap-2">
           <a
-            href={src}
+            href={safeSrc}
             download={fileName}
             target="_blank"
             rel="noreferrer"

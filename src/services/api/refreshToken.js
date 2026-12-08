@@ -8,7 +8,7 @@ import { API_BASE_URL, API_ENDPOINTS } from "@/constants/apiConstants";
 import { authStore } from "@/features/auth/store/authStore";
 import { queryClient } from "@/app/providers/QueryProvider";
 import { deviceStorage } from "@/services/storage/deviceStorage";
-import { getCsrfTokenFromCookie } from "@/services/api/apiClient";
+import { getCsrfTokenFromCookie, setCsrfToken, clearCsrfToken } from "@/services/api/apiClient";
 import { socketClient } from "@/services/socket/socketClient";
 import { logger } from "@/utils/logger";
 
@@ -63,15 +63,14 @@ export async function handleTokenRefresh(error, client) {
   originalRequest._retry = true;
   isRefreshing = true;
 
-  try {
+  const executeRefresh = async () => {
     const { refreshToken } = authStore.getState();
     const deviceId = deviceStorage.getOrCreateDeviceId();
 
     logger.debug("Auth", "Attempting silent token refresh via HttpOnly cookie...");
 
-    const csrfToken = getCsrfTokenFromCookie(); // 👈 Read active CSRF token
+    const csrfToken = getCsrfTokenFromCookie();
 
-    // Isolated raw Axios call to bypass client interceptor loops
     const response = await axios.post(
       `${API_BASE_URL}${API_ENDPOINTS.AUTH.REFRESH_TOKEN}`,
       {
@@ -84,13 +83,15 @@ export async function handleTokenRefresh(error, client) {
           "Content-Type": "application/json",
           "x-device-id": deviceId,
           "x-device-name": deviceStorage.getOrCreateDeviceName(),
-          ...(csrfToken && { "x-csrf-token": csrfToken }), // 👈 Attach CSRF header
+          ...(csrfToken && { "x-csrf-token": csrfToken }),
         },
       }
     );
 
-    // Backend responds with: { success: true, data: { accessToken, csrfToken, ... } }
     const refreshData = response.data?.data || response.data;
+    if (refreshData?.csrfToken) {
+      setCsrfToken(refreshData.csrfToken);
+    }
     const newAccessToken = refreshData.accessToken;
     const newRefreshToken = refreshData.refreshToken || null;
 
@@ -98,16 +99,22 @@ export async function handleTokenRefresh(error, client) {
       throw new Error("Malformed refresh payload: missing accessToken");
     }
 
-    // Update in-memory auth store with fresh tokens
     authStore.getState().setTokens(newAccessToken, newRefreshToken);
     if (refreshData.user) {
       authStore.getState().setUser(refreshData.user);
     }
 
-    // Sync rotated JWT directly into active WebSocket handshake
     socketClient.updateAuthToken(newAccessToken);
+    return newAccessToken;
+  };
 
-    // Attach new token to the original request and re-run queued requests
+  try {
+    // Cross-tab mutex prevents simultaneous refresh rotation across multiple open tabs
+    const newAccessToken =
+      typeof navigator !== "undefined" && navigator.locks?.request
+        ? await navigator.locks.request("samvox-token-refresh", executeRefresh)
+        : await executeRefresh();
+
     originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
     processQueue(null, newAccessToken);
 
@@ -125,12 +132,11 @@ export async function handleTokenRefresh(error, client) {
       });
     }
 
-    // Notify all queued callers of the failure
     processQueue(refreshError, null);
-
-    // Wipe store, purge cached queries, and clear session
+    clearCsrfToken();
     authStore.getState().logout();
     queryClient.clear();
+    if (typeof sessionStorage !== "undefined") sessionStorage.clear();
 
     return Promise.reject(refreshError);
   } finally {

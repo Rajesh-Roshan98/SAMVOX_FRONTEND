@@ -142,6 +142,6 @@ export const authStore = create(
         );
       },
     }),
-    { name: "SamvoxAuthStore" }
+    { name: "SamvoxAuthStore", enabled: !import.meta.env.PROD }
   )
 );

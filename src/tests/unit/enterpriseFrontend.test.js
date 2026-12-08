@@ -52,11 +52,20 @@ describe("1. i18n Locale Key Parity (en, hi, fr, de)", () => {
     const enMap = new Map(enLeaves);
     for (const [lang, localeObj] of Object.entries(locales)) {
       const langMap = new Map(collectLeafKeys(localeObj));
-      for (const [key] of enMap) {
+      for (const [key, enVal] of enMap) {
         expect(langMap.has(key), `Missing key "${key}" in ${lang}.json`).toBe(true);
         const val = langMap.get(key);
-        expect(typeof val, `Non-string key "${key}" in ${lang}.json`).toBe("string");
-        expect(val.trim().length, `Empty translation "${key}" in ${lang}.json`).toBeGreaterThan(0);
+        if (Array.isArray(enVal)) {
+          expect(Array.isArray(val), `Expected array for "${key}" in ${lang}.json`).toBe(true);
+          expect(val.length, `Array length mismatch for "${key}" in ${lang}.json`).toBe(enVal.length);
+          val.forEach((item, idx) => {
+            expect(typeof item, `Non-string item [${idx}] in "${key}" in ${lang}.json`).toBe("string");
+            expect(item.trim().length, `Empty item [${idx}] in "${key}" in ${lang}.json`).toBeGreaterThan(0);
+          });
+        } else {
+          expect(typeof val, `Non-string key "${key}" in ${lang}.json`).toBe("string");
+          expect(val.trim().length, `Empty translation "${key}" in ${lang}.json`).toBeGreaterThan(0);
+        }
       }
     }
   });
