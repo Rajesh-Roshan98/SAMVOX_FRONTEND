@@ -6,7 +6,7 @@ The web client application for the **SAMVOX** real-time communication platform. 
 
 > 💡 **Looking for the server platform?**  
 > - **Backend Repository:** [SAMVOX_BACKEND](https://github.com/Rajesh-Roshan98/SAMVOX_BACKEND)  
-> - **Live API URL:** `https://samvox-api.yourdomain.com` *(Deployment Coming Soon)*
+> - **Live App URL:** [https://samvox.vercel.app](https://samvox.vercel.app)
 
 ---
 
