@@ -49,6 +49,13 @@ export const authStore = create(
         const sessionId = rawSessionId ? rawSessionId.toString() : null;
 
         logger.debug("AuthStore", `Setting active session for user: ${user?.username || user?._id}`);
+        if (accessToken && user) {
+          try {
+            localStorage.setItem("samvox_has_session", "1");
+          } catch {
+            // Ignore storage errors in restricted environments
+          }
+        }
 
         set(
           {
@@ -132,6 +139,11 @@ export const authStore = create(
        */
       logout: () => {
         logger.info("AuthStore", "Clearing active authentication state.");
+        try {
+          localStorage.removeItem("samvox_has_session");
+        } catch {
+          // Ignore storage errors in restricted environments
+        }
         set(
           {
             ...initialState,

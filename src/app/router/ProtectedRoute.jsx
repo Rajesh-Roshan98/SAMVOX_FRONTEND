@@ -8,6 +8,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { authStore } from "@/features/auth/store/authStore";
 import { ROUTES } from "@/constants/routes";
 import { ErrorState } from "@/components/common/ErrorState";
+import samvoxLoaderSvg from "@/assets/animations/samvox-loader.svg";
 
 export function ProtectedRoute() {
   const location = useLocation();
@@ -21,7 +22,7 @@ export function ProtectedRoute() {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-white dark:bg-neutral-950">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900 dark:border-neutral-700 dark:border-t-white" />
+          <img src={samvoxLoaderSvg} alt="" className="h-10 w-10" aria-hidden="true" />
           <span className="text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
             Verifying session...
           </span>

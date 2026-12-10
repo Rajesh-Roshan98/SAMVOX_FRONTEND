@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User, Lock, ShieldCheck } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
@@ -12,6 +12,17 @@ import { PENDING_VERIFY_EMAIL_KEY } from "./VerifyEmailForm";
 export function LoginForm({ initialTwoFactorChallenge = null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const from = location.state?.from;
+    if (from?.pathname) {
+      sessionStorage.setItem(
+        "samvox_post_auth_redirect",
+        `${from.pathname}${from.search || ""}`
+      );
+    }
+  }, [location.state]);
   const {
     login,
     isLoggingIn,
@@ -23,6 +34,7 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
     password: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
   const [twoFactorChallenge, setTwoFactorChallenge] = useState(initialTwoFactorChallenge);
   const [twoFactorOtp, setTwoFactorOtp] = useState("");
 
@@ -41,6 +53,7 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (formError) setFormError("");
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: "" }));
     }
@@ -62,6 +75,7 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError("");
     if (!validate()) return;
 
     try {
@@ -77,6 +91,8 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
         handleGoToVerifyEmail();
       } else if (err?.code === "INVALID_CREDENTIALS" || err?.code === "ACCOUNT_LOCKED") {
         setFieldErrors({ identifier: err.message });
+      } else {
+        setFormError(err?.message || t("auth.login.genericError", "Unable to sign in. Please try again."));
       }
     }
   };
@@ -146,6 +162,15 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      {formError && (
+        <div
+          role="alert"
+          className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-500 font-medium"
+        >
+          {formError}
+        </div>
+      )}
+
       <Input
         label={t("auth.login.identifierLabel")}
         name="identifier"

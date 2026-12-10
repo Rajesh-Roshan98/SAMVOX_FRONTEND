@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next";
 import { ROUTES } from "@/constants/routes";
 import { APP_CONFIG } from "@/constants/appConstants";
 import { authStore } from "@/features/auth/store/authStore";
-import { useTheme } from "@/hooks/useTheme";
 import { LANGUAGE_METADATA, SUPPORTED_UI_LANGUAGES } from "@/i18n";
 import Logo from "@/components/common/Logo";
-import { ArrowRight, Menu, Moon, Sun, X, Globe } from "lucide-react";
+import { ArrowRight, Menu, X, Globe } from "lucide-react";
 
 const PRIMARY_NAV_LINKS = [
   { key: "features", to: ROUTES.FEATURES },
@@ -43,7 +42,6 @@ const FOOTER_GROUPS = [
 export function LandingLayout() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
-  const { resolvedTheme, toggleTheme } = useTheme();
   const isAuthenticated = authStore((state) => state.isAuthenticated);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -114,24 +112,6 @@ export function LandingLayout() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                resolvedTheme === "dark"
-                  ? t("publicNav.switchToLight")
-                  : t("publicNav.switchToDark")
-              }
-              className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-            >
-              {resolvedTheme === "dark" ? (
-                <Sun className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <Moon className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-
             <div className="hidden sm:flex items-center gap-2.5">
               {isAuthenticated ? (
                 <Link
@@ -256,7 +236,9 @@ export function LandingLayout() {
                 >
                   {SUPPORTED_UI_LANGUAGES.map((code) => (
                     <option key={code} value={code}>
-                      {LANGUAGE_METADATA[code]?.nativeLabel || code.toUpperCase()}
+                      {LANGUAGE_METADATA[code]?.nativeName ||
+                        LANGUAGE_METADATA[code]?.nativeLabel ||
+                        code.toUpperCase()}
                     </option>
                   ))}
                 </select>

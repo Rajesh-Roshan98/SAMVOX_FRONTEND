@@ -9,6 +9,7 @@ import { Button } from "@/components/common/Button";
 import { validators } from "@/utils/validators";
 import { formatCooldownTimer } from "@/utils/dateUtils";
 import { APP_CONSTANTS } from "@/constants/appConstants";
+import successCheckSvg from "@/assets/animations/success-check.svg";
 
 export const PENDING_VERIFY_EMAIL_KEY = "samvox_pending_verify_email";
 export const PENDING_VERIFY_COOLDOWN_KEY = "samvox_pending_verify_cooldown_until";
@@ -41,6 +42,7 @@ export function VerifyEmailForm() {
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [cooldown, setCooldown] = useState(getInitialRemainingSeconds);
   const [isOtpLocked, setIsOtpLocked] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const inputRefs = useRef([]);
 
@@ -156,6 +158,7 @@ export function VerifyEmailForm() {
       });
       sessionStorage.removeItem(PENDING_VERIFY_EMAIL_KEY);
       sessionStorage.removeItem(PENDING_VERIFY_COOLDOWN_KEY);
+      setIsVerified(true);
     } catch (err) {
       const errorCode = err?.code;
       if (errorCode === "OTP_EXPIRED") {
@@ -180,6 +183,20 @@ export function VerifyEmailForm() {
   };
 
   const otpValue = digits.join("");
+
+  if (isVerified) {
+    return (
+      <div className="flex flex-col items-center justify-center py-6 text-center space-y-3">
+        <img src={successCheckSvg} alt="" aria-hidden="true" className="h-14 w-14" />
+        <h3 className="text-base font-bold text-[var(--text-primary)]">
+          Email Verified
+        </h3>
+        <p className="text-xs text-[var(--text-muted)]">
+          Redirecting you to SAMVOX...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>

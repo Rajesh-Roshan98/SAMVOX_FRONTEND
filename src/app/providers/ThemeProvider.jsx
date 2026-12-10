@@ -9,10 +9,12 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { ThemeContext, THEMES, DEFAULT_THEME } from "./themeContext";
 import { localStorageService, STORAGE_KEYS } from "@/services/storage/localStorage";
+import { authStore } from "@/features/auth/store/authStore";
 
 const MEDIA_QUERY = "(prefers-color-scheme: dark)";
 
 export function ThemeProvider({ children }) {
+  const isAuthenticated = authStore((state) => state.isAuthenticated);
 
   const [theme, setThemeState] = useState(() => {
     return localStorageService.getItem(STORAGE_KEYS.THEME, DEFAULT_THEME);
@@ -32,13 +34,16 @@ export function ThemeProvider({ children }) {
     return () => mediaQueryList.removeEventListener("change", handleChange);
   }, []);
 
-  // Compute effective theme
+  // Compute effective theme (unauthenticated visitors always receive Light mode)
   const resolvedTheme = useMemo(() => {
+    if (!isAuthenticated) {
+      return THEMES.LIGHT;
+    }
     if (theme === THEMES.SYSTEM) {
       return systemIsDark ? THEMES.DARK : THEMES.LIGHT;
     }
     return theme === THEMES.DARK ? THEMES.DARK : THEMES.LIGHT;
-  }, [theme, systemIsDark]);
+  }, [isAuthenticated, theme, systemIsDark]);
 
   // Synchronize <html> classes and native form color-scheme for Tailwind CSS
   useEffect(() => {

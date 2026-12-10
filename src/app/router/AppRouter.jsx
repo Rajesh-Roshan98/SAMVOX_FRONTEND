@@ -5,10 +5,12 @@
  */
 
 import { lazy, Suspense, useEffect } from "react";
-import { createBrowserRouter, RouterProvider, useLocation, useNavigate, useRouteError } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation, useNavigate, useRouteError } from "react-router-dom";
 import { queryClient } from "@/app/providers/QueryProvider";
 import { ROUTES } from "@/constants/routes";
 import { logger } from "@/utils/logger";
+import { authStore } from "@/features/auth/store/authStore";
+import samvoxLoaderSvg from "@/assets/animations/samvox-loader.svg";
 
 // ==========================================
 // 1. Common UI Fallbacks
@@ -44,8 +46,9 @@ const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 const VerifyEmailPage = lazy(() => import("@/pages/VerifyEmailPage"));
 const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage"));
-const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
+const ChangePasswordPage = lazy(() => import("@/pages/ChangePasswordPage"));
 const ChatPage = lazy(() => import("@/pages/ChatPage"));
+const JoinGroupPage = lazy(() => import("@/pages/JoinGroupPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -55,6 +58,43 @@ const UnauthorizedPage = lazy(() => import("@/pages/UnauthorizedPage"));
  * RouteLoadingFallback
  * Lightweight theme-aware loading indicator using semantic design tokens.
  */
+function getHasSessionHint() {
+  try {
+    return localStorage.getItem("samvox_has_session") === "1";
+  } catch {
+    return false;
+  }
+}
+
+function HomeGate({ children }) {
+  const isAuthenticated = authStore((state) => state.isAuthenticated);
+  const isInitializing = authStore((state) => state.isInitializing);
+  const hasSessionHint = getHasSessionHint();
+
+  if (isInitializing && hasSessionHint) {
+    return (
+      <div
+        className="flex h-dvh w-full items-center justify-center bg-[var(--bg-canvas)]"
+        role="status"
+        aria-label="Syncing your messages"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <img src={samvoxLoaderSvg} alt="" className="h-12 w-12" aria-hidden="true" />
+          <span className="text-sm font-medium text-[var(--text-secondary)]">
+            Syncing your messages...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to={ROUTES.CHAT.BASE} replace />;
+  }
+
+  return children;
+}
+
 function RouteLoadingFallback() {
   return (
     <div
@@ -62,7 +102,7 @@ function RouteLoadingFallback() {
       role="status"
       aria-label="Loading page"
     >
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
+      <img src={samvoxLoaderSvg} alt="" className="h-10 w-10" aria-hidden="true" />
       <span className="text-xs text-[var(--text-muted)] font-mono">Loading...</span>
     </div>
   );
@@ -124,7 +164,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: ROUTES.LANDING,
-        element: withSuspense(LandingPage),
+        element: <HomeGate>{withSuspense(LandingPage)}</HomeGate>,
       },
       {
         path: ROUTES.FEATURES,
@@ -192,8 +232,8 @@ const router = createBrowserRouter([
         element: withSuspense(ForgotPasswordPage),
       },
       {
-        path: ROUTES.AUTH.RESET_PASSWORD,
-        element: withSuspense(ResetPasswordPage),
+        path: "/reset-password",
+        element: <Navigate to={ROUTES.AUTH.FORGOT_PASSWORD} replace />,
       },
     ],
   },
@@ -234,6 +274,14 @@ const router = createBrowserRouter([
           {
             path: ROUTES.SETTINGS.TAB,
             element: withSuspense(SettingsPage),
+          },
+          {
+            path: ROUTES.AUTH.CHANGE_PASSWORD,
+            element: withSuspense(ChangePasswordPage),
+          },
+          {
+            path: ROUTES.CHAT.JOIN_GROUP,
+            element: withSuspense(JoinGroupPage),
           },
         ],
       },

@@ -111,6 +111,19 @@ export const authApi = {
   },
 
   /**
+   * Updates password for the currently authenticated user.
+   * Matches backend authValidation.changePassword schema.
+   * @param {{ currentPassword: string, newPassword: string }} payload
+   * @returns {Promise<any>}
+   */
+  async changePassword({ currentPassword, newPassword }) {
+    return apiClient.post(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, {
+      currentPassword,
+      newPassword,
+    });
+  },
+
+  /**
    * Revokes current hardware session on MongoDB and invalidates server cookies.
    * Matches backend sessionValidation.logoutDeviceSchema.
    * @returns {Promise<any>}

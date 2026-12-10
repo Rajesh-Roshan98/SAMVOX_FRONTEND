@@ -4,7 +4,7 @@
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import i18n from "@/i18n";
 import { authApi } from "../api/authApi";
@@ -22,7 +22,24 @@ function getAuthErrorTitle(error, defaultTitle) {
 
 export function useAuth() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
+
+  const postAuthDestination = (() => {
+    const from = location.state?.from;
+    if (from?.pathname) {
+      return `${from.pathname}${from.search || ""}`;
+    }
+    const storedRedirect = sessionStorage.getItem("samvox_post_auth_redirect");
+    if (storedRedirect && storedRedirect.startsWith("/")) {
+      return storedRedirect;
+    }
+    return ROUTES.CHAT.BASE;
+  })();
+
+  const clearPostAuthRedirect = () => {
+    sessionStorage.removeItem("samvox_post_auth_redirect");
+  };
 
   const user = authStore((state) => state.user);
   const isAuthenticated = authStore((state) => state.isAuthenticated);
@@ -42,10 +59,11 @@ export function useAuth() {
       }
       // Backend returns ApiResponse: { user, tokens: { accessToken }, session }
       setAuth(data);
+      clearPostAuthRedirect();
       toast.success(i18n.t("auth.toasts.loginSuccess"), {
-        description: data.user?.username || data.user?.email,
+        description: data.user?.name || data.user?.username,
       });
-      navigate(ROUTES.CHAT.BASE, { replace: true });
+      navigate(postAuthDestination, { replace: true });
     },
     onError: (error) => {
       if (error?.code === "EMAIL_NOT_VERIFIED") {
@@ -104,16 +122,37 @@ export function useAuth() {
     },
   });
 
+  // 4B. CHANGE PASSWORD MUTATION (Authenticated user; backend revokes all sessions)
+  const changePasswordMutation = useMutation({
+    mutationFn: (payload) => authApi.changePassword(payload),
+    onSuccess: (data) => {
+      clearAuth();
+      clearCsrfToken();
+      socketClient.disconnect();
+      queryClient.clear();
+      toast.success(i18n.t("auth.changePassword.successTitle"), {
+        description: data?.message || i18n.t("auth.changePassword.successDesc"),
+      });
+      navigate(ROUTES.AUTH.LOGIN, { replace: true });
+    },
+    onError: (error) => {
+      toast.error(getAuthErrorTitle(error, i18n.t("auth.changePassword.failedTitle")), {
+        description: error.message,
+      });
+    },
+  });
+
   // 5. VERIFY EMAIL OTP MUTATION (Auto-logs into workspace immediately)
   const verifyEmailMutation = useMutation({
     mutationFn: (payload) => authApi.verifyOtp(payload),
     onSuccess: (data) => {
       if (data?.tokens?.accessToken && data?.user) {
         setAuth(data);
+        clearPostAuthRedirect();
         toast.success(i18n.t("auth.toasts.verifySuccess"), {
           description: data.user?.username || data.user?.email,
         });
-        navigate(ROUTES.CHAT.BASE, { replace: true });
+        navigate(postAuthDestination, { replace: true });
         return;
       }
       toast.success(i18n.t("auth.toasts.verifySuccess"));
@@ -207,10 +246,11 @@ export function useAuth() {
     mutationFn: (payload) => authApi.verifyTwoFactor(payload),
     onSuccess: (data) => {
       setAuth(data);
+      clearPostAuthRedirect();
       toast.success(i18n.t("auth.toasts.loginSuccess"), {
-        description: data.user?.username || data.user?.email,
+        description: data.user?.name || data.user?.username,
       });
-      navigate(ROUTES.CHAT.BASE, { replace: true });
+      navigate(postAuthDestination, { replace: true });
     },
     onError: (error) => {
       toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.verifyFailed")), {
@@ -224,10 +264,11 @@ export function useAuth() {
     mutationFn: (payload) => authApi.loginWithGoogle(payload),
     onSuccess: (data) => {
       setAuth(data);
+      clearPostAuthRedirect();
       toast.success(i18n.t("auth.toasts.loginSuccess"), {
-        description: data.user?.username || data.user?.email,
+        description: data.user?.name || data.user?.username,
       });
-      navigate(ROUTES.CHAT.BASE, { replace: true });
+      navigate(postAuthDestination, { replace: true });
     },
     onError: (error) => {
       toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.loginFailed")), {
@@ -240,10 +281,11 @@ export function useAuth() {
     mutationFn: (payload) => authApi.loginWithGithub(payload),
     onSuccess: (data) => {
       setAuth(data);
+      clearPostAuthRedirect();
       toast.success(i18n.t("auth.toasts.loginSuccess"), {
-        description: data.user?.username || data.user?.email,
+        description: data.user?.name || data.user?.username,
       });
-      navigate(ROUTES.CHAT.BASE, { replace: true });
+      navigate(postAuthDestination, { replace: true });
     },
     onError: (error) => {
       toast.error(getAuthErrorTitle(error, i18n.t("auth.toasts.loginFailed")), {
@@ -301,6 +343,8 @@ export function useAuth() {
     isSendingRecovery: forgotPasswordMutation.isPending,
     resetPassword: resetPasswordMutation.mutateAsync,
     isResettingPassword: resetPasswordMutation.isPending,
+    changePassword: changePasswordMutation.mutateAsync,
+    isChangingPassword: changePasswordMutation.isPending,
     verifyEmail: verifyEmailMutation.mutateAsync,
     isVerifyingEmail: verifyEmailMutation.isPending,
     resendOtp: resendOtpMutation.mutateAsync,
