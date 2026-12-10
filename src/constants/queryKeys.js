@@ -28,6 +28,7 @@ export const queryKeys = Object.freeze({
     all: () => ["users"],
     search: (query) => ["users", "search", query],
     recentContacts: (limit) => ["users", "recent-contacts", limit],
+    contacts: (limit) => ["users", "contacts", limit],
     suggestions: (limit) => ["users", "suggestions", limit],
     mutualGroups: (userId) => ["users", "mutual-groups", userId],
     presence: (userIds) => ["users", "presence", userIds],

@@ -11,6 +11,7 @@ import { deviceStorage } from "@/services/storage/deviceStorage";
 import { toast } from "sonner";
 import i18n from "@/i18n";
 import { logger } from "@/utils/logger";
+import { playSound } from "@/utils/soundManager";
 
 /**
  * Registers all standardized domain listeners on the active socket.
@@ -100,6 +101,10 @@ export function registerSocketHandlers(socket, queryClient) {
         targetId: targetChatId,
         messageId: incomingId,
       });
+      const isSoundEnabled =
+        queryClient.getQueryData(queryKeys.settings.all())?.notifications?.sound !== false;
+      const isGroup = Boolean(message.isGroupChat || message.targetModel === "Group");
+      playSound(isGroup ? "group" : "incoming", isSoundEnabled);
     }
 
     // A. Update Active Chat Infinite Message Timeline
@@ -314,6 +319,9 @@ export function registerSocketHandlers(socket, queryClient) {
   const notificationEvent = SOCKET_EVENTS.NOTIFICATION_NEW || "notification:new";
   socket.on(notificationEvent, (notification) => {
     if (!notification) return;
+    const isSoundEnabled =
+      queryClient.getQueryData(queryKeys.settings.all())?.notifications?.sound !== false;
+    playSound("notification", isSoundEnabled);
 
     // Prepend incoming notification into all cached list variants
     queryClient.setQueriesData(

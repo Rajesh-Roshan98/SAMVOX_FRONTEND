@@ -19,6 +19,8 @@ export const SOCKET_EVENTS = {
   MESSAGE_SEEN: "message:seen",
   TYPING_START: "typing:start",
   TYPING_STOP: "typing:stop",
+  JOIN_ACTIVE_CHATS: "chat:join_active",
+  LEAVE_ACTIVE_CHATS: "chat:leave_active",
   SESSION_REVOKED: "session:revoked",
   SOCKET_RATE_LIMITED: "socket:rate_limited",
   GROUP_UPDATED: "group:updated",

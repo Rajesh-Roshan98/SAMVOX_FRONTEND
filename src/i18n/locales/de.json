@@ -136,6 +136,20 @@
       "orContinueWith": "Oder fortfahren mit",
       "google": "Mit Google fortfahren",
       "github": "Mit GitHub fortfahren"
+    },
+    "changePassword": {
+      "title": "Passwort ändern",
+      "subtitle": "Aktualisiere dein Kontopasswort. Aus Sicherheitsgründen werden alle aktiven Gerätesitzungen abgemeldet.",
+      "currentLabel": "Aktuelles Passwort",
+      "currentRequired": "Aktuelles Passwort ist erforderlich.",
+      "newLabel": "Neues Passwort",
+      "confirmLabel": "Neues Passwort bestätigen",
+      "mustDiffer": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
+      "submit": "Passwort aktualisieren",
+      "backToSettings": "Zurück zu den Einstellungen",
+      "successTitle": "Passwort aktualisiert",
+      "successDesc": "Bitte melde dich mit deinem neuen Passwort erneut an.",
+      "failedTitle": "Passwortänderung fehlgeschlagen"
     }
   },
   "settings": {
@@ -201,7 +215,9 @@
       "disappearing7d": "7 Tage",
       "disappearing90d": "90 Tage",
       "blockedContacts": "Blockierte Kontakte",
-      "blockedContactsDesc": "Überprüfen und verwalten Sie blockierte Benutzer"
+      "blockedContactsDesc": "Überprüfen und verwalten Sie blockierte Benutzer",
+      "discoverableInSearch": "Über Namen & Teil-Benutzernamen auffindbar",
+      "discoverableInSearchDesc": "Wenn aus, können dich andere nur über deinen exakten @Benutzernamen oder deine E-Mail-Adresse finden."
     },
     "notifications": {
       "title": "Benachrichtigungen & Töne",
@@ -267,7 +283,9 @@
       "manageDevices": "Verbundene Geräte verwalten",
       "manageDevicesDesc": "Aktive Hardware-Sitzungen prüfen oder entfernte Geräte abmelden",
       "enableTwoFactorTitle": "Zwei-Faktor-Authentifizierung aktivieren",
-      "disableTwoFactorTitle": "Zwei-Faktor-Authentifizierung deaktivieren"
+      "disableTwoFactorTitle": "Zwei-Faktor-Authentifizierung deaktivieren",
+      "changePassword": "Passwort ändern",
+      "changePasswordDesc": "Aktuelles Kontopasswort aktualisieren"
     },
     "account": {
       "title": "Konto & Speicher",
@@ -514,6 +532,74 @@
       "memberRemoved": "Mitglied aus der Gruppe entfernt",
       "leftGroup": "Sie haben die Gruppe verlassen",
       "deletedGroup": "Gruppe gelöscht"
+    },
+    "members": "Mitglieder",
+    "join": {
+      "menuAction": "Per Einladung beitreten",
+      "modalTitle": "Gruppe per Einladung beitreten",
+      "inputLabel": "Einladungslink oder -code",
+      "inputPlaceholder": "Einladungslink oder 16-stelligen Code einfügen",
+      "codeRequired": "Bitte gib einen Einladungslink oder -code ein.",
+      "invalidCode": "Ungültiger oder abgelaufener Einladungslink.",
+      "previewButton": "Gruppe ansehen",
+      "loadingPreview": "Gruppeneinladung wird geladen...",
+      "unavailableTitle": "Einladung nicht verfügbar",
+      "approvalRequired": "Für den Beitritt ist eine Admin-Freigabe erforderlich.",
+      "expired": "Dieser Einladungslink ist abgelaufen.",
+      "maxUsesReached": "Dieser Einladungslink hat das Nutzungslimit erreicht.",
+      "openChat": "Gruppenchat öffnen",
+      "pending": "Beitrittsanfrage wartet auf Admin-Freigabe",
+      "requestButton": "Beitritt anfragen",
+      "joinButton": "Gruppe beitreten",
+      "revoked": "Dieser Einladungslink wurde widerrufen.",
+      "groupFull": "Diese Gruppe hat die maximale Mitgliederzahl erreicht.",
+      "instantJoinInfo": "Du trittst dieser Gruppe sofort bei.",
+      "previewLoaded": "Vorschau für {{name}} geladen",
+      "joinedAnnouncement": "Gruppe erfolgreich beigetreten"
+    },
+    "public": "Öffentlich",
+    "private": "Privat",
+    "invite": {
+      "title": "Gruppen-Einladungslink",
+      "subtitle": "Teile diesen Link oder Code zum Einladen. Zurücksetzen macht den alten Link sofort ungültig; Widerrufen lässt bestehende Mitglieder unberührt.",
+      "approvalBadge": "Für den Beitritt über diesen Link ist eine Admin-Freigabe erforderlich.",
+      "expiringSoonWarning": "Dieser Einladungslink läuft innerhalb von 24 Stunden ab.",
+      "nearlyExhaustedWarning": "Nur noch {{remaining}} Nutzung(en) übrig.",
+      "copyLink": "Link kopieren",
+      "copyCode": "Code kopieren",
+      "shareLink": "Teilen",
+      "copied": "{{label}} in die Zwischenablage kopiert",
+      "copyFailed": "Kopieren von {{label}} fehlgeschlagen",
+      "shared": "Einladungslink geteilt",
+      "generatedAnnouncement": "Gruppen-Einladungslink ist jetzt aktiv.",
+      "generateFailedAnnouncement": "Einladungslink konnte nicht erstellt werden.",
+      "revokedAnnouncement": "Gruppen-Einladungslink wurde widerrufen.",
+      "revokeFailedAnnouncement": "Einladungslink konnte nicht widerrufen werden.",
+      "expiresLabel": "Läuft ab",
+      "usageLabel": "Nutzung",
+      "createdAtLabel": "Erstellt",
+      "lastUsedLabel": "Zuletzt genutzt",
+      "createdByLabel": "Erstellt von",
+      "never": "Nie",
+      "notUsedYet": "Noch nie",
+      "resetLink": "Zurücksetzen",
+      "revokeLink": "Widerrufen",
+      "generateLink": "Link erstellen",
+      "revokedEmpty": "Der vorherige Einladungslink wurde widerrufen. Bestehende Mitglieder sind nicht betroffen.",
+      "noActiveEmpty": "Für diese Gruppe wurde noch kein aktiver Einladungslink erstellt.",
+      "confirmResetTitle": "Einladungslink zurücksetzen?",
+      "confirmResetDesc": "Beim Zurücksetzen wird ein neuer Link erstellt und der alte sofort ungültig.",
+      "confirmResetBtn": "Zurücksetzen",
+      "confirmRevokeTitle": "Einladungslink widerrufen?",
+      "confirmRevokeDesc": "Beim Widerrufen wird der Link sofort deaktiviert, ohne bestehende Mitglieder zu entfernen.",
+      "confirmRevokeBtn": "Widerrufen",
+      "status": {
+        "NO_INVITE": "Keine",
+        "ACTIVE": "Aktiv",
+        "EXPIRED": "Abgelaufen",
+        "EXHAUSTED": "Limit erreicht",
+        "REVOKED": "Widerrufen"
+      }
     }
   },
   "notifications": {
@@ -536,7 +622,12 @@
       "noResults": "Keine Benutzer gefunden",
       "promptTitle": "Personen auf SAMVOX finden",
       "promptDesc": "Suchen Sie nach Anzeigename oder @Benutzername, um eine Unterhaltung zu starten.",
-      "startChat": "Nachricht"
+      "startChat": "Nachricht",
+      "privatePlaceholder": "@Benutzername, exakte E-Mail oder Kontakte suchen...",
+      "savedContacts": "Gespeicherte Kontakte",
+      "recentChats": "Letzte Chats",
+      "privateEmptyTitle": "Privates Gespräch starten",
+      "privateEmptyDesc": "Gib oben einen exakten @Benutzernamen oder eine E-Mail-Adresse ein, um jemanden zu finden und zu speichern."
     },
     "blocked": {
       "title": "Blockierte Kontakte",
@@ -562,7 +653,9 @@
       "unblocked": "Benutzer entblockt",
       "unblockFailed": "Entblocken fehlgeschlagen",
       "reported": "Meldung eingereicht",
-      "reportFailed": "Meldung fehlgeschlagen"
+      "reportFailed": "Meldung fehlgeschlagen",
+      "contactAdded": "Kontakt gespeichert",
+      "contactRemoved": "Kontakt entfernt"
     }
   },
   "pages": {
@@ -1159,7 +1252,7 @@
         "summary": "Register with your email address and verify your account with a 6-digit code.",
         "steps": [
           "Open the Get Started (Register) page from the top navigation bar.",
-          "Enter your full name, unique username (3–30 characters), email address, and a password (8–16 characters including letters, numbers, and a special character).",
+          "Enter your full name, email address, and a password (8–16 characters including letters, numbers, and a special character).",
           "Submit the form to receive a 6-digit email verification code.",
           "Enter the verification code promptly before it expires to activate your account."
         ],

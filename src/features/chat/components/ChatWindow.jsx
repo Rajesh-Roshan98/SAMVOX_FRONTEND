@@ -7,7 +7,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { MessageSquare, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import emptyChatAnim from "@/assets/animations/empty-chat.svg";
 import { ChatHeader } from "./ChatHeader";
 import { MessageList } from "./MessageList";
 import { MessageInput } from "./MessageInput";
@@ -85,8 +86,8 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
   if (!chatId) {
     return (
       <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center bg-[var(--bg-app)]">
-        <div className="w-14 h-14 rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] flex items-center justify-center mb-4">
-          <MessageSquare className="w-7 h-7" />
+        <div className="w-24 h-24 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center mb-4 shadow-sm p-3">
+          <img src={emptyChatAnim} alt="" aria-hidden="true" className="w-full h-full object-contain" />
         </div>
         <h3 className="text-base font-bold text-[var(--text-primary)]">
           {t("chat.window.selectChat")}

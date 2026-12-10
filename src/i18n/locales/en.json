@@ -136,6 +136,20 @@
       "accountDeleted": "Account Scheduled for Deletion",
       "accountDeletedDesc": "Your account has been scheduled for deletion and can be restored within 30 days by signing back in.",
       "accountDeleteFailed": "Account Deletion Failed"
+    },
+    "changePassword": {
+      "title": "Change Password",
+      "subtitle": "Update your account password. All active device sessions will be signed out for security.",
+      "currentLabel": "Current Password",
+      "currentRequired": "Current password is required.",
+      "newLabel": "New Password",
+      "confirmLabel": "Confirm New Password",
+      "mustDiffer": "New password must be different from your current password.",
+      "submit": "Update Password",
+      "backToSettings": "Back to Settings",
+      "successTitle": "Password Updated",
+      "successDesc": "Please sign in again with your new password.",
+      "failedTitle": "Failed to Change Password"
     }
   },
   "settings": {
@@ -201,7 +215,9 @@
       "disappearing7d": "7 Days",
       "disappearing90d": "90 Days",
       "blockedContacts": "Blocked Contacts",
-      "blockedContactsDesc": "Review and manage users you have blocked"
+      "blockedContactsDesc": "Review and manage users you have blocked",
+      "discoverableInSearch": "Discoverable by Name & Partial Username",
+      "discoverableInSearchDesc": "When off, others can only find you using your exact @username or email address."
     },
     "notifications": {
       "title": "Notifications & Sounds",
@@ -267,7 +283,9 @@
         "never": "Never"
       },
       "manageDevices": "Manage Connected Devices",
-      "manageDevicesDesc": "Inspect active hardware sessions or revoke remote devices"
+      "manageDevicesDesc": "Inspect active hardware sessions or revoke remote devices",
+      "changePassword": "Change Password",
+      "changePasswordDesc": "Update your current account password"
     },
     "account": {
       "title": "Account & Storage",
@@ -514,6 +532,74 @@
       "memberRemoved": "Member removed from group",
       "leftGroup": "You left the group",
       "deletedGroup": "Group deleted"
+    },
+    "members": "members",
+    "join": {
+      "menuAction": "Join Group via Invite",
+      "modalTitle": "Join Group via Invite",
+      "inputLabel": "Invite Link or Code",
+      "inputPlaceholder": "Paste invite link or 16-character code",
+      "codeRequired": "Please enter an invite link or code.",
+      "invalidCode": "Invalid or expired invite link.",
+      "previewButton": "Preview Group",
+      "loadingPreview": "Loading group invite...",
+      "unavailableTitle": "Invite Unavailable",
+      "approvalRequired": "Admin approval is required to join.",
+      "expired": "This invite link has expired.",
+      "maxUsesReached": "This invite link has reached its usage limit.",
+      "openChat": "Open Group Chat",
+      "pending": "Join request pending admin approval",
+      "requestButton": "Request to Join",
+      "joinButton": "Join Group",
+      "revoked": "This invite link has been revoked.",
+      "groupFull": "This group has reached its maximum member capacity.",
+      "instantJoinInfo": "You will join this group immediately.",
+      "previewLoaded": "Loaded preview for {{name}}",
+      "joinedAnnouncement": "Successfully joined group"
+    },
+    "public": "Public",
+    "private": "Private",
+    "invite": {
+      "title": "Group Invite Link",
+      "subtitle": "Share this link or code to invite people. Resetting replaces the old link immediately; revoking disables it without affecting current members.",
+      "approvalBadge": "Admin approval is required for people joining via this link.",
+      "expiringSoonWarning": "This invite link is expiring within 24 hours.",
+      "nearlyExhaustedWarning": "Only {{remaining}} invite use(s) remaining.",
+      "copyLink": "Copy Link",
+      "copyCode": "Copy Code",
+      "shareLink": "Share",
+      "copied": "{{label}} copied to clipboard",
+      "copyFailed": "Failed to copy {{label}}",
+      "shared": "Invite link shared",
+      "generatedAnnouncement": "Group invite link is now active.",
+      "generateFailedAnnouncement": "Failed to generate invite link.",
+      "revokedAnnouncement": "Group invite link has been revoked.",
+      "revokeFailedAnnouncement": "Failed to revoke invite link.",
+      "expiresLabel": "Expires",
+      "usageLabel": "Usage",
+      "createdAtLabel": "Created",
+      "lastUsedLabel": "Last Used",
+      "createdByLabel": "Created by",
+      "never": "Never",
+      "notUsedYet": "Not yet",
+      "resetLink": "Reset Link",
+      "revokeLink": "Revoke Link",
+      "generateLink": "Generate Invite Link",
+      "revokedEmpty": "The previous invite link was revoked. Existing members are unaffected.",
+      "noActiveEmpty": "No active invite link has been generated for this group yet.",
+      "confirmResetTitle": "Reset Group Invite Link?",
+      "confirmResetDesc": "Resetting generates a brand-new invite link and immediately invalidates the old link. Existing members will not be affected.",
+      "confirmResetBtn": "Reset Link",
+      "confirmRevokeTitle": "Revoke Group Invite Link?",
+      "confirmRevokeDesc": "Revoking disables the current invite link immediately so nobody can join with it. Existing members will not be affected.",
+      "confirmRevokeBtn": "Revoke Link",
+      "status": {
+        "NO_INVITE": "No Invite",
+        "ACTIVE": "Active",
+        "EXPIRED": "Expired",
+        "EXHAUSTED": "Limit Reached",
+        "REVOKED": "Revoked"
+      }
     }
   },
   "notifications": {
@@ -536,7 +622,12 @@
       "noResults": "No users found",
       "promptTitle": "Find people on SAMVOX",
       "promptDesc": "Search by display name or @username to start a conversation.",
-      "startChat": "Message"
+      "startChat": "Message",
+      "privatePlaceholder": "Search @username, exact email, or contacts...",
+      "savedContacts": "Saved Contacts",
+      "recentChats": "Recent Chats",
+      "privateEmptyTitle": "Start a private conversation",
+      "privateEmptyDesc": "Enter an exact @username or email address above to find someone and save them to your contacts."
     },
     "blocked": {
       "title": "Blocked Contacts",
@@ -562,7 +653,9 @@
       "unblocked": "User Unblocked",
       "unblockFailed": "Unblock Failed",
       "reported": "Report Submitted",
-      "reportFailed": "Report Failed"
+      "reportFailed": "Report Failed",
+      "contactAdded": "Contact saved",
+      "contactRemoved": "Contact removed"
     }
   },
   "pages": {
@@ -1159,7 +1252,7 @@
         "summary": "Register with your email address and verify your account with a 6-digit code.",
         "steps": [
           "Open the Get Started (Register) page from the top navigation bar.",
-          "Enter your full name, unique username (3–30 characters), email address, and a password (8–16 characters including letters, numbers, and a special character).",
+          "Enter your full name, email address, and a password (8–16 characters including letters, numbers, and a special character).",
           "Submit the form to receive a 6-digit email verification code.",
           "Enter the verification code promptly before it expires to activate your account."
         ],

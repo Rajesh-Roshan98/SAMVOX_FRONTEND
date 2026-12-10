@@ -111,7 +111,7 @@ export function MessageList({
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto py-4 space-y-1 scroll-smooth"
+        className="flex-1 overflow-y-auto py-4 space-y-1 scroll-smooth samvox-chat-wallpaper"
       >
         {/* Top Upward Pagination Sentinel */}
         {hasNextPage && (

@@ -92,6 +92,8 @@ const API_ENDPOINTS = Object.freeze({
   USERS: {
     SEARCH: "/users/search",
     RECENT_CONTACTS: "/users/recent-contacts",
+    CONTACTS: "/users/contacts",
+    CONTACT: (userId) => `/users/${userId}/contact`,
     SUGGESTIONS: "/users/suggestions",
     PRESENCE: "/users/presence",
     BY_ID: (userId) => `/users/${userId}`,

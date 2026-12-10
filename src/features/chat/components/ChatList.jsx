@@ -6,7 +6,8 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MessageSquare, Archive, Search, CheckCheck, Users } from "lucide-react";
+import { Archive, Search, CheckCheck, Users } from "lucide-react";
+import emptyInboxImg from "@/assets/images/empty-inbox.svg";
 import { ChatItem } from "./ChatItem";
 import { ChatSkeleton } from "./ChatSkeleton";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -137,7 +138,7 @@ export function ChatList({ onOpenNewChat }) {
     return (
       <div className="p-6">
         <EmptyState
-          icon={<MessageSquare className="w-6 h-6" />}
+          icon={<img src={emptyInboxImg} alt="" aria-hidden="true" className="w-12 h-12 object-contain" />}
           title="No conversations yet"
           description="Start a direct conversation with someone on SAMVOX."
           action={

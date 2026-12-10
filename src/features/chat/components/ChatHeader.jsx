@@ -6,6 +6,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useSocket } from "@/hooks/useSocket";
+import connectingBridgeSvg from "@/assets/animations/connecting-bridge.svg";
 import { ArrowLeft, Info, Users, ShieldBan } from "lucide-react";
 import { Avatar } from "@/components/common/Avatar";
 import { OnlineStatus } from "@/components/common/OnlineStatus";
@@ -17,6 +19,7 @@ import { formatRelativeTime } from "@/utils/dateUtils";
 export function ChatHeader({ chat, onBack, onOpenInfo }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { isConnected } = useSocket();
   const chatId = getChatId(chat);
   const typingUsers = chatStore((state) => state.typingByChat[chatId]);
 
@@ -92,13 +95,27 @@ export function ChatHeader({ chat, onBack, onOpenInfo }) {
               )}
             </div>
             <p
-              className={`text-[11px] truncate ${
-                isTyping || isOnline
+              className={`text-[11px] truncate flex items-center gap-1.5 ${
+                !isConnected
+                  ? "text-amber-600 dark:text-amber-400 font-medium"
+                  : isTyping || isOnline
                   ? "text-[var(--brand-primary)] font-medium"
                   : "text-[var(--text-muted)]"
               }`}
             >
-              {subtitle}
+              {!isConnected ? (
+                <>
+                  <img
+                    src={connectingBridgeSvg}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-3.5 w-5 shrink-0"
+                  />
+                  <span>Reconnecting...</span>
+                </>
+              ) : (
+                subtitle
+              )}
             </p>
           </div>
         </button>

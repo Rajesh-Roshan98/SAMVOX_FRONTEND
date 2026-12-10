@@ -4,6 +4,7 @@
  */
 
 import { chatStore } from "../store/chatStore";
+import typingWaveAnim from "@/assets/animations/typing-wave.svg";
 
 export function TypingIndicator({ targetId, isGroupChat = false }) {
   const typingUsers = chatStore((state) => state.typingByChat[targetId]);
@@ -30,11 +31,12 @@ export function TypingIndicator({ targetId, isGroupChat = false }) {
       aria-live="polite"
     >
       <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl rounded-bl-xs bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-2xs">
-        <div className="flex items-center gap-1" aria-hidden="true">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-primary)] animate-bounce [animation-delay:-0.3s]" />
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-primary)] animate-bounce [animation-delay:-0.15s]" />
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-primary)] animate-bounce" />
-        </div>
+        <img
+          src={typingWaveAnim}
+          alt=""
+          aria-hidden="true"
+          className="h-4 w-7 object-contain"
+        />
         {isGroupChat && (
           <span className="text-[11px] font-medium text-[var(--text-muted)]">
             {label}

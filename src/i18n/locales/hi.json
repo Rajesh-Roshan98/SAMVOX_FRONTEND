@@ -136,6 +136,20 @@
       "orContinueWith": "या इसके साथ जारी रखें",
       "google": "Google के साथ जारी रखें",
       "github": "GitHub के साथ जारी रखें"
+    },
+    "changePassword": {
+      "title": "पासवर्ड बदलें",
+      "subtitle": "अपना अकाउंट पासवर्ड अपडेट करें। सुरक्षा के लिए सभी सक्रिय डिवाइस सत्र लॉग आउट हो जाएंगे।",
+      "currentLabel": "वर्तमान पासवर्ड",
+      "currentRequired": "वर्तमान पासवर्ड आवश्यक है।",
+      "newLabel": "नया पासवर्ड",
+      "confirmLabel": "नए पासवर्ड की पुष्टि करें",
+      "mustDiffer": "नया पासवर्ड आपके वर्तमान पासवर्ड से अलग होना चाहिए।",
+      "submit": "पासवर्ड अपडेट करें",
+      "backToSettings": "सेटिंग्स पर वापस जाएं",
+      "successTitle": "पासवर्ड अपडेट हो गया",
+      "successDesc": "कृपया अपने नए पासवर्ड से फिर से साइन इन करें।",
+      "failedTitle": "पासवर्ड बदलने में विफल"
     }
   },
   "settings": {
@@ -201,7 +215,9 @@
       "disappearing7d": "7 दिन",
       "disappearing90d": "90 दिन",
       "blockedContacts": "ब्लॉक किए गए संपर्क",
-      "blockedContactsDesc": "उन उपयोगकर्ताओं की समीक्षा करें और प्रबंधित करें जिन्हें आपने ब्लॉक किया है"
+      "blockedContactsDesc": "उन उपयोगकर्ताओं की समीक्षा करें और प्रबंधित करें जिन्हें आपने ब्लॉक किया है",
+      "discoverableInSearch": "नाम और आंशिक यूज़रनेम द्वारा खोजने योग्य",
+      "discoverableInSearchDesc": "बंद होने पर, अन्य लोग आपको केवल आपके सटीक @username या ईमेल पते से ही ढूँढ सकते हैं।"
     },
     "notifications": {
       "title": "सूचनाएं और ध्वनियाँ",
@@ -267,7 +283,9 @@
       "manageDevices": "जुड़े डिवाइस प्रबंधित करें",
       "manageDevicesDesc": "सक्रिय हार्डवेयर सत्रों की जांच करें या दूरस्थ डिवाइस हटाएं",
       "enableTwoFactorTitle": "दो-चरणीय प्रमाणीकरण सक्षम करें",
-      "disableTwoFactorTitle": "दो-चरणीय प्रमाणीकरण अक्षम करें"
+      "disableTwoFactorTitle": "दो-चरणीय प्रमाणीकरण अक्षम करें",
+      "changePassword": "पासवर्ड बदलें",
+      "changePasswordDesc": "अपना वर्तमान अकाउंट पासवर्ड अपडेट करें"
     },
     "account": {
       "title": "खाता और संग्रहण",
@@ -514,6 +532,74 @@
       "memberRemoved": "सदस्य को समूह से निकाला गया",
       "leftGroup": "आपने समूह छोड़ दिया",
       "deletedGroup": "समूह हटाया गया"
+    },
+    "members": "सदस्य",
+    "join": {
+      "menuAction": "आमंत्रण कोड से ग्रुप जुड़ें",
+      "modalTitle": "आमंत्रण से ग्रुप जुड़ें",
+      "inputLabel": "आमंत्रण लिंक या कोड",
+      "inputPlaceholder": "आमंत्रण लिंक या 16-अक्षरों का कोड पेस्ट करें",
+      "codeRequired": "कृपया आमंत्रण लिंक या कोड दर्ज करें।",
+      "invalidCode": "अमान्य या समाप्त आमंत्रण लिंक।",
+      "previewButton": "ग्रुप प्रीव्यू देखें",
+      "loadingPreview": "ग्रुप आमंत्रण लोड हो रहा है...",
+      "unavailableTitle": "आमंत्रण उपलब्ध नहीं है",
+      "approvalRequired": "जुड़ने के लिए एडमिन की स्वीकृति आवश्यक है।",
+      "expired": "यह आमंत्रण लिंक समाप्त हो गया है।",
+      "maxUsesReached": "यह आमंत्रण लिंक अपनी उपयोग सीमा तक पहुँच गया है।",
+      "openChat": "ग्रुप चैट खोलें",
+      "pending": "एडमिन स्वीकृति की प्रतीक्षा में",
+      "requestButton": "जुड़ने का अनुरोध भेजें",
+      "joinButton": "ग्रुप से जुड़ें",
+      "revoked": "यह आमंत्रण लिंक रद्द कर दिया गया है।",
+      "groupFull": "यह ग्रुप अपनी अधिकतम सदस्य सीमा तक पहुँच गया है।",
+      "instantJoinInfo": "आप तुरंत इस ग्रुप से जुड़ जाएंगे।",
+      "previewLoaded": "{{name}} का प्रीव्यू लोड हो गया",
+      "joinedAnnouncement": "ग्रुप से सफलतापूर्वक जुड़ गए"
+    },
+    "public": "पब्लिक",
+    "private": "प्राइवेट",
+    "invite": {
+      "title": "ग्रुप आमंत्रण लिंक",
+      "subtitle": "लोगों को आमंत्रित करने के लिए यह लिंक या कोड साझा करें। रीसेट करने पर पुराना लिंक तुरंत अमान्य हो जाता है; रद्द करने से मौजूदा सदस्यों पर असर नहीं पड़ता।",
+      "approvalBadge": "इस लिंक से जुड़ने के लिए एडमिन की स्वीकृति आवश्यक है।",
+      "expiringSoonWarning": "यह आमंत्रण लिंक 24 घंटों के भीतर समाप्त होने वाला है।",
+      "nearlyExhaustedWarning": "केवल {{remaining}} आमंत्रण उपयोग शेष हैं।",
+      "copyLink": "लिंक कॉपी करें",
+      "copyCode": "कोड कॉपी करें",
+      "shareLink": "शेयर करें",
+      "copied": "{{label}} क्लिपबोर्ड पर कॉपी हो गया",
+      "copyFailed": "{{label}} कॉपी करने में विफल",
+      "shared": "आमंत्रण लिंक साझा किया गया",
+      "generatedAnnouncement": "ग्रुप आमंत्रण लिंक अब सक्रिय है।",
+      "generateFailedAnnouncement": "आमंत्रण लिंक बनाने में विफल।",
+      "revokedAnnouncement": "ग्रुप आमंत्रण लिंक रद्द कर दिया गया है।",
+      "revokeFailedAnnouncement": "आमंत्रण लिंक रद्द करने में विफल।",
+      "expiresLabel": "समाप्ति",
+      "usageLabel": "उपयोग",
+      "createdAtLabel": "बनाया गया",
+      "lastUsedLabel": "अंतिम उपयोग",
+      "createdByLabel": "निर्माता",
+      "never": "कभी नहीं",
+      "notUsedYet": "अभी तक नहीं",
+      "resetLink": "लिंक रीसेट करें",
+      "revokeLink": "लिंक रद्द करें",
+      "generateLink": "आमंत्रण लिंक बनाएं",
+      "revokedEmpty": "पिछला आमंत्रण लिंक रद्द कर दिया गया था। मौजूदा सदस्य अप्रभावित हैं।",
+      "noActiveEmpty": "इस ग्रुप के लिए अभी तक कोई सक्रिय आमंत्रण लिंक नहीं बनाया गया है।",
+      "confirmResetTitle": "ग्रुप आमंत्रण लिंक रीसेट करें?",
+      "confirmResetDesc": "रीसेट करने से नया आमंत्रण लिंक बनता है और पुराना लिंक तुरंत अमान्य हो जाता है।",
+      "confirmResetBtn": "लिंक रीसेट करें",
+      "confirmRevokeTitle": "ग्रुप आमंत्रण लिंक रद्द करें?",
+      "confirmRevokeDesc": "रद्द करने से वर्तमान आमंत्रण लिंक तुरंत बंद हो जाता है। मौजूदा सदस्यों पर असर नहीं पड़ेगा।",
+      "confirmRevokeBtn": "लिंक रद्द करें",
+      "status": {
+        "NO_INVITE": "कोई लिंक नहीं",
+        "ACTIVE": "सक्रिय",
+        "EXPIRED": "समाप्त",
+        "EXHAUSTED": "सीमा पूर्ण",
+        "REVOKED": "रद्द"
+      }
     }
   },
   "notifications": {
@@ -536,7 +622,12 @@
       "noResults": "कोई उपयोगकर्ता नहीं मिला",
       "promptTitle": "SAMVOX पर लोगों को खोजें",
       "promptDesc": "बातचीत शुरू करने के लिए प्रदर्शन नाम या @username से खोजें।",
-      "startChat": "संदेश भेजें"
+      "startChat": "संदेश भेजें",
+      "privatePlaceholder": "@username, सटीक ईमेल या संपर्क खोजें...",
+      "savedContacts": "सहेजे गए संपर्क",
+      "recentChats": "हाल की चैट",
+      "privateEmptyTitle": "निजी बातचीत शुरू करें",
+      "privateEmptyDesc": "किसी को खोजने और संपर्क में सहेजने के लिए ऊपर सटीक @username या ईमेल पता दर्ज करें।"
     },
     "blocked": {
       "title": "ब्लॉक किए गए संपर्क",
@@ -562,7 +653,9 @@
       "unblocked": "उपयोगकर्ता अनब्लॉक किया गया",
       "unblockFailed": "अनब्लॉक करने में विफल",
       "reported": "रिपोर्ट सबमिट की गई",
-      "reportFailed": "रिपोर्ट विफल"
+      "reportFailed": "रिपोर्ट विफल",
+      "contactAdded": "संपर्क सहेजा गया",
+      "contactRemoved": "संपर्क हटाया गया"
     }
   },
   "pages": {
@@ -1159,7 +1252,7 @@
         "summary": "Register with your email address and verify your account with a 6-digit code.",
         "steps": [
           "Open the Get Started (Register) page from the top navigation bar.",
-          "Enter your full name, unique username (3–30 characters), email address, and a password (8–16 characters including letters, numbers, and a special character).",
+          "Enter your full name, email address, and a password (8–16 characters including letters, numbers, and a special character).",
           "Submit the form to receive a 6-digit email verification code.",
           "Enter the verification code promptly before it expires to activate your account."
         ],

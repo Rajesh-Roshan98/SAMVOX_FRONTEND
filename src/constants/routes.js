@@ -20,13 +20,14 @@ const ROUTES = Object.freeze({
     REGISTER: "/register",
     VERIFY_EMAIL: "/verify-email",
     FORGOT_PASSWORD: "/forgot-password",
-    RESET_PASSWORD: "/reset-password",
+    CHANGE_PASSWORD: "/change-password",
   },
 
   // Authenticated Application Shell
   CHAT: {
     BASE: "/chat",
     ROOM: "/chat/:chatId",
+    JOIN_GROUP: "/join/:inviteCode",
   },
   PROFILE: {
     BASE: "/profile",
@@ -47,6 +48,7 @@ const ROUTES = Object.freeze({
  */
 const ROUTE_BUILDERS = Object.freeze({
   chatRoom: (chatId) => `/chat/${chatId}`,
+  joinGroup: (inviteCode) => `/join/${inviteCode}`,
   settingsTab: (tabName) => `/settings/${tabName}`,
   helpArticle: (slug) => `/help/${slug}`,
 });

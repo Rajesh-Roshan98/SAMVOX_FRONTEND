@@ -12,12 +12,14 @@ import {
   MoreVertical,
   ShieldOff,
   Archive,
+  Link2,
 } from "lucide-react";
 import { ChatSearch } from "./ChatSearch";
 import { ChatList } from "./ChatList";
 import { UserSearchModal } from "@/features/user/components/UserSearchModal";
 import { BlockedUsersModal } from "@/features/user/components/BlockedUsersModal";
 import { CreateGroupModal } from "@/features/group/components/CreateGroupModal";
+import { JoinGroupModal } from "@/features/group/components/JoinGroupModal";
 import { Dropdown } from "@/components/common/Dropdown";
 import { useChats } from "../hooks/useChats";
 import { chatStore } from "../store/chatStore";
@@ -27,6 +29,7 @@ export function ChatSidebar({ onOpenCreateGroup }) {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
   const [isBlockedModalOpen, setIsBlockedModalOpen] = useState(false);
   const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
+  const [isJoinGroupOpen, setIsJoinGroupOpen] = useState(false);
 
   const { chats } = useChats();
   const setActiveFilter = chatStore((state) => state.setActiveFilter);
@@ -47,6 +50,11 @@ export function ChatSidebar({ onOpenCreateGroup }) {
   }, [chats]);
 
   const sidebarMenuItems = [
+    {
+      label: t("groups.join.menuAction", "Join Group via Invite"),
+      icon: <Link2 className="w-4 h-4" />,
+      onClick: () => setIsJoinGroupOpen(true),
+    },
     {
       label: t("chat.sidebar.filters.archived"),
       icon: <Archive className="w-4 h-4" />,
@@ -135,6 +143,11 @@ export function ChatSidebar({ onOpenCreateGroup }) {
       <CreateGroupModal
         isOpen={isCreateGroupOpen}
         onClose={() => setIsCreateGroupOpen(false)}
+      />
+
+      <JoinGroupModal
+        isOpen={isJoinGroupOpen}
+        onClose={() => setIsJoinGroupOpen(false)}
       />
     </>
   );

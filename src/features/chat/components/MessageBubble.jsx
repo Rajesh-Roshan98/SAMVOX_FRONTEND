@@ -17,6 +17,7 @@ import {
 import { Avatar } from "@/components/common/Avatar";
 import { SeenStatus } from "./SeenStatus";
 import { MessageActions } from "./MessageActions";
+import voiceWaveformSvg from "@/assets/animations/voice-waveform.svg";
 import {
   getMessageId,
   resolveMessageDeliveryState,
@@ -265,12 +266,20 @@ export function MessageBubble({
             {/* Voice / Audio Attachment */}
             {(message.type === "voice" || message.type === "audio") &&
               message.mediaUrl && (
-                <audio
-                  src={message.mediaUrl}
-                  controls
-                  preload="metadata"
-                  className="h-9 w-full max-w-[230px]"
-                />
+                <div className="flex items-center gap-2 max-w-[260px]">
+                  <img
+                    src={voiceWaveformSvg}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-6 w-8 shrink-0 opacity-80"
+                  />
+                  <audio
+                    src={message.mediaUrl}
+                    controls
+                    preload="metadata"
+                    className="h-9 w-full max-w-[220px]"
+                  />
+                </div>
               )}
 
             {/* Single Document Attachment */}

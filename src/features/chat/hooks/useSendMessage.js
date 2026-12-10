@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { messageApi } from "../api/messageApi";
 import { uploadApi } from "@/services/api/uploadApi";
 import { queryKeys } from "@/constants/queryKeys";
+import { playSound } from "@/utils/soundManager";
 import { authStore } from "@/features/auth/store/authStore";
 import { APP_CONSTANTS } from "@/constants/appConstants";
 
@@ -117,6 +118,9 @@ export function useSendMessage(
     },
 
     onMutate: async (variables) => {
+      const isSoundEnabled =
+        queryClient.getQueryData(queryKeys.settings.all())?.notifications?.sound !== false;
+      playSound("outgoing", isSoundEnabled);
       await queryClient.cancelQueries({ queryKey });
 
       const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -199,6 +203,9 @@ export function useSendMessage(
     },
 
     onError: (err, _, context) => {
+      const isSoundEnabled =
+        queryClient.getQueryData(queryKeys.settings.all())?.notifications?.sound !== false;
+      playSound("error", isSoundEnabled);
       queryClient.setQueryData(queryKey, (oldData) => {
         if (!oldData?.pages) return oldData;
         return {
