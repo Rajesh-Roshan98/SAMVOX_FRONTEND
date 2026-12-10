@@ -10,7 +10,7 @@ describe('Route & Configuration Architecture', () => {
     expect(ROUTES.AUTH.LOGIN).toBe('/login');
     expect(ROUTES.AUTH.REGISTER).toBe('/register');
     expect(ROUTES.AUTH.FORGOT_PASSWORD).toBe('/forgot-password');
-    expect(ROUTES.AUTH.RESET_PASSWORD).toBe('/reset-password');
+    expect(ROUTES.AUTH.CHANGE_PASSWORD).toBe('/change-password');
   });
 
   it('defines valid protected application routes', () => {
