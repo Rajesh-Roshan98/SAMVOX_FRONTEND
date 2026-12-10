@@ -118,14 +118,9 @@ export function ThemeSettings({ appearance = {}, onUpdate }) {
         </div>
 
         <div className="p-3.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] space-y-2">
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-primary)]">
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[var(--brand-primary)]" />
-              <span>{t("settings.appearance.language")}</span>
-            </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--brand-primary)]/15 text-[var(--brand-primary)] border border-[var(--brand-primary)]/30">
-              {t("common.comingSoon")}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+            <Globe className="w-4 h-4 text-[var(--brand-primary)]" />
+            <span>{t("settings.appearance.language")}</span>
           </div>
           <select
             value={activeLanguage}
@@ -133,15 +128,9 @@ export function ThemeSettings({ appearance = {}, onUpdate }) {
             className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]"
           >
             <option value="en">English (Default)</option>
-            <option value="hi" disabled>
-              हिन्दी (Hindi) — Coming Soon
-            </option>
-            <option value="fr" disabled>
-              Français (French) — Coming Soon
-            </option>
-            <option value="de" disabled>
-              Deutsch (German) — Coming Soon
-            </option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="fr">Français (French)</option>
+            <option value="de">Deutsch (German)</option>
           </select>
         </div>
       </div>

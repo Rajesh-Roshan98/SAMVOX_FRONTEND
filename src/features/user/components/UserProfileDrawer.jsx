@@ -5,10 +5,12 @@
  */
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   X,
   Users,
+  UserPlus,
+  UserMinus,
   Calendar,
   BellOff,
   Bell,
@@ -26,6 +28,8 @@ import { TextArea } from "@/components/common/TextArea";
 import { userApi } from "../api/userApi";
 import { useUserSearch } from "../hooks/useUserSearch";
 import { queryKeys } from "@/constants/queryKeys";
+import defaultCoverImg from "@/assets/images/default-cover.svg";
+import { authStore } from "@/features/auth/store/authStore";
 import { formatDate, formatRelativeTime } from "@/utils/dateUtils";
 
 const REPORT_REASONS = [
@@ -40,11 +44,52 @@ export function UserProfileDrawer({
   userId,
   isOpen,
   onClose,
-  isBlocked = false,
-  isMuted = false,
+  isBlocked: isBlockedProp = false,
+  isMuted: isMutedProp = false,
   onMessageClick,
 }) {
+  const queryClient = useQueryClient();
+  const currentUser = authStore((state) => state.user);
+  const setUser = authStore((state) => state.setUser);
   const [confirmAction, setConfirmAction] = useState(null); // "block" | "unblock" | null
+  const [optimisticMuted, setOptimisticMuted] = useState(null);
+
+  const isBlockedInStore = Array.isArray(currentUser?.blockedUsers)
+    ? currentUser.blockedUsers.some(
+        (entry) => (typeof entry === "string" ? entry : entry?.id || entry?._id) === userId
+      )
+    : false;
+  const isBlocked = Boolean(isBlockedProp || isBlockedInStore);
+
+  const isMutedInStore = Array.isArray(currentUser?.mutedUsers)
+    ? currentUser.mutedUsers.some(
+        (entry) => (typeof entry === "string" ? entry : entry?.id || entry?._id) === userId
+      )
+    : false;
+  const isMuted = optimisticMuted !== null ? optimisticMuted : Boolean(isMutedProp || isMutedInStore);
+
+  const handleMuteToggle = async () => {
+    const nextMuted = !isMuted;
+    setOptimisticMuted(nextMuted);
+    try {
+      if (nextMuted) {
+        await muteUser(userId);
+      } else {
+        await unmuteUser(userId);
+      }
+      if (currentUser && setUser) {
+        const existing = Array.isArray(currentUser.mutedUsers) ? currentUser.mutedUsers : [];
+        const updatedMuted = nextMuted
+          ? [...new Set([...existing, userId])]
+          : existing.filter((entry) => (typeof entry === "string" ? entry : entry?.id || entry?._id) !== userId);
+        setUser({ ...currentUser, mutedUsers: updatedMuted });
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
+    } catch {
+      setOptimisticMuted(null);
+    }
+  };
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState(REPORT_REASONS[0]);
   const [reportDetails, setReportDetails] = useState("");
@@ -56,6 +101,10 @@ export function UserProfileDrawer({
     isUnblocking,
     muteUser,
     unmuteUser,
+    addContact,
+    removeContact,
+    isAddingContact,
+    isRemovingContact,
     reportUser,
     isReporting,
   } = useUserSearch("", { enabled: false });
@@ -87,9 +136,36 @@ export function UserProfileDrawer({
     setConfirmAction(null);
     if (action === "block") {
       await blockUser(userId);
+      if (currentUser && setUser) {
+        const existing = Array.isArray(currentUser.blockedUsers) ? currentUser.blockedUsers : [];
+        const alreadyExists = existing.some(
+          (entry) => (typeof entry === "string" ? entry : entry?.id || entry?._id) === userId
+        );
+        if (!alreadyExists) {
+          setUser({
+            ...currentUser,
+            blockedUsers: [
+              ...existing,
+              profile
+                ? { id: userId, name: profile.name, username: profile.username, avatar: profile.avatar }
+                : userId,
+            ],
+          });
+        }
+      }
     } else if (action === "unblock") {
       await unblockUser(userId);
+      if (currentUser && setUser && Array.isArray(currentUser.blockedUsers)) {
+        setUser({
+          ...currentUser,
+          blockedUsers: currentUser.blockedUsers.filter(
+            (entry) => (typeof entry === "string" ? entry : entry?.id || entry?._id) !== userId
+          ),
+        });
+      }
     }
+    queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
+    queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
   };
 
   const handleSubmitReport = async (e) => {
@@ -150,13 +226,11 @@ export function UserProfileDrawer({
               {/* Cover & Avatar Header */}
               <div className="relative">
                 <div className="h-24 w-full rounded-xl overflow-hidden bg-gradient-to-r from-[var(--brand-primary)]/25 to-[var(--brand-primary)]/10 border border-[var(--border-subtle)]">
-                  {profile.coverImage && (
-                    <img
-                      src={profile.coverImage}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  )}
+                  <img
+                    src={profile.coverImage || defaultCoverImg}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
                 </div>
 
                 <div className="flex flex-col items-center -mt-10 text-center">
@@ -263,6 +337,28 @@ export function UserProfileDrawer({
 
               {/* Safety & Moderation Actions */}
               <div className="pt-2 border-t border-[var(--border-default)] space-y-2">
+                {!isBlocked && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full justify-start text-xs"
+                    disabled={isAddingContact || isRemovingContact}
+                    leftIcon={
+                      profile.isContact ? (
+                        <UserMinus className="w-4 h-4 text-[var(--text-muted)]" />
+                      ) : (
+                        <UserPlus className="w-4 h-4 text-[var(--brand-primary)]" />
+                      )
+                    }
+                    onClick={async () => {
+                      if (profile.isContact) await removeContact(userId);
+                      else await addContact(userId);
+                    }}
+                  >
+                    {profile.isContact ? "Remove Contact" : "Add to Contacts"}
+                  </Button>
+                )}
+
                 <Button
                   type="button"
                   variant="ghost"
@@ -274,7 +370,7 @@ export function UserProfileDrawer({
                       <BellOff className="w-4 h-4 text-[var(--text-muted)]" />
                     )
                   }
-                  onClick={() => (isMuted ? unmuteUser(userId) : muteUser(userId))}
+                  onClick={handleMuteToggle}
                 >
                   {isMuted ? "Unmute Notifications" : "Mute Notifications"}
                 </Button>

@@ -9,7 +9,6 @@ import i18n from "@/i18n";
 import { userApi } from "../api/userApi";
 import { queryKeys } from "@/constants/queryKeys";
 import { useDebounce } from "@/hooks/useDebounce";
-import { APP_CONSTANTS } from "@/constants/appConstants";
 
 /**
  * Normalizes paginated or array responses from user discovery endpoints.
@@ -30,10 +29,12 @@ export function useUserSearch(searchTerm = "", options = {}) {
   const safeSearchTerm = typeof searchTerm === "string" ? searchTerm : "";
   const debouncedQuery = useDebounce(safeSearchTerm, 300);
   const trimmedQuery = debouncedQuery.trim();
-  const minLength = APP_CONSTANTS?.VALIDATION?.USER_SEARCH_MIN_LENGTH || 2;
-  const isSearchActive = enabled && trimmedQuery.length >= minLength;
+  const minLength = 3;
+  const isAtHandle = trimmedQuery.startsWith("@") && trimmedQuery.length >= 2;
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedQuery);
+  const isSearchActive = enabled && (isAtHandle || isEmail || trimmedQuery.length >= minLength);
 
-  // 1. DEBOUNCED DIRECTORY SEARCH (>= 2 chars)
+  // 1. DEBOUNCED PRIVATE DIRECTORY SEARCH (Exact @username / email or >= 3 chars discoverable/contacts)
   const searchQuery = useQuery({
     queryKey: queryKeys.users.search(trimmedQuery),
     queryFn: () => userApi.searchUsers({ query: trimmedQuery, limit: 25 }),
@@ -42,21 +43,21 @@ export function useUserSearch(searchTerm = "", options = {}) {
     select: extractUserList,
   });
 
-  // 2. RECENT CONTACTS FALLBACK (When modal opens with < 2 chars)
-  const recentContactsQuery = useQuery({
-    queryKey: queryKeys.users.recentContacts(10),
-    queryFn: () => userApi.getRecentContacts({ limit: 10 }),
+  // 2. SAVED CONTACTS (Primary private list when search is empty)
+  const contactsQuery = useQuery({
+    queryKey: queryKeys.users.contacts(50),
+    queryFn: () => userApi.getContacts({ limit: 50 }),
     enabled: enabled && !isSearchActive,
     staleTime: 1000 * 60 * 2,
     select: extractUserList,
   });
 
-  // 3. SUGGESTED USERS FALLBACK
-  const suggestedUsersQuery = useQuery({
-    queryKey: queryKeys.users.suggestions(10),
-    queryFn: () => userApi.getSuggestedUsers({ limit: 10 }),
+  // 3. RECENT CONTACTS FALLBACK (When modal opens with empty query)
+  const recentContactsQuery = useQuery({
+    queryKey: queryKeys.users.recentContacts(10),
+    queryFn: () => userApi.getRecentContacts({ limit: 10 }),
     enabled: enabled && !isSearchActive,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 2,
     select: extractUserList,
   });
 
@@ -109,6 +110,30 @@ export function useUserSearch(searchTerm = "", options = {}) {
     },
   });
 
+  const addContactMutation = useMutation({
+    mutationFn: (userId) => userApi.addContact(userId),
+    onSuccess: (_, userId) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.contacts(50) });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
+      toast.success(i18n.t("users.toasts.contactAdded", "Contact saved"));
+    },
+    onError: (err) => {
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+    },
+  });
+
+  const removeContactMutation = useMutation({
+    mutationFn: (userId) => userApi.removeContact(userId),
+    onSuccess: (_, userId) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.contacts(50) });
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
+      toast.success(i18n.t("users.toasts.contactRemoved", "Contact removed"));
+    },
+    onError: (err) => {
+      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+    },
+  });
+
   const reportMutation = useMutation({
     mutationFn: ({ userId, reason, details }) =>
       userApi.reportUser(userId, { reason, details }),
@@ -128,9 +153,13 @@ export function useUserSearch(searchTerm = "", options = {}) {
     searchError: searchQuery.error,
     recentContacts: recentContactsQuery.data || [],
     isLoadingRecent: recentContactsQuery.isLoading,
-    suggestedUsers: suggestedUsersQuery.data || [],
-    isLoadingSuggestions: suggestedUsersQuery.isLoading,
+    savedContacts: contactsQuery.data || [],
+    isLoadingContacts: contactsQuery.isLoading,
     // Mutations
+    addContact: addContactMutation.mutateAsync,
+    isAddingContact: addContactMutation.isPending,
+    removeContact: removeContactMutation.mutateAsync,
+    isRemovingContact: removeContactMutation.isPending,
     blockUser: blockMutation.mutateAsync,
     isBlocking: blockMutation.isPending,
     unblockUser: unblockMutation.mutateAsync,

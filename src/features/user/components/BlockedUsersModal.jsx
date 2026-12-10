@@ -20,6 +20,7 @@ export function BlockedUsersModal({ isOpen, onClose }) {
   const { t } = useTranslation();
   const [targetUnblockUser, setTargetUnblockUser] = useState(null);
   const currentUser = authStore((state) => state.user);
+  const setUser = authStore((state) => state.setUser);
   const { rawChats } = useChats();
   const { unblockUser, isUnblocking } = useUserSearch("", { enabled: false });
 
@@ -62,6 +63,14 @@ export function BlockedUsersModal({ isOpen, onClose }) {
     const uid = targetUnblockUser.id;
     setTargetUnblockUser(null);
     await unblockUser(uid);
+    if (currentUser && setUser && Array.isArray(currentUser.blockedUsers)) {
+      setUser({
+        ...currentUser,
+        blockedUsers: currentUser.blockedUsers.filter(
+          (entry) => (typeof entry === "string" ? entry : entry?.id || entry?._id) !== uid
+        ),
+      });
+    }
   };
 
   return (

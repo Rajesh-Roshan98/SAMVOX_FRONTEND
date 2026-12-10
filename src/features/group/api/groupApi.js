@@ -164,9 +164,19 @@ export const groupApi = {
    * Matches backend: POST /api/v1/groups/:groupId/invite
    * @param {string} groupId
    */
-  async generateInviteLink(groupId) {
+  async generateInviteLink(groupId, options = {}) {
     if (!groupId) throw new Error("Group ID is required.");
-    return apiClient.post(API_ENDPOINTS.GROUPS.INVITE_LINK(groupId));
+    return apiClient.post(API_ENDPOINTS.GROUPS.INVITE_LINK(groupId), options);
+  },
+
+  /**
+   * Fetches safe group metadata preview for a given invite code before joining.
+   * Matches backend: GET /api/v1/groups/invite/:inviteCode
+   * @param {string} inviteCode
+   */
+  async getInvitePreview(inviteCode) {
+    if (!inviteCode) throw new Error("Invite code is required.");
+    return apiClient.get(`${API_ENDPOINTS.GROUPS.BASE}/invite/${inviteCode.trim()}`);
   },
 
   /**

@@ -31,6 +31,35 @@ export const userApi = {
   },
 
   /**
+   * Fetch saved contacts.
+   * @param {{ page?: number, limit?: number }} params
+   * @returns {Promise<any>}
+   */
+  async getContacts({ page = 1, limit = 50 } = {}) {
+    return apiClient.get(API_ENDPOINTS.USERS.CONTACTS, {
+      params: { page, limit },
+    });
+  },
+
+  /**
+   * Save a user to in-app contacts.
+   * @param {string} userId
+   */
+  async addContact(userId) {
+    if (!userId) throw new Error("User ID is required.");
+    return apiClient.post(API_ENDPOINTS.USERS.CONTACT(userId));
+  },
+
+  /**
+   * Remove a user from in-app contacts.
+   * @param {string} userId
+   */
+  async removeContact(userId) {
+    if (!userId) throw new Error("User ID is required.");
+    return apiClient.delete(API_ENDPOINTS.USERS.CONTACT(userId));
+  },
+
+  /**
    * Fetch suggested users.
    * @param {{ page?: number, limit?: number }} params
    * @returns {Promise<any>}

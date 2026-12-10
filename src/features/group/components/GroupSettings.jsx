@@ -34,6 +34,11 @@ const PERMISSION_CONFIG = [
     label: "Share Invite Link",
     description: "Allow regular members to view and share the group invite link",
   },
+  {
+    key: "requireApprovalOnInvite",
+    label: "Approve Invite Joins",
+    description: "Require admin approval when someone joins via invite link",
+  },
 ];
 
 export function GroupSettings({

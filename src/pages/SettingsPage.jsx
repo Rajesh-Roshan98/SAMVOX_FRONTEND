@@ -4,7 +4,7 @@
  * Chats, Security, and Account/Storage panels.
  */
 
-import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Palette,
@@ -36,7 +36,12 @@ const SETTINGS_TABS = [
 
 function SettingsPage() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState("appearance");
+  const { tab: tabParam } = useParams();
+  const navigate = useNavigate();
+
+  const activeTab = SETTINGS_TABS.some((tab) => tab.id === tabParam)
+    ? tabParam
+    : "appearance";
 
   const {
     settings,
@@ -100,7 +105,7 @@ function SettingsPage() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => navigate(`/settings/${tab.id}`, { replace: true })}
                 className={cn(
                   "flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors text-left",
                   isActive

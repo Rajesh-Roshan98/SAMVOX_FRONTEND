@@ -211,13 +211,28 @@ export function useGroup(groupId = null) {
 
   // 8. INVITE LINK & JOIN REQUEST MUTATIONS
   const generateInviteMutation = useMutation({
-    mutationFn: () => groupApi.generateInviteLink(groupId),
+    mutationFn: (options = {}) => groupApi.generateInviteLink(groupId, options),
     onSuccess: (res) => {
       const code = res?.inviteCode || res;
       queryClient.setQueryData(queryKeys.groups.detail(groupId), (old) =>
-        old ? { ...old, inviteCode: code } : old
+        old
+          ? {
+              ...old,
+              inviteCode: code,
+              inviteStatus: res?.status || "ACTIVE",
+              inviteCodeExpiresAt: res?.inviteCodeExpiresAt ?? null,
+              inviteMaxUses: res?.inviteMaxUses ?? null,
+              inviteUseCount: res?.inviteUseCount ?? 0,
+              inviteRemainingUses: res?.remainingUses ?? res?.inviteMaxUses ?? null,
+              inviteCreatedAt: res?.inviteCreatedAt ?? old.inviteCreatedAt ?? null,
+              inviteCreatedBy: res?.inviteCreatedBy ?? old.inviteCreatedBy ?? null,
+              inviteLastUsedAt: res?.inviteLastUsedAt ?? null,
+              inviteRevokedAt: null,
+              inviteVersion: res?.inviteVersion ?? (old.inviteVersion || 0) + 1,
+            }
+          : old
       );
-      toast.success("Invite link generated");
+      toast.success(res?.isReset ? "Invite link reset" : "Invite link generated");
     },
     onError: (err) => {
       toast.error("Invite Generation Failed", { description: err.message });
@@ -226,9 +241,21 @@ export function useGroup(groupId = null) {
 
   const revokeInviteMutation = useMutation({
     mutationFn: () => groupApi.revokeInviteLink(groupId),
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), (old) =>
-        old ? { ...old, inviteCode: null } : old
+        old
+          ? {
+              ...old,
+              inviteCode: null,
+              inviteStatus: res?.status || "REVOKED",
+              inviteCodeExpiresAt: null,
+              inviteMaxUses: null,
+              inviteUseCount: 0,
+              inviteRemainingUses: null,
+              inviteRevokedAt: res?.inviteRevokedAt ?? new Date().toISOString(),
+              inviteVersion: res?.inviteVersion ?? (old.inviteVersion || 0) + 1,
+            }
+          : old
       );
       toast.success("Invite link revoked");
     },
@@ -239,10 +266,16 @@ export function useGroup(groupId = null) {
 
   const joinViaInviteMutation = useMutation({
     mutationFn: (inviteCode) => groupApi.joinViaInvite(inviteCode),
-    onSuccess: (joinedGroup) => {
-      const joinedId = joinedGroup?.id || joinedGroup?._id;
+    onSuccess: (res) => {
+      if (res?.pendingApproval) {
+        toast.info(`Join request sent for ${res?.name || "group"}`, {
+          description: "A group admin must approve your request before you can view messages.",
+        });
+        return;
+      }
+      const joinedId = res?.id || res?._id;
       syncGroupCaches(joinedId);
-      toast.success(`Joined ${joinedGroup?.name || "group"}`);
+      toast.success(`Joined ${res?.name || "group"}`);
     },
     onError: (err) => {
       toast.error("Unable to Join Group", { description: err.message });

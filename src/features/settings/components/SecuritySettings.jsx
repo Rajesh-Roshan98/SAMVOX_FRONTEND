@@ -4,14 +4,19 @@
  */
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Smartphone, ChevronRight, ShieldCheck } from "lucide-react";
+import { Smartphone, ChevronRight, ShieldCheck, KeyRound } from "lucide-react";
+import { ROUTES } from "@/constants/routes";
 import { SessionListModal } from "@/features/session/components/SessionListModal";
 import { Modal } from "@/components/common/Modal";
 import { Input } from "@/components/common/Input";
 import { PasswordInput } from "@/components/common/PasswordInput";
 import { Button } from "@/components/common/Button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { authStore } from "@/features/auth/store/authStore";
+import { queryKeys } from "@/constants/queryKeys";
 
 const SECURITY_TOGGLES = [
   {
@@ -34,6 +39,10 @@ const SECURITY_TOGGLES = [
 
 export function SecuritySettings({ security = {}, onUpdate }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const currentUser = authStore((state) => state.user);
+  const setUser = authStore((state) => state.setUser);
   const {
     enableTwoFactor,
     isEnablingTwoFactor,
@@ -86,12 +95,18 @@ export function SecuritySettings({ security = {}, onUpdate }) {
     try {
       if (twoFactorModalMode === "enable") {
         await confirmEnableTwoFactor({ otp: twoFactorOtp });
-        onUpdate?.({ twoFactorEnabled: true });
+        if (currentUser && setUser) {
+          setUser({ ...currentUser, twoFactorEnabled: true });
+        }
+        await queryClient.invalidateQueries({ queryKey: queryKeys.settings.all() });
       } else if (twoFactorModalMode === "disable") {
         await disableTwoFactor(
           disableMethod === "otp" ? { otp: twoFactorOtp } : { password: disablePassword }
         );
-        onUpdate?.({ twoFactorEnabled: false });
+        if (currentUser && setUser) {
+          setUser({ ...currentUser, twoFactorEnabled: false });
+        }
+        await queryClient.invalidateQueries({ queryKey: queryKeys.settings.all() });
       }
       setTwoFactorModalMode(null);
       setTwoFactorOtp("");
@@ -190,6 +205,27 @@ export function SecuritySettings({ security = {}, onUpdate }) {
             </div>
             <p className="text-[11px] text-[var(--text-muted)]">
               {t("settings.security.manageDevicesDesc")}
+            </p>
+          </div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => navigate(ROUTES.AUTH.CHANGE_PASSWORD)}
+        className="w-full flex items-center justify-between p-4 bg-[var(--bg-surface-elevated)]/60 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors text-left"
+      >
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+            <KeyRound className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[var(--text-primary)]">
+              {t("settings.security.changePassword")}
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              {t("settings.security.changePasswordDesc")}
             </p>
           </div>
         </div>

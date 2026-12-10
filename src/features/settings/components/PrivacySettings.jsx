@@ -99,6 +99,27 @@ export function PrivacySettings({ privacy = {}, onUpdate }) {
           </div>
         ))}
 
+        {/* Discoverable in Search Toggle */}
+        <label className="flex items-center justify-between gap-4 p-3.5 cursor-pointer hover:bg-[var(--bg-subtle)]/40 transition-colors">
+          <div>
+            <p className="text-xs font-semibold text-[var(--text-primary)]">
+              {t("settings.privacy.discoverableInSearch", "Discoverable by Name & Partial Username")}
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              {t(
+                "settings.privacy.discoverableInSearchDesc",
+                "When off, others can only find you using your exact @username or email address."
+              )}
+            </p>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(privacy.discoverableInSearch)}
+            onChange={(e) => onUpdate?.({ discoverableInSearch: e.target.checked })}
+            className="h-4 w-4 accent-[var(--brand-primary)] cursor-pointer shrink-0"
+          />
+        </label>
+
         {/* Read Receipts Toggle */}
         <label className="flex items-center justify-between gap-3 p-3.5 cursor-pointer">
           <div>
