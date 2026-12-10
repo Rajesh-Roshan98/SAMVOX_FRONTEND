@@ -90,6 +90,15 @@ export async function bootstrapCsrf() {
 // ==========================================
 apiClient.interceptors.request.use(
   async (config) => {
+    // 0. Allow browser to set multipart/form-data boundary automatically for FormData uploads
+    if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+      if (typeof config.headers?.delete === "function") {
+        config.headers.delete("Content-Type");
+      } else if (config.headers) {
+        delete config.headers["Content-Type"];
+      }
+    }
+
     // 1. Multi-Device Tracking Headers (Enforced by requestContextMiddleware)
     config.headers["x-device-id"] = deviceStorage.getOrCreateDeviceId();
     config.headers["x-device-name"] = deviceStorage.getOrCreateDeviceName();

@@ -22,6 +22,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
   const [name, setName] = useState(profile?.name || "");
   const [username, setUsername] = useState(profile?.username || "");
   const [bio, setBio] = useState(profile?.bio || "");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   if (prevProfile !== profile) {
     setPrevProfile(profile);
@@ -29,6 +30,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
       setName(profile.name || "");
       setUsername(profile.username || "");
       setBio(profile.bio || "");
+      setFieldErrors({});
     }
   }
 
@@ -46,6 +48,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
     setName(profile.name || "");
     setUsername(profile.username || "");
     setBio(profile.bio || "");
+    setFieldErrors({});
   };
 
   const handleSubmit = async (e) => {
@@ -57,19 +60,32 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
     const trimmedBio = bio.trim();
 
     const maxBioLength = APP_CONSTANTS?.VALIDATION?.BIO_MAX_LENGTH || 150;
+    const errors = {};
 
     if (!trimmedName || !NAME_REGEX.test(trimmedName)) {
-      toast.error(t("validation.nameChars"));
-      return;
+      errors.name = t("validation.nameChars");
     }
 
-    if (!trimmedUsername || !USERNAME_REGEX.test(trimmedUsername)) {
-      toast.error(t("validation.usernameChars"));
-      return;
+    if (!trimmedUsername || trimmedUsername.length < 3 || trimmedUsername.length > 30) {
+      errors.username = t("validation.usernameLength", {
+        min: 3,
+        max: 30,
+        defaultValue: "Username must be between 3 and 30 characters.",
+      });
+    } else if (!USERNAME_REGEX.test(trimmedUsername)) {
+      errors.username = t(
+        "validation.usernameChars",
+        "Username may only contain letters, numbers, and underscores."
+      );
     }
 
     if (trimmedBio.length > maxBioLength) {
-      toast.error(t("validation.bioMaxLength", { max: maxBioLength }));
+      errors.bio = t("validation.bioMaxLength", { max: maxBioLength });
+    }
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      toast.error(Object.values(errors)[0]);
       return;
     }
 
@@ -104,7 +120,11 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           label={t("profile.displayName")}
           placeholder={t("profile.displayNamePlaceholder")}
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          error={fieldErrors.name}
+          onChange={(e) => {
+            setName(e.target.value);
+            if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: "" }));
+          }}
           required
         />
 
@@ -112,7 +132,11 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           label={t("profile.username")}
           placeholder={t("profile.usernamePlaceholder")}
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          error={fieldErrors.username}
+          onChange={(e) => {
+            setUsername(e.target.value);
+            if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: "" }));
+          }}
           required
         />
       </div>

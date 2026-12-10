@@ -14,6 +14,9 @@ import { APP_CONSTANTS } from "@/constants/appConstants";
  */
 const createUploadConfig = (onProgress) => ({
   timeout: API_TIMEOUTS.UPLOAD,
+  headers: {
+    "Content-Type": undefined,
+  },
   onUploadProgress: (progressEvent) => {
     if (onProgress && progressEvent.total) {
       const percentCompleted = Math.round(
@@ -84,8 +87,8 @@ export const uploadApi = {
    */
   async uploadVoice(audioBlob, onProgress) {
     const formData = new FormData();
-    // Defaulting filename to voicenote.ogg/mp4 according to standard media streams
-    const filename = `voice_${Date.now()}.ogg`;
+    const ext = audioBlob?.type?.includes("ogg") ? "ogg" : "webm";
+    const filename = audioBlob?.name || `voice_${Date.now()}.${ext}`;
     formData.append("voiceNote", audioBlob, filename);
 
     return apiClient.post(

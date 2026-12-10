@@ -3,12 +3,13 @@
  * Validates image type/size before dispatching uploadAvatar or deleteAvatar.
  */
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/common/Avatar";
 import { Spinner } from "@/components/common/Spinner";
+import { ImageCropModal } from "@/components/common/ImageCropModal";
 import { validateFile } from "@/utils/fileHelpers";
 
 export function UserAvatarUpload({
@@ -21,6 +22,8 @@ export function UserAvatarUpload({
 }) {
   const { t } = useTranslation();
   const fileInputRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState(null);
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -37,8 +40,15 @@ export function UserAvatarUpload({
       return;
     }
 
-    await onUpload?.(file);
     e.target.value = "";
+
+    // Preserve animated GIFs directly; open interactive cropper for static images
+    if (file.type === "image/gif") {
+      await onUpload?.(file);
+      return;
+    }
+
+    setPendingCropFile(file);
   };
 
   const isBusy = isUploading || isDeleting;
@@ -53,7 +63,7 @@ export function UserAvatarUpload({
         onChange={handleFileChange}
       />
 
-      <div className="relative rounded-full ring-4 ring-[var(--bg-surface)] shadow-md">
+      <div className="relative inline-flex items-center justify-center w-20 h-20 aspect-square shrink-0 rounded-full ring-4 ring-[var(--bg-surface)] bg-[var(--bg-surface)] shadow-md">
         <Avatar size="2xl" src={avatar} name={name || "User"} />
 
         {isBusy && (
@@ -62,32 +72,74 @@ export function UserAvatarUpload({
           </div>
         )}
 
-        {/* Camera Trigger Button */}
+        {/* Clean Single Action Trigger */}
         <button
           type="button"
           disabled={isBusy}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => {
+            if (avatar && onDelete) {
+              setMenuOpen((prev) => !prev);
+            } else {
+              fileInputRef.current?.click();
+            }
+          }}
           title={t("profile.uploadAvatar")}
           aria-label={t("profile.uploadAvatar")}
-          className="absolute bottom-0.5 right-0.5 p-2 rounded-full bg-[var(--brand-primary)] text-white shadow-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+          className="absolute bottom-0 right-0 w-6 h-6 flex items-center justify-center rounded-full bg-[var(--brand-primary)] text-white ring-2 ring-[var(--bg-surface)] shadow-md hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
-          <Camera className="w-3.5 h-3.5" />
+          <Camera className="w-3 h-3" />
         </button>
 
-        {/* Remove Photo Button (Only shown when an avatar exists) */}
-        {avatar && (
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => onDelete?.()}
-            title={t("profile.removeAvatar")}
-            aria-label={t("profile.removeAvatar")}
-            className="absolute bottom-0.5 left-0.5 p-1.5 rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-500 disabled:opacity-50 transition-colors"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
+        {/* Popover Menu for Change / Remove when an avatar exists */}
+        {menuOpen && avatar && (
+          <>
+            <div
+              className="fixed inset-0 z-20"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="absolute left-full bottom-0 ml-2.5 z-30 w-40 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-lg py-1 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  fileInputRef.current?.click();
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 text-left text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+              >
+                <Upload className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                {t("profile.changePhoto", "Change photo")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onDelete?.();
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 text-left text-rose-500 hover:bg-rose-500/10 transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {t("profile.removeAvatar", "Remove photo")}
+              </button>
+            </div>
+          </>
         )}
       </div>
+
+      <ImageCropModal
+        isOpen={Boolean(pendingCropFile)}
+        file={pendingCropFile}
+        aspect={1}
+        cropShape="round"
+        outputWidth={512}
+        outputHeight={512}
+        title={t("profile.cropAvatarTitle", "Adjust Profile Photo")}
+        onCancel={() => setPendingCropFile(null)}
+        onConfirm={async (croppedFile) => {
+          setPendingCropFile(null);
+          await onUpload?.(croppedFile);
+        }}
+      />
     </div>
   );
 }

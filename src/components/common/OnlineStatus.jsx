@@ -40,6 +40,7 @@ export function OnlineStatus({
   status = "offline",
   size = "md",
   showLabel = false,
+  ring = true,
   className = "",
 }) {
   const currentStatus = STATUS_CONFIGS[status] || STATUS_CONFIGS.offline;
@@ -58,7 +59,7 @@ export function OnlineStatus({
           />
         )}
         <span
-          className={`relative inline-flex rounded-full ring-2 ring-[var(--bg-surface)] ${sizeClasses} ${currentStatus.color}`}
+          className={`relative inline-flex rounded-full ${ring ? "ring-2 ring-[var(--bg-surface)]" : ""} ${sizeClasses} ${currentStatus.color}`}
         />
       </span>
 

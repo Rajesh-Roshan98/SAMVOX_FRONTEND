@@ -47,7 +47,11 @@ export function useProfile() {
     staleTime: 1000 * 60 * 5,
   });
 
-  const profile = rawProfile?.user || rawProfile?.profile || rawProfile || authStore.getState().user || null;
+  const resolvedRaw = rawProfile?.user || rawProfile?.profile || rawProfile;
+  const profile =
+    (resolvedRaw && typeof resolvedRaw === "object" ? resolvedRaw : null) ||
+    authStore.getState().user ||
+    null;
 
   // 2. UPDATE PROFILE DETAILS
   const updateProfileMutation = useMutation({
@@ -71,7 +75,11 @@ export function useProfile() {
           : uploaded?.avatar || uploaded?.url || uploaded?.data?.avatar;
 
       if (avatarUrl && !uploaded?.id && !uploaded?._id) {
-        return { ...(profile || {}), avatar: avatarUrl };
+        const current =
+          queryClient.getQueryData(queryKeys.profile.me()) ||
+          authStore.getState().user ||
+          {};
+        return { ...current, avatar: avatarUrl };
       }
       return uploaded;
     },
@@ -98,7 +106,11 @@ export function useProfile() {
             uploaded?.data?.coverUrl;
 
       if (coverUrl && !uploaded?.id && !uploaded?._id) {
-        return { ...(profile || {}), coverImage: coverUrl };
+        const current =
+          queryClient.getQueryData(queryKeys.profile.me()) ||
+          authStore.getState().user ||
+          {};
+        return { ...current, coverImage: coverUrl };
       }
       return uploaded;
     },

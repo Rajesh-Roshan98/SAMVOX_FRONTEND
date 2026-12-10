@@ -4,12 +4,14 @@
  * @username handle, active presence status, and bio summary.
  */
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import defaultCoverImg from "@/assets/images/default-cover.svg";
 import { ImagePlus, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { UserAvatarUpload } from "./UserAvatarUpload";
 import { OnlineStatus } from "@/components/common/OnlineStatus";
+import { ImageCropModal } from "@/components/common/ImageCropModal";
 import { validateFile } from "@/utils/fileHelpers";
 
 export function ProfileCard({
@@ -23,10 +25,11 @@ export function ProfileCard({
 }) {
   const { t } = useTranslation();
   const coverInputRef = useRef(null);
+  const [pendingCoverFile, setPendingCoverFile] = useState(null);
 
   if (!profile) return null;
 
-  const handleCoverSelect = async (e) => {
+  const handleCoverSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -41,21 +44,20 @@ export function ProfileCard({
       return;
     }
 
-    await onUploadCover?.(file);
     e.target.value = "";
+    setPendingCoverFile(file);
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-hidden shadow-2xs">
+    <section className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-2xs">
       {/* Cover Banner */}
-      <div className="relative h-32 sm:h-40 w-full bg-gradient-to-r from-[var(--brand-primary)]/20 via-[var(--brand-primary)]/10 to-[var(--bg-subtle)]">
-        {profile.coverImage && (
-          <img
-            src={profile.coverImage}
-            alt={t("profile.coverAlt")}
-            className="w-full h-full object-cover"
-          />
-        )}
+      <div className="relative h-32 sm:h-36 w-full rounded-t-2xl overflow-hidden bg-gradient-to-r from-[var(--brand-primary)]/20 via-[var(--brand-primary)]/10 to-[var(--bg-subtle)]">
+        <img
+          src={profile.coverImage || defaultCoverImg}
+          alt={t("profile.coverAlt")}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-center"
+        />
 
         <input
           ref={coverInputRef}
@@ -76,55 +78,80 @@ export function ProfileCard({
         </button>
       </div>
 
-      {/* Avatar & Identity Info */}
-      <div className="px-5 pb-5">
-        <div className="-mt-12 mb-3 flex items-end justify-between gap-4">
-          <UserAvatarUpload
-            avatar={profile.avatar}
-            name={profile.name}
-            isUploading={isUploadingAvatar}
-            isDeleting={isDeletingAvatar}
-            onUpload={onUploadAvatar}
-            onDelete={onDeleteAvatar}
-          />
-
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
-            <OnlineStatus
-              status={profile.presenceStatus || (profile.isOnline ? "online" : "offline")}
-              size="sm"
+      {/* Avatar & Identity Info (Side-by-Side Layout) */}
+      <div className="px-5 pb-4">
+        <div className="flex items-start gap-4">
+          <div className="-mt-10 shrink-0">
+            <UserAvatarUpload
+              avatar={profile.avatar}
+              name={profile.name}
+              isUploading={isUploadingAvatar}
+              isDeleting={isDeletingAvatar}
+              onUpload={onUploadAvatar}
+              onDelete={onDeleteAvatar}
             />
-            <span className="capitalize">
-              {profile.statusMessage || profile.presenceStatus || t("profile.activeSession")}
-            </span>
           </div>
-        </div>
 
-        <div className="space-y-1">
-          <div className="flex items-center gap-1.5">
-            <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-              {profile.name || "SAMVOX Member"}
-            </h1>
-            {profile.isEmailVerified && (
-              <CheckCircle2
-                className="w-4 h-4 text-[var(--brand-primary)] shrink-0"
-                aria-label="Verified account"
-              />
+          <div className="pt-2.5 flex-1 min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)] truncate">
+                {profile.name || "SAMVOX Member"}
+              </h1>
+              {profile.isEmailVerified && (
+                <CheckCircle2
+                  className="w-4 h-4 text-[var(--brand-primary)] shrink-0"
+                  aria-label="Verified account"
+                />
+              )}
+
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                title="Current presence status"
+              >
+                <OnlineStatus
+                  status={profile.presenceStatus || (profile.isOnline ? "online" : "offline")}
+                  size="sm"
+                  ring={false}
+                />
+                <span className="capitalize">
+                  {profile.statusMessage || profile.presenceStatus || t("profile.activeSession")}
+                </span>
+              </span>
+            </div>
+
+            {profile.username && (
+              <p className="text-xs font-mono text-[var(--text-muted)]">
+                @{profile.username}
+              </p>
+            )}
+
+            {profile.bio && (
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-1 max-w-2xl">
+                {profile.bio}
+              </p>
             )}
           </div>
-
-          {profile.username && (
-            <p className="text-xs font-mono text-[var(--text-muted)]">
-              @{profile.username}
-            </p>
-          )}
-
-          {profile.bio && (
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-2 max-w-xl">
-              {profile.bio}
-            </p>
-          )}
         </div>
       </div>
+
+      <ImageCropModal
+        isOpen={Boolean(pendingCoverFile)}
+        file={pendingCoverFile}
+        aspect={4}
+        cropShape="rect"
+        outputWidth={1500}
+        outputHeight={375}
+        title={t("profile.cropCoverTitle", "Adjust Cover Banner")}
+        onCancel={() => setPendingCoverFile(null)}
+        onConfirm={async (croppedFile) => {
+          setPendingCoverFile(null);
+          try {
+            await onUploadCover?.(croppedFile);
+          } catch {
+            // Error toast is handled by useProfile mutation
+          }
+        }}
+      />
     </section>
   );
 }

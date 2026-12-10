@@ -27,6 +27,11 @@ const SIZES = {
     badge: "lg",
     offset: "bottom-0.5 right-0.5",
   },
+  "2xl": {
+    box: "h-20 w-20 text-xl",
+    badge: "lg",
+    offset: "bottom-1 right-1",
+  },
 };
 
 const BACKGROUND_PALETTE = [
@@ -101,6 +106,7 @@ export function Avatar({
             key={resolvedSrc}
             src={resolvedSrc}
             alt={alt || name || "User avatar"}
+            referrerPolicy="no-referrer"
             onError={() => setFailedSrc(resolvedSrc)}
             className="h-full w-full object-cover"
           />

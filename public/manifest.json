@@ -1,0 +1,21 @@
+{
+  "name": "SAMVOX",
+  "short_name": "SAMVOX",
+  "description": "SAMVOX — Where Conversations Connect. Real-time direct and group messaging.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
