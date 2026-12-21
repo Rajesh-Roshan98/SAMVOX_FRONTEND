@@ -5,6 +5,7 @@
  */
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Ban,
   Pin,
@@ -13,6 +14,7 @@ import {
   Download,
   RotateCcw,
   Clock,
+  Lock,
 } from "lucide-react";
 import { Avatar } from "@/components/common/Avatar";
 import { SeenStatus } from "./SeenStatus";
@@ -24,6 +26,9 @@ import {
   findRepliedMessage,
 } from "../utils/messageHelpers";
 import { useSettings } from "@/features/settings/hooks/useSettings";
+import { useDecryptedText } from "../hooks/useDecryptedText";
+import { useDecryptedMediaUrl } from "../hooks/useDecryptedMediaUrl";
+import { useChats, getChatId } from "../hooks/useChats";
 import { formatMessageTime } from "@/utils/dateUtils";
 import { formatFileSize } from "@/utils/fileHelpers";
 import { cn } from "@/utils/cn";
@@ -42,6 +47,7 @@ export function MessageBubble({
   onRetry,
   onOpenMedia,
 }) {
+  const { t } = useTranslation();
   const {
     isOwn = false,
     isFirstInCluster = true,
@@ -91,6 +97,43 @@ export function MessageBubble({
   }, [message.reactions, currentUserId]);
 
   const { settings } = useSettings();
+  const { chats } = useChats();
+  const senderId = message?.senderId;
+  const targetId = message?.targetId;
+
+  const activeDirectPeerId = useMemo(() => {
+    if (isGroupChat) return null;
+    if (!isOwn && senderId) return senderId;
+    const match = chats.find((c) => getChatId(c) === targetId);
+    return match?.participantId || null;
+  }, [isGroupChat, isOwn, senderId, targetId, chats]);
+  const { text: displayContent, isEncrypted: isMsgEncrypted } = useDecryptedText(
+    message,
+    currentUserId,
+    activeDirectPeerId,
+    "Encrypted message",
+    { isGroupChat, groupId: isGroupChat ? message?.targetId : null }
+  );
+  const {
+    resolvedUrl: resolvedMediaUrl,
+    error: mediaDecryptError,
+    isDecrypting: isMediaDecrypting,
+  } = useDecryptedMediaUrl({
+    url: message.mediaUrl,
+    iv: message.mediaIv,
+    mimeType: message.originalMimeType || message.mediaDetails?.mimeType,
+    isEncrypted: isMsgEncrypted,
+    currentUserId,
+    peerUserId: activeDirectPeerId,
+    isGroupChat,
+    groupId: isGroupChat ? message?.targetId : null,
+    keyVersion: message.senderKeyId || 1,
+  });
+  const effectiveMediaUrl =
+    isMsgEncrypted && message.mediaIv ? resolvedMediaUrl : message.mediaUrl;
+  const safeMediaUrl = /^(https?:|blob:)/i.test(effectiveMediaUrl || "")
+    ? effectiveMediaUrl
+    : "";
   const timeFormat = settings?.appearance?.timeFormat || "12hr";
   const fontSize = settings?.chat?.fontSize || "medium";
 
@@ -143,7 +186,7 @@ export function MessageBubble({
         className={cn(
           "relative min-w-0 max-w-[82%] sm:max-w-[70%] 2xl:max-w-[60%] rounded-2xl px-3.5 py-2 shadow-2xs transition-colors",
           isOwn
-            ? "bg-[var(--brand-primary)] text-white"
+            ? "bg-[var(--brand-primary)] text-[var(--brand-primary-fg)]"
             : "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)]",
           isOwn && isLastInCluster && "rounded-br-xs",
           !isOwn && isLastInCluster && "rounded-bl-xs",
@@ -188,18 +231,30 @@ export function MessageBubble({
           <div className="space-y-2">
             {/* Image Attachment */}
             {message.type === "image" && message.mediaUrl && (
-              <button
-                type="button"
-                onClick={() => onOpenMedia?.(message.mediaUrl, "image")}
-                className="block overflow-hidden rounded-xl border border-black/10 focus:outline-none"
-              >
-                <img
-                  src={message.mediaUrl}
-                  alt="Shared media"
-                  loading="lazy"
-                  className="max-h-64 w-auto object-cover hover:scale-[1.01] transition-transform"
-                />
-              </button>
+              mediaDecryptError ? (
+                <div className="flex items-center gap-1.5 text-xs italic opacity-80 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("chat.e2ee.mediaUnavailable")}</span>
+                </div>
+              ) : isMediaDecrypting ? (
+                <div className="flex items-center gap-1.5 text-xs opacity-75 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0 animate-pulse" />
+                  <span>{t("chat.e2ee.decryptingImage")}</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenMedia?.(effectiveMediaUrl, "image")}
+                  className="block overflow-hidden rounded-xl border border-black/10 focus:outline-none"
+                >
+                  <img
+                    src={safeMediaUrl}
+                    alt="Shared media"
+                    loading="lazy"
+                    className="max-h-64 w-auto object-cover hover:scale-[1.01] transition-transform"
+                  />
+                </button>
+              )
             )}
 
             {/* Multiple Attachments Gallery */}
@@ -216,7 +271,7 @@ export function MessageBubble({
                         className="block overflow-hidden rounded-xl"
                       >
                         <img
-                          src={att.url}
+                          src={/^(https?:|blob:)/i.test(att.url || "") ? att.url : ""}
                           alt={att.fileName || "Attachment"}
                           loading="lazy"
                           className="max-h-60 w-auto object-cover"
@@ -255,17 +310,40 @@ export function MessageBubble({
 
             {/* Video Attachment */}
             {message.type === "video" && message.mediaUrl && (
-              <video
-                src={message.mediaUrl}
-                controls
-                preload="metadata"
-                className="max-h-64 rounded-xl bg-black"
-              />
+              mediaDecryptError ? (
+                <div className="flex items-center gap-1.5 text-xs italic opacity-80 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("chat.e2ee.mediaUnavailable")}</span>
+                </div>
+              ) : isMediaDecrypting ? (
+                <div className="flex items-center gap-1.5 text-xs opacity-75 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0 animate-pulse" />
+                  <span>{t("chat.e2ee.decryptingVideo")}</span>
+                </div>
+              ) : (
+                <video
+                  src={safeMediaUrl}
+                  controls
+                  preload="metadata"
+                  className="max-h-64 rounded-xl bg-black"
+                />
+              )
             )}
 
             {/* Voice / Audio Attachment */}
             {(message.type === "voice" || message.type === "audio") &&
-              message.mediaUrl && (
+              message.mediaUrl &&
+              (mediaDecryptError ? (
+                <div className="flex items-center gap-1.5 text-xs italic opacity-80 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("chat.e2ee.audioUnavailable")}</span>
+                </div>
+              ) : isMediaDecrypting ? (
+                <div className="flex items-center gap-1.5 text-xs opacity-75 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0 animate-pulse" />
+                  <span>{t("chat.e2ee.decryptingAudio")}</span>
+                </div>
+              ) : (
                 <div className="flex items-center gap-2 max-w-[260px]">
                   <img
                     src={voiceWaveformSvg}
@@ -274,20 +352,27 @@ export function MessageBubble({
                     className="h-6 w-8 shrink-0 opacity-80"
                   />
                   <audio
-                    src={message.mediaUrl}
+                    src={safeMediaUrl}
                     controls
                     preload="metadata"
                     className="h-9 w-full max-w-[220px]"
                   />
                 </div>
-              )}
+              ))}
 
             {/* Single Document Attachment */}
-            {message.type === "document" &&
+            {(message.type === "document" || message.type === "file") &&
               message.mediaUrl &&
-              (!message.attachments || message.attachments.length === 0) && (
+              (!message.attachments || message.attachments.length === 0) &&
+              (mediaDecryptError ? (
+                <div className="flex items-center gap-1.5 text-xs italic opacity-80 py-1">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t("chat.e2ee.fileUnavailable")}</span>
+                </div>
+              ) : (
                 <a
-                  href={/^(https?:|blob:)/i.test(message.mediaUrl || "") ? message.mediaUrl : "#"}
+                  href={/^(https?:|blob:)/i.test(effectiveMediaUrl || "") ? effectiveMediaUrl : "#"}
+                  download={message.originalFileName || message.mediaDetails?.fileName || undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -299,11 +384,11 @@ export function MessageBubble({
                 >
                   <FileText className="w-4 h-4 shrink-0" />
                   <span className="truncate flex-1">
-                    {message.mediaDetails?.fileName || "Download File"}
+                    {message.originalFileName || message.mediaDetails?.fileName || "Download File"}
                   </span>
                   <Download className="w-3.5 h-3.5 shrink-0" />
                 </a>
-              )}
+              ))}
 
             {/* Text Content */}
             {message.content && (
@@ -313,7 +398,7 @@ export function MessageBubble({
                   "leading-relaxed whitespace-pre-wrap break-words"
                 )}
               >
-                {message.content}
+                {displayContent}
               </p>
             )}
           </div>
@@ -323,9 +408,12 @@ export function MessageBubble({
         <div
           className={cn(
             "flex items-center justify-end gap-1 mt-1 text-[10px] select-none",
-            isOwn ? "text-white/80" : "text-[var(--text-muted)]"
+            isOwn ? "opacity-85" : "text-[var(--text-muted)]"
           )}
         >
+          {isMsgEncrypted && (
+            <Lock className="w-2.5 h-2.5 opacity-80" title="End-to-end encrypted" />
+          )}
           {message.isDisappearing && (
             <Clock className="w-2.5 h-2.5 opacity-80" title="Disappearing message" />
           )}

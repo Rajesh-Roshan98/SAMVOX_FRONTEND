@@ -80,7 +80,7 @@ export function useChats() {
       }
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), {
+      toast.error(i18n.t("toast.titles.createChatFailed"), {
         description: err.message,
       });
     },
@@ -96,7 +96,7 @@ export function useChats() {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.pinChatFailed"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
@@ -116,7 +116,7 @@ export function useChats() {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.muteChatFailed"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
@@ -140,7 +140,7 @@ export function useChats() {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.archiveChatFailed"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });
@@ -166,13 +166,13 @@ export function useChats() {
         setActiveChatId(null);
         navigate(ROUTES.CHAT.BASE);
       }
-      toast.success(i18n.t("chat.toasts.deleteSuccess"));
+      toast.success(i18n.t("chat.toasts.chatDeleteSuccess"));
     },
     onError: (err, _, context) => {
       if (context?.previousChats) {
         queryClient.setQueryData(queryKeys.chats.list(), context.previousChats);
       }
-      toast.error(i18n.t("chat.toasts.deleteFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.deleteChatFailed"), { description: err.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats.list() });

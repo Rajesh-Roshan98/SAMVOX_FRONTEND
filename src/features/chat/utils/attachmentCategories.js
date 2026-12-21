@@ -1,0 +1,57 @@
+import { Image, FileText, Music } from "lucide-react";
+
+export const ATTACHMENT_CATEGORIES = Object.freeze({
+  media: {
+    key: "media",
+    labelKey: "chat.attachMenu.mediaLabel",
+    hintKey: "chat.attachMenu.mediaHint",
+    icon: Image,
+    badgeClass: "bg-teal-500/15 text-teal-600 dark:text-teal-300",
+    accept:
+      "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime",
+    allowedTypes: [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+    ],
+    maxSizeMB: 10,
+    maxBulkSizeMB: 10,
+  },
+  document: {
+    key: "document",
+    labelKey: "chat.attachMenu.documentLabel",
+    hintKey: "chat.attachMenu.documentHint",
+    icon: FileText,
+    badgeClass: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-300",
+    accept: ".pdf,.doc,.docx,.ppt,.pptx,.zip,.txt",
+    allowedTypes: [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/zip",
+      "application/x-zip-compressed",
+      "text/plain",
+    ],
+    allowedExtensions: ["pdf", "doc", "docx", "ppt", "pptx", "zip", "txt"],
+    maxSizeMB: 25,
+    maxBulkSizeMB: 10,
+  },
+  audio: {
+    key: "audio",
+    labelKey: "chat.attachMenu.audioLabel",
+    hintKey: "chat.attachMenu.audioHint",
+    icon: Music,
+    badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
+    accept: "audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a",
+    allowedTypes: ["audio/mpeg", "audio/wav", "audio/ogg", "audio/mp4"],
+    allowedExtensions: ["mp3", "wav", "ogg", "m4a"],
+    maxSizeMB: 10,
+    maxBulkSizeMB: 10,
+  },
+});

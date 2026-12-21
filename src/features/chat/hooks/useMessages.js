@@ -97,7 +97,7 @@ export function useMessages(targetId) {
     },
     onError: (err, _, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error(i18n.t("chat.toasts.editFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.editMessageFailed"), { description: err.message });
     },
   });
 
@@ -137,7 +137,7 @@ export function useMessages(targetId) {
     },
     onError: (err, _, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error(i18n.t("chat.toasts.deleteFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.deleteMessageFailed"), { description: err.message });
     },
   });
 
@@ -152,7 +152,7 @@ export function useMessages(targetId) {
       if (id) updateMessageInPages(id, (msg) => ({ ...msg, ...updatedMsg }));
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.reactFailed"), { description: err.message });
     },
   });
 
@@ -166,11 +166,13 @@ export function useMessages(targetId) {
       return { previous };
     },
     onSuccess: (_, { pinned }) => {
-      toast.success(pinned ? i18n.t("chat.toasts.pinSuccess") : i18n.t("chat.toasts.unpinSuccess"));
+      toast.success(
+        pinned ? i18n.t("toast.success.pinned") : i18n.t("toast.success.unpinned")
+      );
     },
     onError: (err, _, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.pinMessageFailed"), { description: err.message });
     },
   });
 
@@ -180,10 +182,12 @@ export function useMessages(targetId) {
     onSuccess: (updatedMsg, { starred }) => {
       const id = getMessageId(updatedMsg);
       if (id) updateMessageInPages(id, (msg) => ({ ...msg, ...updatedMsg }));
-      toast.success(starred ? i18n.t("chat.toasts.pinSuccess") : i18n.t("chat.toasts.unpinSuccess"));
+      toast.success(
+        starred ? i18n.t("toast.success.starred") : i18n.t("toast.success.unstarred")
+      );
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.starMessageFailed"), { description: err.message });
     },
   });
 

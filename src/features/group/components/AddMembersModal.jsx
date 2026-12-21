@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { UserPlus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/common/Modal";
@@ -22,6 +23,7 @@ export function AddMembersModal({
   groupId,
   existingMembers = [],
 }) {
+  const { t } = useTranslation();
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [query, setQuery] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -66,8 +68,9 @@ export function AddMembersModal({
       if (exists) {
         return prev.filter((u) => (u.id || u._id).toString() !== uid);
       }
-      if (prev.length >= (APP_CONSTANTS?.GROUP?.MAX_BULK_ADD || 50)) {
-        toast.warning("You can add up to 50 members at once.");
+      const maxBulkAdd = APP_CONSTANTS?.GROUP?.MAX_BULK_ADD || 50;
+      if (prev.length >= maxBulkAdd) {
+        toast.warning(t("groups.toasts.maxBulkAdd", { count: maxBulkAdd }));
         return prev;
       }
       return [...prev, user];

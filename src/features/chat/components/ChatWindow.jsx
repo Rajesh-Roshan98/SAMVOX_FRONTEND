@@ -69,9 +69,18 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
 
   const { canSendMessages } = useGroup(resolvedGroupId);
   const { editMessage } = useMessages(chatId);
+  const peerUserId = !isGroupChat ? activeChat?.participantId || null : null;
+  const groupEncryption = isGroupChat
+    ? {
+        isEncrypted: Boolean(activeChat?.isEncrypted),
+        currentKeyVersion: activeChat?.currentKeyVersion || 1,
+      }
+    : null;
   const { sendMessage, isSending, retrySendMessage } = useSendMessage(
     chatId,
-    targetModel
+    targetModel,
+    peerUserId,
+    groupEncryption
   );
 
   // Join and leave the Socket.IO conversation room
@@ -85,7 +94,7 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
 
   if (!chatId) {
     return (
-      <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center bg-[var(--bg-app)]">
+      <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center samvox-chat-wallpaper">
         <div className="w-24 h-24 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center mb-4 shadow-sm p-3">
           <img src={emptyChatAnim} alt="" aria-hidden="true" className="w-full h-full object-contain" />
         </div>
@@ -96,8 +105,8 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
           {t("chat.window.selectChatDesc")}
         </p>
         <div className="mt-6 inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-          <Lock className="w-3 h-3" />
-          <span>End-to-end session authenticated</span>
+          <Lock className="w-3 h-3" aria-hidden="true" />
+          <span>{t("chat.window.secureConnection")}</span>
         </div>
       </div>
     );
@@ -127,25 +136,29 @@ export function ChatWindow({ chatId, onBack, onOpenGroupInfo }) {
   return (
     <div className="h-full w-full flex flex-col bg-[var(--bg-app)] overflow-hidden">
       <ChatHeader
-        chat={activeChat || { id: chatId, name: "Loading..." }}
+        chat={activeChat || { id: chatId, name: t("common.loading") }}
         onBack={onBack}
         onOpenInfo={handleOpenInfo}
       />
 
-      <MessageList
-        targetId={chatId}
-        isGroupChat={isGroupChat}
-        onReply={(msg) => {
-          setEditingMessage(null);
-          setReplyingTo(msg);
-        }}
-        onEdit={(msg) => {
-          setReplyingTo(null);
-          setEditingMessage(msg);
-        }}
-        onRetry={retrySendMessage}
-        onOpenMedia={(url, type) => setLightboxMedia({ url, type })}
-      />
+      <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto flex flex-col">
+          <MessageList
+            targetId={chatId}
+            isGroupChat={isGroupChat}
+            onReply={(msg) => {
+              setEditingMessage(null);
+              setReplyingTo(msg);
+            }}
+            onEdit={(msg) => {
+              setReplyingTo(null);
+              setEditingMessage(msg);
+            }}
+            onRetry={retrySendMessage}
+            onOpenMedia={(url, type) => setLightboxMedia({ url, type })}
+          />
+        </div>
+      </div>
 
       <MessageInput
         targetId={chatId}

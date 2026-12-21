@@ -266,6 +266,27 @@ export const groupApi = {
       params: { q, page, limit },
     });
   },
+
+  /**
+   * Fetches the current user's wrapped E2EE Room Key entries for a group (Phase 4).
+   * Matches backend: GET /api/v1/groups/:groupId/keys
+   */
+  async getGroupKeys(groupId) {
+    if (!groupId) throw new Error("Group ID is required.");
+    return apiClient.get(`${API_ENDPOINTS.GROUPS.BY_ID(groupId)}/keys`);
+  },
+
+  /**
+   * Publishes wrapped E2EE Room Keys for group members (Phase 4).
+   * Matches backend: PUT /api/v1/groups/:groupId/keys
+   */
+  async saveGroupKeys(groupId, { keyVersion, keys }) {
+    if (!groupId) throw new Error("Group ID is required.");
+    return apiClient.put(`${API_ENDPOINTS.GROUPS.BY_ID(groupId)}/keys`, {
+      keyVersion,
+      keys,
+    });
+  },
 };
 
 export default groupApi;

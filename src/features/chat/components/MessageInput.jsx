@@ -19,7 +19,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { EmojiPicker } from "@/components/common/EmojiPicker";
+import { Tooltip } from "@/components/common/Tooltip";
 import { FilePreview } from "./FilePreview";
+import { AttachmentMenu } from "./AttachmentMenu";
+import { ATTACHMENT_CATEGORIES } from "../utils/attachmentCategories";
 import { chatStore } from "../store/chatStore";
 import { useTyping } from "../hooks/useTyping";
 import { useSettings } from "@/features/settings/hooks/useSettings";
@@ -39,7 +42,10 @@ export function MessageInput({
   isSending = false,
 }) {
   const { t } = useTranslation();
-  const fileInputRef = useRef(null);
+  const mediaInputRef = useRef(null);
+  const documentInputRef = useRef(null);
+  const audioInputRef = useRef(null);
+  const attachButtonRef = useRef(null);
   const textareaRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const recordingChunksRef = useRef([]);
@@ -56,6 +62,7 @@ export function MessageInput({
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
 
   if (prevEditingMessage !== editingMessage) {
     setPrevEditingMessage(editingMessage);
@@ -112,20 +119,36 @@ export function MessageInput({
     textareaRef.current?.focus();
   };
 
-  const handleFilesChosen = (e) => {
+  const handleSelectAttachmentCategory = (categoryKey) => {
+    if (categoryKey === "media") mediaInputRef.current?.click();
+    else if (categoryKey === "document") documentInputRef.current?.click();
+    else if (categoryKey === "audio") audioInputRef.current?.click();
+  };
+
+  const handleFilesChosen = (e, categoryKey = "media") => {
     const incoming = Array.from(e.target.files || []);
     if (incoming.length === 0) return;
 
+    const category = ATTACHMENT_CATEGORIES[categoryKey] || ATTACHMENT_CATEGORIES.media;
     const maxCount =
       APP_CONSTANTS?.UPLOADS?.MAX_MULTIPLE_FILES_COUNT ||
       APP_CONSTANTS?.MAX_MULTIPLE_FILES_COUNT ||
       10;
+    const willBeMultiple = selectedFiles.length + incoming.length > 1;
+    const effectiveMaxSizeMB = willBeMultiple
+      ? category.maxBulkSizeMB
+      : category.maxSizeMB;
+
     const validBatch = [];
 
     for (const file of incoming) {
-      const check = validateFile(file);
+      const check = validateFile(file, {
+        allowedTypes: category.allowedTypes,
+        allowedExtensions: category.allowedExtensions,
+        maxSizeMB: effectiveMaxSizeMB,
+      });
       if (!check.valid) {
-        toast.error("Invalid File", { description: check.error });
+        toast.error(t("chat.toasts.invalidFileTitle"), { description: check.error });
         continue;
       }
       validBatch.push(file);
@@ -162,8 +185,8 @@ export function MessageInput({
         setRecordingSeconds((s) => s + 1);
       }, 1000);
     } catch {
-      toast.error("Microphone Access Denied", {
-        description: "Please allow microphone permissions to record voice notes.",
+      toast.error(t("chat.toasts.micDeniedTitle"), {
+        description: t("chat.toasts.micDeniedDesc"),
       });
     }
   };
@@ -200,6 +223,7 @@ export function MessageInput({
     setSelectedFiles([]);
     setVoiceNote(null);
     setShowEmojiPicker(false);
+    setShowAttachMenu(false);
     stopTyping();
     onCancelReply?.();
 
@@ -279,44 +303,86 @@ export function MessageInput({
         className="flex items-end gap-2 px-3 py-2.5"
       >
         {/* Emoji Toggle */}
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setShowEmojiPicker((prev) => !prev)}
-          aria-label={t("chat.input.insertEmoji")}
-          className={cn(
-            "p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0",
-            showEmojiPicker && "text-[var(--brand-primary)] bg-[var(--bg-subtle)]"
-          )}
-        >
-          <Smile className="w-5 h-5" />
-        </button>
+        <Tooltip content={t("chat.input.insertEmoji")} placement="top-start">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => {
+              setShowAttachMenu(false);
+              setShowEmojiPicker((prev) => !prev);
+            }}
+            aria-label={t("chat.input.insertEmoji")}
+            className={cn(
+              "h-10 w-10 flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0",
+              showEmojiPicker && "text-[var(--brand-primary)] bg-[var(--bg-subtle)]"
+            )}
+          >
+            <Smile className="w-5 h-5" />
+          </button>
+        </Tooltip>
 
-        {/* Attachment Trigger */}
+        {/* Attachment Menu Trigger + Category-Filtered File Inputs */}
         {!editingMessage && (
-          <>
+          <div className="relative flex items-center shrink-0">
             <input
-              ref={fileInputRef}
+              ref={mediaInputRef}
               type="file"
               multiple
+              accept={ATTACHMENT_CATEGORIES.media.accept}
               className="hidden"
-              onChange={handleFilesChosen}
+              onChange={(e) => handleFilesChosen(e, "media")}
             />
-            <button
-              type="button"
-              disabled={disabled || isRecording}
-              onClick={() => fileInputRef.current?.click()}
-              aria-label={t("chat.input.attach")}
-              className="p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0"
-            >
-              <Paperclip className="w-5 h-5" />
-            </button>
-          </>
+            <input
+              ref={documentInputRef}
+              type="file"
+              multiple
+              accept={ATTACHMENT_CATEGORIES.document.accept}
+              className="hidden"
+              onChange={(e) => handleFilesChosen(e, "document")}
+            />
+            <input
+              ref={audioInputRef}
+              type="file"
+              multiple
+              accept={ATTACHMENT_CATEGORIES.audio.accept}
+              className="hidden"
+              onChange={(e) => handleFilesChosen(e, "audio")}
+            />
+
+            {showAttachMenu && (
+              <AttachmentMenu
+                triggerRef={attachButtonRef}
+                onSelectCategory={handleSelectAttachmentCategory}
+                onClose={() => setShowAttachMenu(false)}
+              />
+            )}
+
+            <Tooltip content={t("chat.input.attach")} placement="top-start">
+              <button
+                ref={attachButtonRef}
+                type="button"
+                disabled={disabled || isRecording}
+                onClick={() => {
+                  setShowEmojiPicker(false);
+                  setShowAttachMenu((prev) => !prev);
+                }}
+                aria-label={t("chat.input.attach")}
+                aria-haspopup="menu"
+                aria-expanded={showAttachMenu}
+                className={cn(
+                  "h-10 w-10 flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0",
+                  showAttachMenu && "text-[var(--brand-primary)] bg-[var(--bg-subtle)]"
+                )}
+              >
+                <Paperclip className="w-5 h-5" />
+              </button>
+            </Tooltip>
+          </div>
         )}
 
         {/* Textarea or Live Recording Bar */}
         {isRecording ? (
-          <div className="flex-1 flex items-center justify-between px-3.5 py-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs">
+          <div className="flex-1 h-10 flex items-center justify-between px-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs">
             <span className="flex items-center gap-2 font-medium text-rose-500">
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
               {t("chat.input.recording")} ({recordingSeconds}s)
@@ -331,43 +397,47 @@ export function MessageInput({
             onChange={handleTextChange}
             onKeyDown={handleKeyDown}
             placeholder={t("chat.input.placeholder")}
-            className="flex-1 max-h-32 resize-none rounded-2xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
+            className="flex-1 min-h-10 max-h-32 resize-none rounded-2xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-4 py-[9px] text-xs sm:text-sm leading-5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
           />
         )}
 
         {/* Send / Save Edit / Voice Record Button */}
         {hasPayload ? (
-          <button
-            type="submit"
-            disabled={disabled || isSending}
-            aria-label={editingMessage ? t("common.save") : t("chat.input.send")}
-            className="p-2.5 rounded-xl bg-[var(--brand-primary)] text-white hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 shadow-xs"
-          >
-            {editingMessage ? (
-              <Check className="w-4 h-4" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
-          </button>
+          <Tooltip content={editingMessage ? t("common.save") : t("chat.input.send")} placement="top-end">
+            <button
+              type="submit"
+              disabled={disabled || isSending}
+              aria-label={editingMessage ? t("common.save") : t("chat.input.send")}
+              className="h-10 w-10 flex items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:opacity-90 disabled:opacity-50 transition-opacity shrink-0 shadow-xs"
+            >
+              {editingMessage ? (
+                <Check className="w-4 h-4" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+            </button>
+          </Tooltip>
         ) : !editingMessage ? (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={isRecording ? handleStopRecording : handleStartRecording}
-            aria-label={isRecording ? "Stop recording" : "Record voice note"}
-            className={cn(
-              "p-2.5 rounded-xl transition-colors shrink-0",
-              isRecording
-                ? "bg-rose-500 text-white hover:bg-rose-600"
-                : "text-[var(--text-muted)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)]"
-            )}
-          >
-            {isRecording ? (
-              <Square className="w-4 h-4" />
-            ) : (
-              <Mic className="w-5 h-5" />
-            )}
-          </button>
+          <Tooltip content={isRecording ? "Stop recording" : "Record voice note"} placement="top-end">
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={isRecording ? handleStopRecording : handleStartRecording}
+              aria-label={isRecording ? "Stop recording" : "Record voice note"}
+              className={cn(
+                "h-10 w-10 flex items-center justify-center rounded-xl transition-colors shrink-0",
+                isRecording
+                  ? "bg-rose-500 text-white hover:bg-rose-600"
+                  : "text-[var(--text-muted)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-subtle)]"
+              )}
+            >
+              {isRecording ? (
+                <Square className="w-4 h-4" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
+            </button>
+          </Tooltip>
         ) : null}
       </form>
     </div>

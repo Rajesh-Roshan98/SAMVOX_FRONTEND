@@ -90,9 +90,9 @@ export function useGroup(groupId = null) {
       if (iconFile && newId) {
         try {
           const uploaded = await uploadApi.uploadGroupIcon(newId, iconFile);
-          return uploaded?.group || uploaded || createdGroup;
+          return { ...(uploaded?.group || uploaded || createdGroup), _iconUploadFailed: false };
         } catch {
-          toast.warning("Group created, but icon upload failed.");
+          return { ...createdGroup, _iconUploadFailed: true };
         }
       }
       return createdGroup;
@@ -100,12 +100,18 @@ export function useGroup(groupId = null) {
     onSuccess: (createdGroup) => {
       const newId = createdGroup?.id || createdGroup?._id;
       syncGroupCaches(newId);
+      if (createdGroup?._iconUploadFailed) {
+        toast.warning(i18n.t("groups.toasts.createSuccess"), {
+          description: i18n.t("groups.toasts.createPartialIcon"),
+        });
+        return;
+      }
       toast.success(i18n.t("groups.toasts.createSuccess"), {
         description: createdGroup?.name,
       });
     },
     onError: (err) => {
-      toast.error(i18n.t("groups.toasts.createFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.createGroupFailed"), { description: err.message });
     },
   });
 
@@ -118,7 +124,7 @@ export function useGroup(groupId = null) {
       toast.success(i18n.t("groups.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.updateGroupFailed"), { description: err.message });
     },
   });
 
@@ -130,7 +136,7 @@ export function useGroup(groupId = null) {
       toast.success(i18n.t("groups.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.updateGroupIconFailed"), { description: err.message });
     },
   });
 
@@ -143,7 +149,7 @@ export function useGroup(groupId = null) {
       toast.success(i18n.t("groups.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.updateGroupSettingsFailed"), { description: err.message });
     },
   });
 
@@ -158,7 +164,7 @@ export function useGroup(groupId = null) {
       );
     },
     onError: (err) => {
-      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.addMembersFailed"), { description: err.message });
     },
   });
 
@@ -169,7 +175,7 @@ export function useGroup(groupId = null) {
       toast.success(i18n.t("groups.toasts.memberRemoved"));
     },
     onError: (err) => {
-      toast.error(i18n.t("groups.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.removeMemberFailed"), { description: err.message });
     },
   });
 
@@ -178,10 +184,10 @@ export function useGroup(groupId = null) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
-      toast.success("Promoted to Group Admin");
+      toast.success(i18n.t("toast.success.promotedAdmin"));
     },
     onError: (err) => {
-      toast.error("Promotion Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.promoteAdminFailed"), { description: err.message });
     },
   });
 
@@ -190,10 +196,10 @@ export function useGroup(groupId = null) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
-      toast.success("Admin demoted to Member");
+      toast.success(i18n.t("toast.success.demotedAdmin"));
     },
     onError: (err) => {
-      toast.error("Demotion Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.demoteAdminFailed"), { description: err.message });
     },
   });
 
@@ -202,10 +208,10 @@ export function useGroup(groupId = null) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
-      toast.success("Group ownership transferred");
+      toast.success(i18n.t("toast.success.transferredOwnership"));
     },
     onError: (err) => {
-      toast.error("Ownership Transfer Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.transferOwnershipFailed"), { description: err.message });
     },
   });
 
@@ -232,10 +238,12 @@ export function useGroup(groupId = null) {
             }
           : old
       );
-      toast.success(res?.isReset ? "Invite link reset" : "Invite link generated");
+      toast.success(
+        res?.isReset ? i18n.t("toast.success.inviteReset") : i18n.t("toast.success.inviteGenerated")
+      );
     },
     onError: (err) => {
-      toast.error("Invite Generation Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.generateInviteFailed"), { description: err.message });
     },
   });
 
@@ -257,10 +265,10 @@ export function useGroup(groupId = null) {
             }
           : old
       );
-      toast.success("Invite link revoked");
+      toast.success(i18n.t("toast.success.inviteRevoked"));
     },
     onError: (err) => {
-      toast.error("Revoke Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.revokeInviteFailed"), { description: err.message });
     },
   });
 
@@ -268,17 +276,17 @@ export function useGroup(groupId = null) {
     mutationFn: (inviteCode) => groupApi.joinViaInvite(inviteCode),
     onSuccess: (res) => {
       if (res?.pendingApproval) {
-        toast.info(`Join request sent for ${res?.name || "group"}`, {
-          description: "A group admin must approve your request before you can view messages.",
+        toast.info(i18n.t("toast.success.joinRequestSent", { name: res?.name || "group" }), {
+          description: i18n.t("toast.success.joinRequestPendingDesc"),
         });
         return;
       }
       const joinedId = res?.id || res?._id;
       syncGroupCaches(joinedId);
-      toast.success(`Joined ${res?.name || "group"}`);
+      toast.success(i18n.t("toast.success.joinedGroup", { name: res?.name || "group" }));
     },
     onError: (err) => {
-      toast.error("Unable to Join Group", { description: err.message });
+      toast.error(i18n.t("toast.titles.joinGroupFailed"), { description: err.message });
     },
   });
 
@@ -287,10 +295,10 @@ export function useGroup(groupId = null) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.groups.detail(groupId), updated);
       syncGroupCaches(groupId);
-      toast.success("Join request approved");
+      toast.success(i18n.t("toast.success.joinRequestApproved"));
     },
     onError: (err) => {
-      toast.error("Approval Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.approveRequestFailed"), { description: err.message });
     },
   });
 
@@ -298,10 +306,10 @@ export function useGroup(groupId = null) {
     mutationFn: (userId) => groupApi.rejectRequest(groupId, userId),
     onSuccess: () => {
       syncGroupCaches(groupId);
-      toast.success("Join request declined");
+      toast.success(i18n.t("toast.success.joinRequestDeclined"));
     },
     onError: (err) => {
-      toast.error("Decline Failed", { description: err.message });
+      toast.error(i18n.t("toast.titles.rejectRequestFailed"), { description: err.message });
     },
   });
 
@@ -316,7 +324,7 @@ export function useGroup(groupId = null) {
       navigate(ROUTES.CHAT.BASE);
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.leaveGroupFailed"), { description: err.message });
     },
   });
 
@@ -330,7 +338,7 @@ export function useGroup(groupId = null) {
       navigate(ROUTES.CHAT.BASE);
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.deleteGroupFailed"), { description: err.message });
     },
   });
 

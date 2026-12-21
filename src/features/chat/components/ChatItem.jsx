@@ -23,6 +23,7 @@ import { UnreadBadge } from "@/components/common/UnreadBadge";
 import { Dropdown } from "@/components/common/Dropdown";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { SeenStatus } from "./SeenStatus";
+import { useDecryptedText } from "../hooks/useDecryptedText";
 import { authStore } from "@/features/auth/store/authStore";
 import { isOwnMessage, resolveMessageDeliveryState } from "../utils/messageHelpers";
 import { chatStore } from "../store/chatStore";
@@ -91,6 +92,17 @@ export function ChatItem({
     : chat.lastUpdatedTimeAgo || "";
 
   const isTyping = Array.isArray(typingUsers) && typingUsers.length > 0;
+  const { text: decryptedLastMsg } = useDecryptedText(
+    chat.lastMessage?.isEncrypted ? chat.lastMessage : null,
+    currentUserId,
+    !chat.isGroupChat ? chat.participantId : null,
+    "🔒 Encrypted message",
+    { isGroupChat: Boolean(chat.isGroupChat), groupId: chat.isGroupChat ? chat.groupId || chatId : null }
+  );
+  const resolvedLastMessage =
+    chat.lastMessage?.isEncrypted && !chat.lastMessage?.deletedForEveryone
+      ? { ...chat.lastMessage, content: decryptedLastMsg }
+      : chat.lastMessage;
   const msgType = (chat.lastMessage?.messageType || chat.lastMessage?.type || "").toLowerCase();
   const showLastMessageTicks =
     Boolean(chat.lastMessage) &&
@@ -228,7 +240,7 @@ export function ChatItem({
                     <FileText className="w-3 h-3 shrink-0" />
                   )}
                   <span className="truncate">
-                    {formatLastMessageSnippet(chat.lastMessage)}
+                    {formatLastMessageSnippet(resolvedLastMessage)}
                   </span>
                 </span>
               )}

@@ -44,9 +44,7 @@ export function JoinGroupModal({ isOpen, onClose }) {
   const handleLookupPreview = async (e) => {
     e.preventDefault();
     if (!inviteCode) {
-      const msg = t("groups.join.codeRequired", "Please enter an invite link or code.");
-      setErrorMsg(msg);
-      setLiveAnnouncement(msg);
+      setErrorMsg(t("groups.join.codeRequired", "Please enter an invite link or code."));
       return;
     }
 
@@ -58,9 +56,7 @@ export function JoinGroupModal({ isOpen, onClose }) {
       setPreview(data);
       setLiveAnnouncement(t("groups.join.previewLoaded", { name: data?.name, defaultValue: `Loaded preview for ${data?.name}` }));
     } catch (err) {
-      const msg = err?.message || t("groups.join.invalidCode", "Invalid or expired invite link.");
-      setErrorMsg(msg);
-      setLiveAnnouncement(msg);
+      setErrorMsg(err?.message || t("groups.join.invalidCode", "Invalid or expired invite link."));
     } finally {
       setIsLoadingPreview(false);
     }
@@ -70,11 +66,6 @@ export function JoinGroupModal({ isOpen, onClose }) {
     if (!inviteCode || isJoiningViaInvite) return;
     try {
       const res = await joinViaInvite(inviteCode);
-      setLiveAnnouncement(
-        res?.pendingApproval
-          ? t("groups.join.pending", "Join request pending admin approval")
-          : t("groups.join.joinedAnnouncement", "Successfully joined group")
-      );
       handleClose();
       if (!res?.pendingApproval) {
         const joinedId = res?.id || res?._id || preview?.id;

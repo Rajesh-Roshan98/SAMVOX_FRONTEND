@@ -84,7 +84,7 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
     });
 
     if (!check.valid) {
-      toast.error("Invalid Icon", { description: check.error });
+      toast.error(t("groups.toasts.invalidIconTitle"), { description: check.error });
       return;
     }
 
@@ -129,17 +129,18 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
       remainingUses <= Math.max(1, Math.ceil(maxUsesCount * 0.2))
   );
 
-  const handleCopyInvite = async (value = inviteUrl || inviteCode, label = "Invite link") => {
+  const inviteLinkLabel = t("groups.invite.linkLabel", "Invite link");
+  const inviteCodeLabel = t("groups.invite.codeLabel", "Invite code");
+
+  const handleCopyInvite = async (value = inviteUrl || inviteCode, label = inviteLinkLabel) => {
     if (!value) return;
     try {
       await navigator.clipboard.writeText(value);
       const msg = t("groups.invite.copied", { label, defaultValue: `${label} copied to clipboard` });
       toast.success(msg);
-      setLiveAnnouncement(msg);
     } catch {
       const errMsg = t("groups.invite.copyFailed", { label, defaultValue: `Failed to copy ${label.toLowerCase()}` });
       toast.error(errMsg);
-      setLiveAnnouncement(errMsg);
     }
   };
 
@@ -157,7 +158,7 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
         if (err?.name === "AbortError") return;
       }
     }
-    await handleCopyInvite(inviteUrl, "Invite link");
+    await handleCopyInvite(inviteUrl, inviteLinkLabel);
   };
 
   const handleGenerateInvite = async () => {
@@ -166,9 +167,8 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
         expiresInHours: expiresInHours ? Number(expiresInHours) : null,
         maxUses: maxUses ? Number(maxUses) : null,
       });
-      setLiveAnnouncement(t("groups.invite.generatedAnnouncement", "Group invite link is now active."));
     } catch {
-      setLiveAnnouncement(t("groups.invite.generateFailedAnnouncement", "Failed to generate invite link."));
+      // Toast handled by useGroup
     } finally {
       setConfirmInviteAction(null);
     }
@@ -177,9 +177,8 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
   const handleConfirmRevoke = async () => {
     try {
       await revokeInviteLink();
-      setLiveAnnouncement(t("groups.invite.revokedAnnouncement", "Group invite link has been revoked."));
     } catch {
-      setLiveAnnouncement(t("groups.invite.revokeFailedAnnouncement", "Failed to revoke invite link."));
+      // Toast handled by useGroup
     } finally {
       setConfirmInviteAction(null);
     }
@@ -420,7 +419,7 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
                       type="button"
                       variant="primary"
                       size="xs"
-                      onClick={() => handleCopyInvite(inviteUrl, "Invite link")}
+                      onClick={() => handleCopyInvite(inviteUrl, inviteLinkLabel)}
                     >
                       <Copy className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
                       {t("groups.invite.copyLink", "Copy Link")}
@@ -429,7 +428,7 @@ export function GroupInfoModal({ isOpen, onClose, groupId }) {
                       type="button"
                       variant="outline"
                       size="xs"
-                      onClick={() => handleCopyInvite(inviteCode, "Invite code")}
+                      onClick={() => handleCopyInvite(inviteCode, inviteCodeLabel)}
                     >
                       {t("groups.invite.copyCode", "Copy Code")}
                     </Button>

@@ -1,5 +1,5 @@
 /**
- * Client-Only Chat Workspace Store (Zustand)
+ * Client-Only Chat Store (Zustand)
  * Tracks active conversation selection, sidebar filter tabs, search query,
  * and unsent message drafts per conversation.
  */

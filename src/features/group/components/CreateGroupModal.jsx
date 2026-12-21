@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Users,
   ArrowRight,
@@ -32,6 +33,7 @@ import { ROUTE_BUILDERS } from "@/constants/routes";
 import { cn } from "@/utils/cn";
 
 export function CreateGroupModal({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -97,8 +99,9 @@ export function CreateGroupModal({ isOpen, onClose }) {
       if (exists) {
         return prev.filter((u) => (u.id || u._id).toString() !== uid);
       }
-      if (prev.length >= (APP_CONSTANTS?.GROUP?.MAX_BULK_ADD || 50)) {
-        toast.warning("Maximum initial member selection reached.");
+      const maxInitialMembers = APP_CONSTANTS?.GROUP?.MAX_BULK_ADD || 50;
+      if (prev.length >= maxInitialMembers) {
+        toast.warning(t("groups.toasts.maxInitialMembers", { count: maxInitialMembers }));
         return prev;
       }
       return [...prev, user];
@@ -115,7 +118,7 @@ export function CreateGroupModal({ isOpen, onClose }) {
     });
 
     if (!check.valid) {
-      toast.error("Invalid Group Icon", { description: check.error });
+      toast.error(t("groups.toasts.invalidIconTitle"), { description: check.error });
       return;
     }
 
@@ -130,12 +133,12 @@ export function CreateGroupModal({ isOpen, onClose }) {
     const maxLen = APP_CONSTANTS?.GROUP?.MAX_NAME_LENGTH || 60;
 
     if (trimmedName.length < minLen || trimmedName.length > maxLen) {
-      toast.error(`Group name must be between ${minLen} and ${maxLen} characters.`);
+      toast.error(t("groups.toasts.nameLengthRange", { min: minLen, max: maxLen }));
       return;
     }
 
     if (selectedUsers.length === 0) {
-      toast.error("Please select at least one member.");
+      toast.error(t("groups.toasts.selectOneMember"));
       setStep(1);
       return;
     }

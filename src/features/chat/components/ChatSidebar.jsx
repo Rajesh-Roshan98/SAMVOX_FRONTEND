@@ -1,6 +1,6 @@
 /**
  * Complete Left-Hand Conversation & Discovery Sidebar
- * Assembles workspace header, quick actions (New Chat, Blocked Contacts),
+ * Assembles sidebar header, quick actions (New Chat, Blocked Contacts),
  * ChatSearch filter bar, and ChatList feed.
  */
 
@@ -73,7 +73,7 @@ export function ChatSidebar({ onOpenCreateGroup }) {
         aria-label={t("chat.sidebar.title")}
         className="h-full w-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-default)]"
       >
-        {/* Top Workspace Header */}
+        {/* Top Sidebar Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] shrink-0">
           <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
             {t("chat.sidebar.title")}
@@ -108,7 +108,7 @@ export function ChatSidebar({ onOpenCreateGroup }) {
               trigger={
                 <button
                   type="button"
-                  aria-label="Inbox options"
+                  aria-label={t("chat.sidebar.inboxOptions")}
                   className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
                 >
                   <MoreVertical className="w-4 h-4" />
