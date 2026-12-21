@@ -24,6 +24,7 @@ import { useSettings } from "@/features/settings/hooks/useSettings";
 import { Skeleton } from "@/components/common/Skeleton";
 import { ErrorState } from "@/components/common/ErrorState";
 import { cn } from "@/utils/cn";
+import usePageMeta from "@/hooks/usePageMeta";
 
 const SETTINGS_TABS = [
   { id: "appearance", labelKey: "settings.tabs.appearance", icon: Palette },
@@ -42,6 +43,10 @@ function SettingsPage() {
   const activeTab = SETTINGS_TABS.some((tab) => tab.id === tabParam)
     ? tabParam
     : "appearance";
+  const activeTabObj = SETTINGS_TABS.find((tab) => tab.id === activeTab);
+  usePageMeta({
+    title: activeTabObj ? `${t(activeTabObj.labelKey)} Settings` : "Settings",
+  });
 
   const {
     settings,
@@ -95,7 +100,7 @@ function SettingsPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
         {/* Navigation Rail */}
         <nav
-          aria-label="Settings sections"
+          aria-label={t("settings.navAriaLabel")}
           className="flex md:flex-col gap-1 overflow-x-auto p-1.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)]"
         >
           {SETTINGS_TABS.map((tab) => {
@@ -109,7 +114,7 @@ function SettingsPage() {
                 className={cn(
                   "flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors text-left",
                   isActive
-                    ? "bg-[var(--brand-primary)] text-white shadow-2xs"
+                    ? "bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] shadow-2xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 )}
               >

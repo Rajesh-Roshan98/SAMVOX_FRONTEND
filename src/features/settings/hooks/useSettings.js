@@ -123,7 +123,7 @@ export function useSettings() {
       if (context?.previousSettings) {
         queryClient.setQueryData(queryKeys.settings.details(), context.previousSettings);
       }
-      toast.error(i18n.t("settings.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.saveSettingFailed"), { description: err.message });
     },
   });
 
@@ -143,22 +143,20 @@ export function useSettings() {
       toast.success(i18n.t("settings.toasts.resetSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("settings.toasts.resetFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.resetSettingsFailed"), { description: err.message });
     },
   });
 
   // 4. REQUEST GDPR DATA EXPORT
   const exportDataMutation = useMutation({
     mutationFn: (payload) => settingsApi.requestDataExport(payload),
-    onSuccess: (res) => {
+    onSuccess: () => {
       toast.success(i18n.t("settings.toasts.exportRequested"), {
-        description:
-          res?.message ||
-          i18n.t("settings.account.exportDesc"),
+        description: i18n.t("settings.account.exportDesc"),
       });
     },
     onError: (err) => {
-      toast.error(i18n.t("settings.toasts.exportFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.exportDataFailed"), { description: err.message });
     },
   });
 

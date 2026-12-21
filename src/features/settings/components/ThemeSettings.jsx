@@ -4,7 +4,7 @@
  * via PATCH /api/v1/settings/appearance.
  */
 
-import { Sun, Moon, Monitor, Clock, Globe } from "lucide-react";
+import { Sun, Moon, Monitor, Clock, Globe, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_UI_LANGUAGES } from "@/i18n";
 import { cn } from "@/utils/cn";
@@ -80,7 +80,7 @@ export function ThemeSettings({ appearance = {}, onUpdate }) {
                   className={cn(
                     "p-2 rounded-xl",
                     selected
-                      ? "bg-[var(--brand-primary)] text-white"
+                      ? "bg-[var(--brand-primary)] text-[var(--brand-primary-fg)]"
                       : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
                   )}
                 >
@@ -107,14 +107,20 @@ export function ThemeSettings({ appearance = {}, onUpdate }) {
             <Clock className="w-4 h-4 text-[var(--brand-primary)]" />
             <span>{t("settings.appearance.timestampFormat")}</span>
           </div>
-          <select
-            value={activeTimeFormat}
-            onChange={(e) => onUpdate?.({ timeFormat: e.target.value })}
-            className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]"
-          >
-            <option value="12hr">{t("settings.appearance.time12h")}</option>
-            <option value="24hr">{t("settings.appearance.time24h")}</option>
-          </select>
+          <div className="relative">
+            <select
+              value={activeTimeFormat}
+              onChange={(e) => onUpdate?.({ timeFormat: e.target.value })}
+              className="w-full appearance-none rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] pl-3 pr-9 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20 transition-colors"
+            >
+              <option value="12hr">{t("settings.appearance.time12h")}</option>
+              <option value="24hr">{t("settings.appearance.time24h")}</option>
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         <div className="p-3.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] space-y-2">
@@ -122,16 +128,22 @@ export function ThemeSettings({ appearance = {}, onUpdate }) {
             <Globe className="w-4 h-4 text-[var(--brand-primary)]" />
             <span>{t("settings.appearance.language")}</span>
           </div>
-          <select
-            value={activeLanguage}
-            onChange={handleLanguageChange}
-            className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]"
-          >
-            <option value="en">English (Default)</option>
-            <option value="hi">हिन्दी (Hindi)</option>
-            <option value="fr">Français (French)</option>
-            <option value="de">Deutsch (German)</option>
-          </select>
+          <div className="relative">
+            <select
+              value={activeLanguage}
+              onChange={handleLanguageChange}
+              className="w-full appearance-none rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] pl-3 pr-9 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20 transition-colors"
+            >
+              <option value="en">English (Default)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="fr">Français (French)</option>
+              <option value="de">Deutsch (German)</option>
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+          </div>
         </div>
       </div>
     </div>

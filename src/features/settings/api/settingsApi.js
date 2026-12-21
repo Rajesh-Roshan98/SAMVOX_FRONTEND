@@ -32,7 +32,7 @@ export const settingsApi = {
   },
 
   /**
-   * Patches messaging workspace preferences.
+   * Patches chat app preferences.
    * Matches backend: PATCH /api/v1/settings/chat -> settingsValidation.updateChatSchema
    */
   async updateChat(payload) {

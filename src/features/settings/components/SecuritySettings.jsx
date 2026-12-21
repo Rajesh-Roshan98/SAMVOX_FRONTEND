@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Smartphone, ChevronRight, ShieldCheck, KeyRound } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { SessionListModal } from "@/features/session/components/SessionListModal";
+import { EncryptedBackupCard } from "./EncryptedBackupCard";
 import { Modal } from "@/components/common/Modal";
 import { Input } from "@/components/common/Input";
 import { PasswordInput } from "@/components/common/PasswordInput";
@@ -53,6 +54,10 @@ export function SecuritySettings({ security = {}, onUpdate }) {
     sendStepUpOtp,
     isSendingStepUpOtp,
   } = useAuth();
+
+  const isOAuthUser = Boolean(
+    currentUser?.authProvider && currentUser.authProvider !== "local"
+  );
 
   const [isSessionsOpen, setIsSessionsOpen] = useState(false);
   const [twoFactorModalMode, setTwoFactorModalMode] = useState(null); // "enable" | "disable" | null
@@ -186,56 +191,63 @@ export function SecuritySettings({ security = {}, onUpdate }) {
         </div>
       </div>
 
-      {/* Active Hardware Sessions Launcher */}
-      <button
-        type="button"
-        onClick={() => setIsSessionsOpen(true)}
-        className="w-full flex items-center justify-between p-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/50 transition-colors text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
-            <Smartphone className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <p className="text-xs font-bold text-[var(--text-primary)]">
-                {t("settings.security.manageDevices")}
-              </p>
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+      {/* Account Access & Devices */}
+      <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setIsSessionsOpen(true)}
+          className="w-full flex items-center justify-between p-3.5 hover:bg-[var(--bg-subtle)]/50 transition-colors text-left"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+              <Smartphone className="w-4 h-4" />
             </div>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              {t("settings.security.manageDevicesDesc")}
-            </p>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("settings.security.manageDevices")}
+                </p>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {t("settings.security.manageDevicesDesc")}
+              </p>
+            </div>
           </div>
-        </div>
-        <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
-      </button>
+          <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+        </button>
 
-      <button
-        type="button"
-        onClick={() => navigate(ROUTES.AUTH.CHANGE_PASSWORD)}
-        className="w-full flex items-center justify-between p-4 bg-[var(--bg-surface-elevated)]/60 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
-            <KeyRound className="w-4 h-4" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[var(--text-primary)]">
-              {t("settings.security.changePassword")}
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              {t("settings.security.changePasswordDesc")}
-            </p>
-          </div>
-        </div>
-        <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
-      </button>
+        {!isOAuthUser && (
+          <button
+            type="button"
+            onClick={() => navigate(ROUTES.AUTH.CHANGE_PASSWORD)}
+            className="w-full flex items-center justify-between p-3.5 hover:bg-[var(--bg-subtle)]/50 transition-colors text-left"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("settings.security.changePassword")}
+                </p>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {t("settings.security.changePasswordDesc")}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+          </button>
+        )}
+      </div>
 
       <SessionListModal
         isOpen={isSessionsOpen}
         onClose={() => setIsSessionsOpen(false)}
       />
+
+      {/* E2EE Phase 3: Passphrase-Based Encrypted Key Backup & Restore */}
+      <EncryptedBackupCard />
       <Modal
         isOpen={Boolean(twoFactorModalMode)}
         onClose={handleCloseTwoFactorModal}

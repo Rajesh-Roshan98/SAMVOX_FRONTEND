@@ -172,10 +172,11 @@ export function AccountSettings({
         <Button
           type="button"
           variant="outline"
-          size="xs"
+          size="sm"
+          className="whitespace-nowrap shrink-0"
           onClick={() => setIsExportModalOpen(true)}
         >
-          <Download className="w-3.5 h-3.5 mr-1.5" />
+          <Download className="w-3.5 h-3.5 mr-1.5 shrink-0" />
           {t("settings.account.requestExport")}
         </Button>
       </div>
@@ -347,12 +348,13 @@ export function AccountSettings({
 
         <Button
           type="button"
-          variant="danger"
-          size="xs"
+          variant="destructive"
+          size="sm"
+          className="whitespace-nowrap shrink-0"
           isLoading={isResetting}
           onClick={() => setIsResetConfirmOpen(true)}
         >
-          <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+          <RotateCcw className="w-3.5 h-3.5 mr-1.5 shrink-0" />
           {t("settings.account.resetDefaults")}
         </Button>
       </div>
@@ -370,11 +372,12 @@ export function AccountSettings({
 
         <Button
           type="button"
-          variant="danger"
-          size="xs"
+          variant="destructive"
+          size="sm"
+          className="whitespace-nowrap shrink-0"
           onClick={() => setIsDeleteConfirmOpen(true)}
         >
-          <UserX className="w-3.5 h-3.5 mr-1.5" />
+          <UserX className="w-3.5 h-3.5 mr-1.5 shrink-0" />
           {t("settings.account.deleteButton")}
         </Button>
       </div>
