@@ -69,6 +69,7 @@ All REST requests pass through the canonical `apiClient` instance in `src/servic
 | `uploadDocument` | `POST /api/v1/uploads/attachment` | `document` |
 | `uploadGroupIcon` | `POST /api/v1/uploads/group-avatar/:groupId` | `groupIcon` |
 | `uploadMultipleMedia` | `POST /api/v1/uploads/multiple` | `mediaFiles` |
+| `uploadEncryptedMedia` | `POST /api/v1/uploads/encrypted-media` | `media` (`application/octet-stream`) |
 
 ---
 
@@ -77,3 +78,10 @@ All REST requests pass through the canonical `apiClient` instance in `src/servic
 * **Connection Management (`SocketProvider.jsx` & `socketClient.js`):** Connects automatically when `isAuthenticated`, `accessToken`, and `isOnline` are all truthy. Passes `auth: { token, deviceId }` in the Socket.IO handshake with `transports: ["websocket", "polling"]` and `withCredentials: true`.
 * **Reconnection (`reconnectManager.js`):** Tracks `connected`, `connecting`, `reconnecting`, and `disconnected` states with exponential backoff (`reconnectionAttempts: 10`, `1000ms`–`10000ms`).
 * **Cache Synchronization (`socketHandlers.js`):** Listens to canonical events defined in `src/constants/socketEvents.js` (and synchronized at boot from `GET /api/v1/config/client`) and updates TanStack React Query caches and Zustand stores directly for presence (`user:online`, `user:offline`), messages (`message:receive`, `message:edited`, `message:deleted`, `message:reaction`, `message:seen`, `message:delivered`), typing, groups, sessions (`session:revoked`, `session:all_revoked`), settings, and notifications (`notification:new`, `notification:count_updated`).
+
+---
+
+## 7. Server Health Polling & E2EE Key Sync
+
+* **Cold-Start Wakeup (`src/hooks/useServerHealth.js`):** When `isServerUnreachable` is true while the browser is online, `ServerWakeupGate` polls `GET /health` (using `SERVER_ROOT_URL` with `_skipAuthRefresh: true`) every `3000ms` (up to `75000ms` before displaying a manual retry option).
+* **E2EE Key & Backup Sync:** Publishes SPKI public keys (`PUT /users/me/keys`), fetches peer public keys (`GET /users/:id/public-key`), syncs passphrase-encrypted private key backups (`GET/PUT /users/me/key-backup`), and exchanges encrypted group room keys (`GET/PUT /groups/:groupId/keys`).

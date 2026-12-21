@@ -25,7 +25,7 @@ This document describes the architecture of the **SAMVOX Frontend** web client (
 * **Server State:** TanStack React Query `^5.104.0`
 * **Client State:** Zustand `^5.0.15`
 * **HTTP & Real-Time:** Axios `^1.20.0` and Socket.IO Client `^4.8.4`
-* **Styling & UI:** Tailwind CSS `^4.3.3`, `clsx`, `tailwind-merge`, `lucide-react`, `sonner`
+* **Styling & UI:** Tailwind CSS `^4.3.3`, `clsx`, `tailwind-merge`, `lucide-react`, `sonner`, `emoji-picker-react` `^5.3.0`
 * **Internationalization:** `i18next` `^27.2.10` and `react-i18next` `^18.0.3`
 * **Testing:** Vitest `^5.0.2`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`
 
@@ -42,11 +42,11 @@ This document describes the architecture of the **SAMVOX Frontend** web client (
 | `src/components/` | Reusable UI primitives (`common/`), navigation bar (`navbar/`), and public storefront wrappers (`public/`) |
 | `src/constants/` | Frozen endpoint paths (`apiConstants.js`), operational limits (`appConstants.js`), React Query keys (`queryKeys.js`), route paths (`routes.js`), and Socket.IO event names (`socketEvents.js`) |
 | `src/data/` | Static content (`helpArticles.js`) |
-| `src/features/` | Domain-isolated feature modules (`auth`, `chat`, `group`, `landing`, `notification`, `profile`, `session`, `settings`, `user`), each encapsulating its own `api/`, `components/`, `hooks/`, `store/`, and `utils/` |
+| `src/features/` | Domain-isolated feature modules (`auth`, `chat`, `contact`, `group`, `landing`, `notification`, `profile`, `session`, `settings`, `user`), each encapsulating its own `api/`, `components/`, `hooks/`, `store/`, and `utils/` |
 | `src/hooks/` | Shared cross-cutting hooks (`useDebounce`, `useInfiniteScroll`, `useOnlineStatus`, `useSocket`, `useTheme`, `useMediaQuery`, `usePageMeta`, etc.) |
 | `src/i18n/` | `i18next` initialization and locale translation files (`en.json`, `hi.json`, `fr.json`, `de.json`) |
 | `src/pages/` | Lazy-loaded page components mapped to routes |
-| `src/services/` | Infrastructure adapters for HTTP (`api/`), WebSockets (`socket/`), and browser storage (`storage/`) |
+| `src/services/` | Infrastructure adapters for HTTP (`api/`), WebSockets (`socket/`), Web Crypto E2EE (`crypto/`), and browser storage (`storage/`) |
 | `src/styles/` | Tailwind entry stylesheet (`index.css`) and CSS custom property themes (`themes.css`) |
 | `src/tests/` | Vitest global setup (`setup/setupTests.js`) and unit test suites (`unit/`) |
 | `src/utils/` | Shared helpers (`cn.js`, `dateUtils.js`, `errorHandler.js`, `fileHelpers.js`, `logger.js`, `validators.js`, etc.) |
@@ -68,12 +68,14 @@ Before rendering the React tree, `bootstrap()` runs asynchronously:
     <ToastProvider>
       <SocketProvider>
         <AmbientOfflineBanner />
+        <ServerWakeupGate />
         <AppRouter />
       </SocketProvider>
     </ToastProvider>
   </ThemeProvider>
 </QueryProvider>
 ```
+`ServerWakeupGate` uses `useServerHealth` (`GET /health` polling) and `ServerWakeupScreen` when `isServerUnreachable` is true while online.
 
 ---
 
@@ -82,12 +84,12 @@ Before rendering the React tree, `bootstrap()` runs asynchronously:
 All page components in `AppRouter.jsx` are lazy-loaded via `React.lazy()` and wrapped in `<Suspense fallback={<RouteLoadingFallback />}>` with a shared `RootErrorFallback` error boundary.
 
 ### Route Groups
-* **Public Storefront (`LandingLayout`):** `/`, `/features`, `/security`, `/help`, `/help/:slug`, `/privacy`, `/terms`
+* **Public Storefront (`LandingLayout`):** `/` (wrapped in `HomeGate` to redirect authenticated users to `/chat`), `/features`, `/security`, `/help`, `/help/:slug`, `/privacy`, `/terms`, `/contact`
 * **Public Auth (`PublicRoute` + `AuthLayout`):** `/login`, `/register`, `/verify-email` (redirects authenticated users to `/chat` or their prior `location.state.from`)
-* **Account Recovery (`AuthLayout`):** `/forgot-password`, `/reset-password` (accessible regardless of auth state)
+* **Account Recovery (`AuthLayout`):** `/forgot-password` (`/reset-password` redirects to `/forgot-password`)
 * **Protected Workspace (`ProtectedRoute`):**
   * `ChatLayout`: `/chat`, `/chat/:chatId`
-  * `MainLayout`: `/profile`, `/settings`, `/settings/:tab`
+  * `MainLayout`: `/profile`, `/settings`, `/settings/:tab`, `/change-password`, `/join/:inviteCode`
 * **Fallback Routes:** `/unauthorized`, `/404`, `*`
 
 ### Guard Behavior
@@ -111,7 +113,8 @@ SAMVOX Frontend enforces a strict boundary between server state and client state
 | Feature | Key Capabilities |
 | :--- | :--- |
 | `auth` | Login, registration, email OTP verification, password reset, 2FA challenge/setup, Google & GitHub OAuth, step-up identity verification, account deletion |
-| `chat` | Conversation list, direct chat creation, infinite-scroll messages, sending/editing/deleting, reactions, pinning, starring, typing indicators, seen status |
+| `chat` | Conversation list, direct chat creation, infinite-scroll messages, sending/editing/deleting, reactions, pinning, starring, typing indicators, seen status, E2EE text & media decryption hooks |
+| `contact` | Public Contact Us inquiry API integration (`contactApi.js`) |
 | `group` | Group creation, member management, admin promotion/demotion, ownership transfer, invite links, join requests, group settings |
 | `landing` | Landing page capability pillars, device continuity, product preview, trust sections |
 | `notification` | Notification inbox, unread badge counts, mark-as-read, batch deletion |
@@ -131,4 +134,12 @@ SAMVOX Frontend enforces a strict boundary between server state and client state
 
 ## 8. Testing Architecture
 
-Unit tests are executed via **Vitest** (`npm test`) in a `jsdom` environment configured in `vite.config.js` and `src/tests/setup/setupTests.js`. The `src/tests/unit/` directory contains 7 test suites covering API contracts, stores, auth workflows, routing, and utility functions.
+Unit tests are executed via **Vitest** (`npm test`) in a `jsdom` environment configured in `vite.config.js` and `src/tests/setup/setupTests.js`. The `src/tests/unit/` directory contains 9 test suites covering API contracts, stores, auth workflows, group invite UI, private user search, routing, and utility functions.
+
+---
+
+## 9. Client-Side E2EE Architecture (`src/services/crypto/`)
+
+* **Web Crypto Engine (`e2eeService.js`):** Uses native `window.crypto.subtle` for ECDH P-256 identity keypairs, AES-GCM 256-bit authenticated encryption (12-byte random IVs), and PBKDF2 (SHA-256, 600,000 iterations) passphrase key-wrapping for encrypted backups.
+* **Key Persistence (`cryptoKeyStore.js`):** Stores non-extractable private keys in browser IndexedDB.
+* **Message & Group Helpers (`e2eeMessageHelper.js`, `e2eeGroupHelper.js`):** Handles per-conversation key derivation, group room key distribution, and encrypted media attachment workflows.

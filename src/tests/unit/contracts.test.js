@@ -66,7 +66,9 @@ describe("Unified Error Normalizer (parseApiError)", () => {
     expect(parsed._isParsedApiError).toBe(true);
     expect(parsed.status).toBe(401);
     expect(parsed.code).toBe("AUTH_007");
-    expect(parsed.message).toBe("Invalid email or password.");
+    expect(parsed.message).toBe(
+      "Your session has expired. Please sign in again."
+    );
     expect(parsed.requestId).toBe("req-abc-123");
   });
 
@@ -106,7 +108,7 @@ describe("Unified Error Normalizer (parseApiError)", () => {
     const parsed = parseApiError(leakyMongoError);
     expect(parsed.message).not.toContain("E11000");
     expect(parsed.message).toBe(
-      "An internal server error occurred. Please try again later."
+      "Something went wrong on our end. Please try again shortly."
     );
   });
 });

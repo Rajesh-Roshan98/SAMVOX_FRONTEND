@@ -36,9 +36,10 @@ SAMVOX Frontend is a Single Page Application (SPA) organized around a **Feature-
 
 ## Main Capabilities
 
-- **Public Storefront & Legal Pages:** Landing page, features showcase, security overview, help center with article pages, privacy policy, and terms of service.
-- **Authentication & Account Lifecycle:** Registration, 6-digit email OTP verification, login (with 2FA challenge support), Google & GitHub OAuth redirect flows, password recovery, step-up identity verification, and 30-day scheduled account deletion.
-- **Real-Time Messaging & Groups:** Direct 1-on-1 chats and group conversations, infinite-scroll message history, message editing/deletion, emoji reactions, pinning, starring, typing indicators, and delivered/seen status receipts.
+- **Public Storefront & Legal Pages:** Landing page, features showcase, security overview, help center with article pages, contact page (`/contact`), privacy policy, and terms of service.
+- **Authentication & Account Lifecycle:** Registration, 6-digit email OTP verification, login (with 2FA challenge support), Google & GitHub OAuth redirect flows, password recovery, password change (`/change-password`), step-up identity verification, and 30-day scheduled account deletion.
+- **End-to-End Encryption (E2EE):** Browser Web Crypto (`window.crypto.subtle`) ECDH P-256 + AES-GCM (256-bit) message and binary media encryption, IndexedDB non-extractable key storage, and PBKDF2 passphrase-encrypted key backup.
+- **Real-Time Messaging & Groups:** Direct 1-on-1 chats and group conversations, group invite preview & join (`/join/:inviteCode`), infinite-scroll message history, message editing/deletion, emoji reactions, pinning, starring, typing indicators, and delivered/seen status receipts.
 - **Media Uploads:** Client-side multipart streaming adapters with progress tracking for avatars, cover banners, chat media, voice notes, group icons, and document attachments.
 - **User Discovery & Safety:** User search, recent contacts, suggestions, user profile drawer, blocking, muting, and reporting.
 - **Notifications & Multi-Device Sessions:** Real-time notification dropdown with unread badge counters, active hardware session list, device naming/trusting, and remote session revocation.
@@ -62,6 +63,7 @@ Verified dependency versions from `package.json`:
 | **Styling** | Tailwind CSS / PostCSS | `^4.3.3` / `^8.5.28` | Utility-first styling with CSS theme tokens |
 | **i18n** | i18next / react-i18next | `^27.2.10` / `^18.0.3` | Multi-language UI localization |
 | **Icons & Toasts** | Lucide React / Sonner | `^1.48.0` / `^2.0.8` | Vector iconography and toast notifications |
+| **Emoji Picker** | emoji-picker-react | `^5.3.0` | Interactive emoji selection in chat |
 | **Testing** | Vitest / Testing Library | `^5.0.2` / `^16.3.3` | Unit testing with `jsdom` |
 | **Linting** | ESLint | `^10.3.0` | Static code analysis and React Hooks rules |
 
@@ -104,6 +106,7 @@ SAMVOX_FRONTEND/
 │   ├── features/              # Feature-Driven domains (api, components, hooks, store, utils)
 │   │   ├── auth/
 │   │   ├── chat/
+│   │   ├── contact/
 │   │   ├── group/
 │   │   ├── landing/
 │   │   ├── notification/
@@ -114,7 +117,7 @@ SAMVOX_FRONTEND/
 │   ├── hooks/                 # Cross-cutting React hooks (debounce, socket, theme, online)
 │   ├── i18n/                  # i18next setup and locale JSONs (en, hi, fr, de)
 │   ├── pages/                 # Lazy-loaded route page components
-│   ├── services/              # Axios client, token refresh, upload API, Socket.IO, storage
+│   ├── services/              # Axios client, token refresh, upload API, Socket.IO, crypto, storage
 │   ├── styles/                # Global CSS and theme token definitions
 │   ├── tests/                 # Vitest setup and unit test suites
 │   ├── utils/                 # Formatting, validation, error parsing, and logging helpers
