@@ -5,6 +5,7 @@
  */
 
 import { lazy, Suspense, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation, useNavigate, useRouteError } from "react-router-dom";
 import { queryClient } from "@/app/providers/QueryProvider";
 import { ROUTES } from "@/constants/routes";
@@ -42,6 +43,7 @@ const HelpCenterPage = lazy(() => import("@/pages/HelpCenterPage"));
 const HelpArticlePage = lazy(() => import("@/pages/HelpArticlePage"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("@/pages/TermsOfServicePage"));
+const ContactPage = lazy(() => import("@/pages/ContactPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 const VerifyEmailPage = lazy(() => import("@/pages/VerifyEmailPage"));
@@ -117,9 +119,11 @@ function withSuspense(Component) {
 }
 
 function RootErrorFallback() {
+  const { t } = useTranslation();
   const error = useRouteError();
   const navigate = useNavigate();
   const location = useLocation();
+  const isAuthenticated = authStore((state) => state.isAuthenticated);
 
   useEffect(() => {
     if (error) {
@@ -138,15 +142,19 @@ function RootErrorFallback() {
         <ErrorState
           error={error?._isParsedApiError ? error : null}
           onRetry={handleInAppRetry}
-          retryLabel="Reload Page"
+          retryLabel={t("common.reloadPage")}
         />
         <div className="mt-4 flex justify-center">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => navigate(ROUTES.LANDING)}
+            onClick={() =>
+              navigate(isAuthenticated ? ROUTES.CHAT.BASE : ROUTES.LANDING, {
+                replace: true,
+              })
+            }
           >
-            Return to Home
+            {isAuthenticated ? t("common.backToChats") : t("common.returnToHome")}
           </Button>
         </div>
       </div>
@@ -189,6 +197,10 @@ const router = createBrowserRouter([
       {
         path: ROUTES.TERMS,
         element: withSuspense(TermsOfServicePage),
+      },
+      {
+        path: ROUTES.CONTACT,
+        element: withSuspense(ContactPage),
       },
     ],
   },
@@ -239,13 +251,13 @@ const router = createBrowserRouter([
   },
 
   // ----------------------------------------------------
-  // 3. PROTECTED WORKSPACE (Requires valid session)
+  // 3. PROTECTED APP ROUTES (Requires valid session)
   // ----------------------------------------------------
   {
     element: <ProtectedRoute />,
     errorElement: <RootErrorFallback />,
     children: [
-      // 3A. Fullscreen Real-Time Chat Workspace
+      // 3A. Fullscreen Real-Time Chat App
       {
         element: <ChatLayout />,
         children: [

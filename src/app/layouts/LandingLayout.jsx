@@ -12,6 +12,7 @@ const PRIMARY_NAV_LINKS = [
   { key: "features", to: ROUTES.FEATURES },
   { key: "security", to: ROUTES.SECURITY },
   { key: "help", to: ROUTES.HELP },
+  { key: "contact", to: ROUTES.CONTACT },
 ];
 
 const FOOTER_GROUPS = [
@@ -24,7 +25,10 @@ const FOOTER_GROUPS = [
   },
   {
     key: "resources",
-    links: [{ key: "help", to: ROUTES.HELP }],
+    links: [
+      { key: "help", to: ROUTES.HELP },
+      { key: "contact", to: ROUTES.CONTACT },
+    ],
   },
   {
     key: "legal",
@@ -45,6 +49,17 @@ export function LandingLayout() {
   const isAuthenticated = authStore((state) => state.isAuthenticated);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // Track scroll position for adaptive transparent navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Scroll to top on route navigation when no hash fragment is present
   useEffect(() => {
@@ -73,21 +88,27 @@ export function LandingLayout() {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors duration-200">
-      {/* 1. PUBLIC NAVIGATION HEADER */}
-      <header className="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-8">
+      {/* 1. PUBLIC NAVIGATION HEADER (Transparent at top, adapts on scroll) */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
+          isScrolled || isMobileMenuOpen
+            ? "bg-[var(--bg-surface)]/85 backdrop-blur-md border-b border-[var(--border-subtle)] shadow-xs"
+            : "bg-transparent border-b border-transparent"
+        }`}
+      >
+        <div className="w-full px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4">
+          <div className="flex items-center gap-3 md:gap-4 lg:gap-8 min-w-0">
             <Link
               to={ROUTES.HOME}
               onClick={closeMobileMenu}
-              className="focus-visible:rounded-lg focus-visible:outline-none"
+              className="focus-visible:rounded-lg focus-visible:outline-none shrink-0"
               aria-label={t("nav.homeAriaLabel")}
             >
               <Logo size="md" showSubtitle />
             </Link>
 
             <nav
-              className="hidden md:flex items-center gap-2"
+              className="hidden md:flex items-center gap-0.5 lg:gap-1.5"
               aria-label={t("landing.navAriaLabel")}
             >
               {PRIMARY_NAV_LINKS.map((item) => {
@@ -98,7 +119,7 @@ export function LandingLayout() {
                   <Link
                     key={item.key}
                     to={item.to}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                    className={`whitespace-nowrap px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                       isActive
                         ? "bg-[var(--brand-primary-subtle)] text-[var(--brand-primary)]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
@@ -111,28 +132,28 @@ export function LandingLayout() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 lg:gap-3 shrink-0">
+            <div className="hidden md:flex items-center gap-1.5 lg:gap-2.5 shrink-0">
               {isAuthenticated ? (
                 <Link
                   to={ROUTES.CHAT.BASE}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs"
+                  className="whitespace-nowrap inline-flex items-center gap-1.5 px-3 lg:px-4 py-1.5 rounded-lg text-xs lg:text-sm font-medium bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs"
                 >
-                  <span>{t("landing.openWorkspace")}</span>
+                  <span>{t("landing.openChats")}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               ) : (
                 <>
                   <Link
                     to={ROUTES.AUTH.LOGIN}
-                    className="px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+                    className="whitespace-nowrap px-2.5 lg:px-3.5 py-1.5 text-xs lg:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                   >
                     {t("landing.signIn")}
                   </Link>
 
                   <Link
                     to={ROUTES.AUTH.REGISTER}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+                    className="whitespace-nowrap inline-flex items-center gap-1.5 px-3 lg:px-4 py-1.5 rounded-lg text-xs lg:text-sm font-medium bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                   >
                     <span>{t("landing.getStarted")}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -141,7 +162,7 @@ export function LandingLayout() {
               )}
             </div>
 
-            {/* Mobile Menu Toggle */}
+            {/* Mobile Menu Toggle (phones < md only) */}
             <button
               type="button"
               aria-expanded={isMobileMenuOpen}
@@ -155,7 +176,7 @@ export function LandingLayout() {
           </div>
         </div>
 
-        {/* Accessible Mobile Navigation Drawer */}
+        {/* Accessible Mobile Navigation Drawer (phones < md only) */}
         {isMobileMenuOpen && (
           <nav
             id="landing-mobile-menu"
@@ -180,7 +201,7 @@ export function LandingLayout() {
                   onClick={closeMobileMenu}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] transition-colors"
                 >
-                  <span>{t("landing.openWorkspace")}</span>
+                  <span>{t("landing.openChats")}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               ) : (
@@ -208,15 +229,15 @@ export function LandingLayout() {
       </header>
 
       {/* 2. STOREFRONT MAIN CONTENT */}
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <Outlet />
       </main>
 
       {/* 3. PUBLIC FOOTER */}
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] py-12">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
-            <div className="lg:col-span-2 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-8 mb-10">
+            <div className="sm:col-span-3 lg:col-span-2 space-y-4">
               <Logo size="sm" showSubtitle />
               <p className="text-sm text-[var(--text-muted)] max-w-xs leading-relaxed">
                 {t("landing.footer.summary")}
