@@ -13,6 +13,7 @@ const ROUTES = Object.freeze({
   HELP_ARTICLE: "/help/:slug",
   PRIVACY: "/privacy",
   TERMS: "/terms",
+  CONTACT: "/contact",
 
   // Public Auth Routes
   AUTH: {

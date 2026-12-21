@@ -87,14 +87,8 @@ export function RegisterForm() {
         { state: { email: cleanEmail } }
       );
     } catch (err) {
-      const lowerMsg = err?.message?.toLowerCase() || "";
-      if (
-        err?.code === "EMAIL_ALREADY_EXISTS" ||
-        lowerMsg.includes("email")
-      ) {
+      if (err?.code === "EMAIL_ALREADY_EXISTS") {
         setFieldErrors((prev) => ({ ...prev, email: err.message }));
-      } else if (lowerMsg.includes("name") && !lowerMsg.includes("username")) {
-        setFieldErrors((prev) => ({ ...prev, name: err.message }));
       }
     }
   };
@@ -150,7 +144,11 @@ export function RegisterForm() {
             <div className={`h-full flex-1 transition-all ${strength.score >= 4 ? "bg-emerald-500" : ""}`} />
           </div>
           <span className="text-[10px] text-[var(--text-muted)] font-medium">
-            {strength.score <= 1 ? "Weak" : strength.score <= 3 ? "Medium" : "Strong"}
+            {strength.score <= 1
+              ? t("auth.register.strengthWeak")
+              : strength.score <= 3
+                ? t("auth.register.strengthMedium")
+                : t("auth.register.strengthStrong")}
           </span>
         </div>
       )}

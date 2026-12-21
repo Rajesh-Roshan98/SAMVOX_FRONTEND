@@ -70,6 +70,12 @@ export const deviceStorage = {
     return deviceId;
   },
 
+  setDeviceId(deviceId) {
+    if (deviceId && typeof deviceId === "string" && deviceId.trim().length > 0) {
+      localStorageService.setItem(STORAGE_KEYS.DEVICE_ID, deviceId.trim());
+    }
+  },
+
   /**
    * Retrieves the cached client device name or resolves, stores, and returns a new label.
    * Satisfies the backend session tracking header x-device-name.

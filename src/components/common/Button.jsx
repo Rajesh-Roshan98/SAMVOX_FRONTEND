@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { Spinner } from "./Spinner";
+import { cn } from "@/utils/cn";
 
 const VARIANTS = {
   primary:
@@ -7,7 +8,7 @@ const VARIANTS = {
   secondary:
     "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-surface)] focus-visible:ring-[var(--border-default)] border-[var(--border-default)] shadow-xs active:scale-[0.98]",
   outline:
-    "bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-surface)] focus-visible:ring-[var(--border-default)] border-[var(--border-default)] active:scale-[0.98]",
+    "bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] hover:border-[var(--border-strong)] focus-visible:ring-[var(--border-default)] border-[var(--border-default)] active:scale-[0.98]",
   ghost:
     "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] focus-visible:ring-[var(--brand-primary)] border-transparent",
   destructive:
@@ -59,7 +60,12 @@ export const Button = forwardRef(function Button(
       disabled={isActionDisabled}
       aria-busy={isLoading}
       aria-disabled={isActionDisabled}
-      className={`inline-flex items-center justify-center font-medium border select-none transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variantStyles} ${sizeStyles} ${className}`}
+      className={cn(
+        "inline-flex items-center justify-center font-medium border select-none transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        variantStyles,
+        sizeStyles,
+        className
+      )}
       {...props}
     >
       {isLoading ? (

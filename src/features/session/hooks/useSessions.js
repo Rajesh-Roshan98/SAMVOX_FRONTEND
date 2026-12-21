@@ -69,7 +69,7 @@ export function useSessions() {
       toast.success(i18n.t("sessions.toasts.revokeSuccess"));
     },
     onError: (error) => {
-      toast.error(i18n.t("sessions.toasts.revokeFailed"), {
+      toast.error(i18n.t("toast.titles.revokeSessionFailed"), {
         description: error.message,
       });
     },
@@ -78,14 +78,12 @@ export function useSessions() {
   // 3. MUTATION: REVOKE ALL OTHER SESSIONS
   const revokeOthersMutation = useMutation({
     mutationFn: () => sessionApi.revokeOtherSessions(),
-    onSuccess: (response) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sessions.list(userId) });
-      toast.success(i18n.t("sessions.toasts.revokeOthersSuccess"), {
-        description: response?.message,
-      });
+      toast.success(i18n.t("sessions.toasts.revokeOthersSuccess"));
     },
     onError: (error) => {
-      toast.error(i18n.t("sessions.toasts.revokeOthersFailed"), {
+      toast.error(i18n.t("toast.titles.revokeOtherSessionsFailed"), {
         description: error.message,
       });
     },
@@ -95,13 +93,13 @@ export function useSessions() {
   const revokeAllMutation = useMutation({
     mutationFn: () => sessionApi.revokeAllSessions(),
     onSuccess: () => {
-      toast.info(i18n.t("sessions.toasts.revokeOthersSuccess"));
+      toast.info(i18n.t("toast.success.allSessionsRevoked"));
       clearAuth();
       queryClient.clear();
       navigate(ROUTES.AUTH.LOGIN, { replace: true });
     },
     onError: (error) => {
-      toast.error(i18n.t("sessions.toasts.revokeOthersFailed"), {
+      toast.error(i18n.t("toast.titles.revokeAllSessionsFailed"), {
         description: error.message,
       });
     },

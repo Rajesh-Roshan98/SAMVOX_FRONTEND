@@ -61,7 +61,7 @@ export function useProfile() {
       toast.success(i18n.t("profile.toasts.updateSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.updateProfileFailed"), { description: err.message });
     },
   });
 
@@ -89,7 +89,7 @@ export function useProfile() {
       toast.success(i18n.t("profile.toasts.avatarUpdated"));
     },
     onError: (err) => {
-      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.updateAvatarFailed"), { description: err.message });
     },
   });
 
@@ -120,7 +120,7 @@ export function useProfile() {
       toast.success(i18n.t("profile.toasts.coverUpdated"));
     },
     onError: (err) => {
-      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.updateCoverFailed"), { description: err.message });
     },
   });
 
@@ -133,7 +133,7 @@ export function useProfile() {
       toast.success(i18n.t("profile.toasts.avatarRemoved"));
     },
     onError: (err) => {
-      toast.error(i18n.t("profile.toasts.updateFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.removeAvatarFailed"), { description: err.message });
     },
   });
 

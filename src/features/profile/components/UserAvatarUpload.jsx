@@ -85,7 +85,7 @@ export function UserAvatarUpload({
           }}
           title={t("profile.uploadAvatar")}
           aria-label={t("profile.uploadAvatar")}
-          className="absolute bottom-0 right-0 w-6 h-6 flex items-center justify-center rounded-full bg-[var(--brand-primary)] text-white ring-2 ring-[var(--bg-surface)] shadow-md hover:opacity-90 disabled:opacity-50 transition-opacity"
+          className="absolute bottom-0 right-0 w-6 h-6 flex items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] ring-2 ring-[var(--bg-surface)] shadow-md hover:opacity-90 disabled:opacity-50 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
         >
           <Camera className="w-3 h-3" />
         </button>

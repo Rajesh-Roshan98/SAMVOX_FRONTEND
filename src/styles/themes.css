@@ -46,9 +46,9 @@
   --text-inverse: #ffffff;
 
   /* SAMVOX Signature Brand (Samvaad Teal & Resonance Indigo) */
-  --brand-primary: #0d9488;          /* Teal 600 */
-  --brand-primary-hover: #0f766e;    /* Teal 700 */
-  --brand-primary-active: #115e59;   /* Teal 800 */
+  --brand-primary: #0f766e;          /* Teal 700 — WCAG AA (>= 4.5:1 on white) */
+  --brand-primary-hover: #115e59;    /* Teal 800 */
+  --brand-primary-active: #134e4a;   /* Teal 900 */
   --brand-primary-fg: #ffffff;
   --brand-primary-subtle: #ccfbf1;   /* Teal 100 */
 
@@ -87,7 +87,7 @@
   --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
 
   /* Focus Ring */
-  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #0d9488;
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #0f766e;
 }
 
 /* ==========================================

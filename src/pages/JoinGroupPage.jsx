@@ -8,10 +8,12 @@ import { Button } from "@/components/common/Button";
 import { ROUTES, ROUTE_BUILDERS } from "@/constants/routes";
 import { groupApi } from "@/features/group/api/groupApi";
 import { useGroup } from "@/features/group/hooks/useGroup";
+import usePageMeta from "@/hooks/usePageMeta";
 
 export function JoinGroupPage() {
   const { inviteCode } = useParams();
   const { t } = useTranslation();
+  usePageMeta({ title: "Join Group" });
   const navigate = useNavigate();
   const { joinViaInvite, isJoiningViaInvite } = useGroup();
   const [requested, setRequested] = useState(false);

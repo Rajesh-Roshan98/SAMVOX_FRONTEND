@@ -79,14 +79,14 @@ export function MediaViewer({
       <div className="flex flex-1 items-center justify-center p-2 max-h-[85dvh] w-full">
         {type === "video" ? (
           <video
-            src={src}
+            src={safeSrc}
             controls
             autoPlay
             className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
           />
         ) : (
           <img
-            src={src}
+            src={safeSrc}
             alt={alt}
             className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
           />

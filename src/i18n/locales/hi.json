@@ -28,7 +28,10 @@
     "done": "हो गया",
     "yes": "हाँ",
     "no": "नहीं",
-    "ok": "ठीक है"
+    "ok": "ठीक है",
+    "reloadPage": "पेज रीलोड करें",
+    "backToChats": "चैट पर वापस जाएं",
+    "returnToHome": "होम पर वापस जाएं"
   },
   "nav": {
     "chats": "चैट्स",
@@ -36,15 +39,15 @@
     "settings": "सेटिंग्स",
     "connectedDevices": "जुड़े डिवाइस",
     "signOut": "साइन आउट",
-    "desktopAriaLabel": "डेस्कटॉप कार्यक्षेत्र नेविगेशन",
-    "mobileAriaLabel": "मोबाइल कार्यक्षेत्र नेविगेशन",
+    "desktopAriaLabel": "डेस्कटॉप चैट नेविगेशन",
+    "mobileAriaLabel": "मोबाइल चैट नेविगेशन",
     "userMenuAriaLabel": "उपयोगकर्ता नेविगेशन मेनू",
     "homeAriaLabel": "SAMVOX होम"
   },
   "auth": {
     "login": {
       "title": "वापसी पर स्वागत है",
-      "subtitle": "अपने SAMVOX कार्यक्षेत्र में साइन इन करें",
+      "subtitle": "अपने SAMVOX खाते में साइन इन करें",
       "identifierLabel": "ईमेल या उपयोगकर्ता नाम",
       "identifierPlaceholder": "you@example.com या @username",
       "passwordLabel": "पासवर्ड",
@@ -73,11 +76,14 @@
       "submitting": "खाता बनाया जा रहा है...",
       "hasAccount": "क्या आपके पास पहले से खाता है?",
       "signIn": "साइन इन करें",
-      "badge": "ज़ीरो टेलीमेट्री पहचान"
+      "badge": "ज़ीरो टेलीमेट्री पहचान",
+      "strengthWeak": "कमज़ोर",
+      "strengthMedium": "मध्यम",
+      "strengthStrong": "मज़बूत"
     },
     "forgotPassword": {
       "title": "अपना पासवर्ड रीसेट करें",
-      "subtitle": "अपना ईमेल पता दर्ज करें और हम एक सत्यापन कोड भेजेंगे",
+      "subtitle": "अपना ईमेल दर्ज करें। यदि कोई खाता मौजूद है, तो हम एक रीसेट कोड भेजेंगे।",
       "emailLabel": "ईमेल पता",
       "emailPlaceholder": "you@example.com",
       "submit": "रीसेट कोड भेजें",
@@ -86,7 +92,7 @@
     },
     "resetPassword": {
       "title": "नया पासवर्ड सेट करें",
-      "subtitle": "अपने ईमेल पर भेजा गया कोड दर्ज करें और नया पासवर्ड चुनें",
+      "subtitle": "अपना सत्यापन कोड और नया पासवर्ड दर्ज करें।",
       "otpLabel": "सत्यापन कोड",
       "otpPlaceholder": "6-अंकीय कोड दर्ज करें",
       "newPasswordLabel": "नया पासवर्ड",
@@ -95,7 +101,11 @@
       "confirmPasswordPlaceholder": "नया पासवर्ड दोबारा दर्ज करें",
       "submit": "पासवर्ड रीसेट करें",
       "submitting": "रीसेट हो रहा है...",
-      "backToLogin": "साइन इन पर वापस जाएं"
+      "backToLogin": "साइन इन पर वापस जाएं",
+      "e2eeNotice": "अपना पासवर्ड रीसेट करने से आपका खाता अनलॉक हो जाता है। पुरानी एन्क्रिप्टेड चैट पढ़ने के लिए, अपने सहेजे गए रिकवरी कोड या पहले से लॉग-इन डिवाइस का उपयोग करें।",
+      "haveRecoveryCode": "क्या आपके पास रिकवरी कोड है?",
+      "hideRecoveryCode": "रिकवरी कोड फ़ील्ड छिपाएं",
+      "recoveryCodeLabel": "रिकवरी कोड (वैकल्पिक)"
     },
     "verifyEmail": {
       "title": "अपना ईमेल सत्यापित करें",
@@ -106,7 +116,8 @@
       "submitting": "सत्यापित किया जा रहा है...",
       "resend": "कोड पुनः भेजें",
       "resendIn": "{{time}} में पुनः भेजें",
-      "backToLogin": "साइन इन पर वापस जाएं"
+      "backToLogin": "साइन इन पर वापस जाएं",
+      "pageSubtitle": "अपना SAMVOX खाता सक्रिय करने के लिए अपने इनबॉक्स में भेजा गया 6-अंकों का सत्यापन कोड दर्ज करें।"
     },
     "toasts": {
       "loginSuccess": "वापसी पर स्वागत है!",
@@ -122,7 +133,13 @@
       "resetFailed": "पासवर्ड रीसेट विफल",
       "accountDeleted": "खाता हटाने के लिए शेड्यूल किया गया",
       "accountDeletedDesc": "आपका खाता हटाने के लिए शेड्यूल कर दिया गया है और 30 दिनों के भीतर साइन इन करके इसे पुनर्स्थापित किया जा सकता है।",
-      "accountDeleteFailed": "खाता हटाना विफल"
+      "accountDeleteFailed": "खाता हटाना विफल",
+      "twoFactorCodeDesc": "अपने ईमेल पर भेजा गया 6-अंकों का सत्यापन कोड दर्ज करें।",
+      "twoFactorEnabled": "दो-कारक प्रमाणीकरण सक्षम किया गया",
+      "twoFactorDisabled": "दो-कारक प्रमाणीकरण बंद किया गया",
+      "resetCodeSent": "यदि कोई खाता मौजूद है, तो हमने आपके ईमेल पर रीसेट कोड भेज दिया है।",
+      "resetCodeFailed": "रीसेट कोड नहीं भेजा जा सका। कृपया पुनः प्रयास करें।",
+      "emailNotVerified": "जारी रखने के लिए कृपया अपना ईमेल सत्यापित करें।"
     },
     "twoFactor": {
       "title": "दो-चरणीय प्रमाणीकरण",
@@ -150,6 +167,32 @@
       "successTitle": "पासवर्ड अपडेट हो गया",
       "successDesc": "कृपया अपने नए पासवर्ड से फिर से साइन इन करें।",
       "failedTitle": "पासवर्ड बदलने में विफल"
+    },
+    "password": {
+      "show": "पासवर्ड दिखाएं",
+      "hide": "पासवर्ड छिपाएं"
+    },
+    "methods": {
+      "loginEmail": "ईमेल से साइन इन करें",
+      "registerEmail": "ईमेल से रजिस्टर करें",
+      "loginGoogle": "Google से साइन इन करें",
+      "registerGoogle": "Google से रजिस्टर करें",
+      "loginGithub": "GitHub से साइन इन करें",
+      "registerGithub": "GitHub से रजिस्टर करें",
+      "registerEmailTitle": "ईमेल से रजिस्टर करें"
+    },
+    "layout": {
+      "backToHome": "होम पर वापस जाएं",
+      "brandTagline": "जहाँ बातचीत जुड़ती है",
+      "panelTitle": "स्पष्टता और भरोसे के साथ रीयल-टाइम बातचीत।",
+      "panelSubtitle": "1-टू-1 जुड़ें, समूहों में चैट करें, वॉइस नोट्स और मीडिया साझा करें और हर सक्रिय डिवाइस पर पूरा नियंत्रण रखें।",
+      "highlightRealtime": "तुरंत संदेश, टाइपिंग संकेत और वॉइस नोट्स",
+      "highlightGroups": "एडमिन नियंत्रण के साथ व्यवस्थित समूह चैट",
+      "highlightSecurity": "दो-कारक सुरक्षा और सक्रिय सत्र प्रबंधन",
+      "previewChannel": "दोस्तों का ग्रुप",
+      "previewLive": "ऑनलाइन",
+      "previewTyping": "अलेक्स टाइप कर रहे हैं...",
+      "footer": "SAMVOX • सुरक्षित रीयल-टाइम चैट ऐप"
     }
   },
   "settings": {
@@ -168,7 +211,7 @@
     },
     "appearance": {
       "title": "रूप-रंग और भाषा",
-      "subtitle": "अपने कार्यक्षेत्र की थीम, समय प्रारूप और इंटरफ़ेस भाषा को अनुकूलित करें",
+      "subtitle": "अपने ऐप की थीम, समय प्रारूप और इंटरफ़ेस भाषा को अनुकूलित करें",
       "colorTheme": "रंग थीम",
       "light": "लाइट",
       "lightDesc": "दिन की रोशनी में स्पष्टता के लिए उज्ज्वल थीम",
@@ -285,7 +328,57 @@
       "enableTwoFactorTitle": "दो-चरणीय प्रमाणीकरण सक्षम करें",
       "disableTwoFactorTitle": "दो-चरणीय प्रमाणीकरण अक्षम करें",
       "changePassword": "पासवर्ड बदलें",
-      "changePasswordDesc": "अपना वर्तमान अकाउंट पासवर्ड अपडेट करें"
+      "changePasswordDesc": "अपना वर्तमान अकाउंट पासवर्ड अपडेट करें",
+      "e2eeBackup": {
+        "title": "एन्क्रिप्टेड चैट बैकअप",
+        "subtitle": "नए डिवाइस पर पुराने संदेश पुनर्स्थापित करने के लिए अपनी एंड-टू-एंड एन्क्रिप्शन कुंजी को पासफ़्रेज़ से सुरक्षित रखें।",
+        "statusBackedUp": "बैकअप सहेजा गया",
+        "statusNone": "अभी कोई बैकअप नहीं",
+        "warning": "हम इस पासफ़्रेज़ को रीसेट या रिकवर नहीं कर सकते। यदि आप इसे भूल जाते हैं, तो नए डिवाइस पर पुराने एन्क्रिप्टेड संदेश वापस नहीं मिल सकेंगे।",
+        "createTitle": "रिकवरी बैकअप बनाएं",
+        "updateTitle": "कुंजी बदलें और बैकअप अपडेट करें",
+        "restoreTitle": "इस डिवाइस पर बैकअप पुनर्स्थापित करें",
+        "passphraseLabel": "रिकवरी पासफ़्रेज़",
+        "restorePlaceholder": "अपना रिकवरी पासफ़्रेज़ दर्ज करें",
+        "newPassphraseLabel": "नया रिकवरी पासफ़्रेज़",
+        "newPassphrasePlaceholder": "कम से कम 8 अक्षर",
+        "confirmPassphraseLabel": "पासफ़्रेज़ की पुष्टि करें",
+        "confirmPassphrasePlaceholder": "पासफ़्रेज़ दोबारा दर्ज करें",
+        "createButton": "एन्क्रिप्टेड बैकअप सहेजें",
+        "updateButton": "बैकअप अपडेट करें",
+        "restoreButton": "कुंजियां पुनर्स्थापित करें",
+        "backupSuccess": "एन्क्रिप्टेड कुंजी बैकअप सुरक्षित रूप से सहेजा गया।",
+        "backupFailed": "एन्क्रिप्टेड बैकअप सहेजने में विफल।",
+        "restoreSuccess": "इस डिवाइस पर एन्क्रिप्शन कुंजियां पुनर्स्थापित हो गईं।",
+        "restoreFailed": "गलत रिकवरी पासफ़्रेज़ या खराब बैकअप।",
+        "errorTooShort": "रिकवरी पासफ़्रेज़ कम से कम 8 अक्षरों का होना चाहिए।",
+        "errorMismatch": "दोनों पासफ़्रेज़ मेल नहीं खाते।",
+        "errorPassphraseRequired": "कृपया अपना रिकवरी पासफ़्रेज़ दर्ज करें।",
+        "statusAutoSynced": "आपके पासवर्ड के साथ स्वतः सिंक",
+        "statusPinProtected": "चैट पिन द्वारा सुरक्षित",
+        "autoSyncSubtitle": "आपकी एन्क्रिप्टेड चैट आपके खाता पासवर्ड का उपयोग करके स्वतः सिंक होती हैं।",
+        "oauthSubtitle": "6-अंकीय चैट पिन के साथ सभी डिवाइस पर अपनी एन्क्रिप्टेड चैट सुरक्षित रखें।",
+        "recoveryCodeTitle": "वैकल्पिक रिकवरी कोड",
+        "recoveryCodeDesc": "यदि आप कभी अपना पासवर्ड भूल जाएं, तो एक बैकअप कोड सहेज कर रखें।",
+        "downloadRecoveryCode": "रिकवरी कोड डाउनलोड करें",
+        "recoveryCodeDownloaded": "रिकवरी कोड डाउनलोड और सहेजा गया।",
+        "setPinTitle": "6-अंकीय चैट पिन सेट करें",
+        "updatePinTitle": "6-अंकीय चैट पिन अपडेट करें",
+        "pinLabel": "6-अंकीय चैट पिन",
+        "confirmPinLabel": "चैट पिन की पुष्टि करें",
+        "setPinButton": "चैट पिन सहेजें",
+        "updatePinButton": "चैट पिन अपडेट करें",
+        "pinErrorLength": "चैट पिन ठीक 6 अंकों का होना चाहिए।",
+        "pinErrorMismatch": "चैट पिन मेल नहीं खाते।",
+        "pinSaved": "चैट पिन सहेजा गया।",
+        "unlockButton": "अनलॉक करें",
+        "pinUnlockFailed": "गलत चैट पिन।",
+        "oauthBannerSetup": "सभी डिवाइस पर अपनी एन्क्रिप्टेड चैट सिंक करने के लिए 6-अंकीय चैट पिन सेट करें।",
+        "oauthBannerUnlock": "अपनी पिछली चैट अनलॉक करने के लिए अपना 6-अंकीय चैट पिन दर्ज करें।",
+        "setPinAction": "पिन सेट करें",
+        "notNow": "अभी नहीं",
+        "skipForNow": "अभी छोड़ें"
+      }
     },
     "account": {
       "title": "खाता और संग्रहण",
@@ -376,7 +469,11 @@
       "avatarUpdated": "प्रोफ़ाइल फ़ोटो अपडेट की गई",
       "avatarRemoved": "प्रोफ़ाइल फ़ोटो हटाई गई",
       "coverUpdated": "कवर छवि अपडेट की गई"
-    }
+    },
+    "usernameHelper": "{{min}}–{{max}} अक्षर, अंक या अंडरस्कोर",
+    "cropCoverTitle": "कवर इमेज क्रॉप करें",
+    "changePhoto": "फ़ोटो बदलें",
+    "cropAvatarTitle": "प्रोफ़ाइल फ़ोटो क्रॉप करें"
   },
   "sessions": {
     "title": "जुड़े डिवाइस और सत्र",
@@ -414,7 +511,8 @@
         "unread": "अपठित",
         "groups": "ग्रुप",
         "archived": "संग्रहीत"
-      }
+      },
+      "inboxOptions": "इनबॉक्स विकल्प"
     },
     "window": {
       "selectChat": "एक बातचीत चुनें",
@@ -427,7 +525,8 @@
       "typingMultiple_other": "{{count}} लोग टाइप कर रहे हैं...",
       "unreadCount_one": "{{count}} अपठित संदेश",
       "unreadCount_other": "{{count}} अपठित संदेश",
-      "scrollToBottom": "नवीनतम संदेशों पर जाएं"
+      "scrollToBottom": "नवीनतम संदेशों पर जाएं",
+      "secureConnection": "सुरक्षित रीयल-टाइम कनेक्शन"
     },
     "header": {
       "online": "ऑनलाइन",
@@ -483,14 +582,36 @@
       "muteSuccess": "सूचनाएं म्यूट की गईं",
       "unmuteSuccess": "सूचनाएं अनम्यूट की गईं",
       "archiveSuccess": "बातचीत संग्रहित की गई",
-      "unarchiveSuccess": "बातचीत संग्रह से निकाली गई"
+      "unarchiveSuccess": "बातचीत संग्रह से निकाली गई",
+      "chatDeleteSuccess": "बातचीत हटा दी गई",
+      "copyFailed": "टेक्स्ट कॉपी नहीं हो सका",
+      "invalidFileTitle": "अमान्य फ़ाइल",
+      "micDeniedTitle": "माइक्रोफ़ोन एक्सेस अस्वीकृत",
+      "micDeniedDesc": "वॉइस नोट्स रिकॉर्ड करने के लिए कृपया अपने ब्राउज़र में माइक्रोफ़ोन अनुमति दें।"
+    },
+    "attachMenu": {
+      "menuAriaLabel": "अटैचमेंट विकल्प",
+      "mediaLabel": "फ़ोटो और वीडियो",
+      "mediaHint": "JPG, PNG, WEBP, GIF, MP4, WEBM, MOV • 10 MB तक",
+      "documentLabel": "दस्तावेज़",
+      "documentHint": "PDF, DOC, DOCX, PPT, PPTX, ZIP, TXT • 25 MB तक",
+      "audioLabel": "ऑडियो",
+      "audioHint": "MP3, WAV, OGG, M4A • 10 MB तक"
+    },
+    "e2ee": {
+      "mediaUnavailable": "एन्क्रिप्टेड मीडिया — कुंजी अनुपलब्ध",
+      "audioUnavailable": "एन्क्रिप्टेड ऑडियो — कुंजी अनुपलब्ध",
+      "fileUnavailable": "एन्क्रिप्टेड फ़ाइल — कुंजी अनुपलब्ध",
+      "decryptingImage": "छवि डिक्रिप्ट हो रही है…",
+      "decryptingVideo": "वीडियो डिक्रिप्ट हो रहा है…",
+      "decryptingAudio": "ऑडियो डिक्रिप्ट हो रहा है…"
     }
   },
   "groups": {
     "create": {
       "title": "नया समूह बनाएं",
       "nameLabel": "समूह का नाम",
-      "namePlaceholder": "जैसे उत्पाद डिज़ाइन टीम",
+      "namePlaceholder": "उदा. वीकेंड हैंगआउट",
       "descriptionLabel": "विवरण",
       "descriptionPlaceholder": "यह समूह किस बारे में है?",
       "selectMembers": "सदस्य चुनें",
@@ -531,7 +652,14 @@
       "memberAdded_other": "{{count}} सदस्य जोड़े गए",
       "memberRemoved": "सदस्य को समूह से निकाला गया",
       "leftGroup": "आपने समूह छोड़ दिया",
-      "deletedGroup": "समूह हटाया गया"
+      "deletedGroup": "समूह हटाया गया",
+      "createPartialIcon": "आपका समूह तैयार है, हालांकि समूह फ़ोटो अपलोड नहीं हो सका। आप इसे बाद में समूह जानकारी में जोड़ सकते हैं।",
+      "maxBulkAdd": "आप एक साथ अधिकतम {{count}} सदस्य जोड़ सकते हैं।",
+      "maxInitialMembers": "आप अधिकतम {{count}} प्रारंभिक सदस्य चुन सकते हैं।",
+      "invalidIconTitle": "अमान्य समूह आइकन",
+      "nameLengthRange": "समूह का नाम {{min}} से {{max}} अक्षरों के बीच होना चाहिए।",
+      "selectOneMember": "कृपया कम से कम एक सदस्य चुनें।",
+      "memberAdded": "सदस्य को ग्रुप में जोड़ा गया"
     },
     "members": "सदस्य",
     "join": {
@@ -599,7 +727,9 @@
         "EXPIRED": "समाप्त",
         "EXHAUSTED": "सीमा पूर्ण",
         "REVOKED": "रद्द"
-      }
+      },
+      "linkLabel": "आमंत्रण लिंक",
+      "codeLabel": "आमंत्रण कोड"
     }
   },
   "notifications": {
@@ -612,7 +742,8 @@
     "clearAll": "सभी साफ़ करें",
     "toasts": {
       "markReadFailed": "सूचना को पढ़ा हुआ चिह्नित करने में विफल",
-      "markAllReadSuccess": "सभी सूचनाएं पढ़ी हुई चिह्नित की गईं"
+      "markAllReadSuccess": "सभी सूचनाएं पढ़ी हुई चिह्नित की गईं",
+      "clearAllSuccess": "सभी सूचनाएं साफ़ कर दी गईं"
     }
   },
   "users": {
@@ -683,7 +814,7 @@
     "navAriaLabel": "स्टोरफ्रंट नेविगेशन",
     "signIn": "साइन इन करें",
     "getStarted": "शुरू करें",
-    "openWorkspace": "कार्यक्षेत्र खोलें",
+    "openChats": "चैट खोलें",
     "heroTitle": "बातचीत जो लोगों को करीब लाए।",
     "heroSubtitle": "रीयल-टाइम मैसेजिंग, समूह बातचीत, वॉइस नोट्स और मल्टी-डिवाइस एक्सेस के साथ लोगों से जुड़ें—आपको जुड़े और नियंत्रण में रखने के लिए निर्मित।",
     "hero": {
@@ -693,10 +824,11 @@
       "features": "विशेषताएं",
       "howItWorks": "यह कैसे काम करता है",
       "multiDevice": "मल्टी-डिवाइस",
-      "security": "सुरक्षा"
+      "security": "सुरक्षा",
+      "contact": "संपर्क करें"
     },
     "preview": {
-      "windowTitle": "SAMVOX कार्यक्षेत्र",
+      "windowTitle": "SAMVOX चैट",
       "badge": "SAMVOX इंटरफ़ेस पूर्वावलोकन",
       "sidebarTitle": "बातचीत",
       "contact1Snippet": "वॉइस नोट (0:24)",
@@ -770,7 +902,7 @@
         },
         "transparency": {
           "title": "डेटा पारदर्शिता",
-          "description": "आपका खाता डेटा बिना किसी तृतीय-पक्ष विज्ञापन ट्रैकर के केवल आपके SAMVOX कार्यक्षेत्र को चलाने के लिए उपयोग होता है। कभी भी अपना डेटा निर्यात करें या खाता हटाने का अनुरोध करें।"
+          "description": "आपका खाता डेटा बिना किसी तृतीय-पक्ष विज्ञापन ट्रैकर के केवल आपके SAMVOX खाते को चलाने के लिए उपयोग होता है। कभी भी अपना डेटा निर्यात करें या खाता हटाने का अनुरोध करें।"
         }
       },
       "exploreSecurity": "सुरक्षा केंद्र देखें"
@@ -786,8 +918,12 @@
       "resources": "सुरक्षा और सहायता",
       "account": "खाता",
       "accountRecovery": "खाता पुनर्प्राप्ति",
-      "tagline": "केंद्रित संवाद के लिए निर्मित।"
-    }
+      "tagline": "केंद्रित संवाद के लिए निर्मित।",
+      "links": {
+        "contact": "संपर्क करें"
+      }
+    },
+    "metaTitle": "SAMVOX — जहाँ बातचीत जुड़ती है"
   },
   "validation": {
     "emailRequired": "ईमेल पता आवश्यक है।",
@@ -820,7 +956,32 @@
     "INVALID_CREDENTIALS": "अमान्य उपयोगकर्ता नाम/ईमेल या पासवर्ड।",
     "UNAUTHORIZED_ACCESS": "यह क्रिया करने के लिए आपको साइन इन होना आवश्यक है।",
     "FORBIDDEN_ACTION": "आपको यह कार्रवाई करने की अनुमति नहीं है।",
-    "ACCOUNT_DELETION_PENDING": "यह खाता हटाने के लिए शेड्यूल किया गया है।"
+    "ACCOUNT_DELETION_PENDING": "यह खाता हटाने के लिए शेड्यूल किया गया है।",
+    "ACCOUNT_LOCKED": "अधिक असफल प्रयासों के कारण आपका खाता अस्थायी रूप से लॉक है। कृपया बाद में पुनः प्रयास करें।",
+    "PASSWORD_REQUIRED_FOR_DELETION": "खाता हटाने की पुष्टि करने के लिए कृपया अपना पासवर्ड दर्ज करें।",
+    "INVALID_PASSWORD_CONFIRMATION": "पासवर्ड पुष्टि मेल नहीं खाती।",
+    "EMAIL_NOT_VERIFIED": "साइन इन करने से पहले कृपया अपना ईमेल सत्यापित करें।",
+    "OTP_INVALID": "दर्ज किया गया सत्यापन कोड गलत है।",
+    "OTP_EXPIRED": "यह सत्यापन कोड समाप्त हो गया है। कृपया नया कोड मंगाएं।",
+    "OTP_MAX_ATTEMPTS_EXCEEDED": "बहुत अधिक गलत प्रयास। कृपया नया सत्यापन कोड मंगाएं।",
+    "OTP_RESEND_COOLDOWN": "कृपया दूसरा कोड मंगाने से पहले थोड़ा इंतजार करें।",
+    "REFRESH_TOKEN_INVALID": "आपका सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।",
+    "REFRESH_TOKEN_REUSED": "सुरक्षा कारणों से आपका सत्र अमान्य कर दिया गया है। कृपया पुनः साइन इन करें।",
+    "TWO_FACTOR_REQUIRED": "दो-चरणीय प्रमाणीकरण कोड आवश्यक है।",
+    "INVALID_TWO_FACTOR_CODE": "दो-चरणीय सत्यापन कोड अमान्य है।",
+    "OAUTH_AUTHENTICATION_FAILED": "आपके प्रदाता के साथ साइन-इन पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "MAGIC_LINK_EXPIRED": "यह साइन-इन लिंक समाप्त हो गया है। कृपया नया लिंक मंगाएं।",
+    "EMAIL_ALREADY_VERIFIED": "यह ईमेल पता पहले से सत्यापित है।",
+    "INVALID_OLD_PASSWORD": "आपका वर्तमान पासवर्ड गलत है।",
+    "SAME_PASSWORD_ERROR": "आपका नया पासवर्ड आपके वर्तमान पासवर्ड से अलग होना चाहिए।",
+    "INVALID_ID_FORMAT": "प्रदान किया गया पहचानकर्ता प्रारूप अमान्य है।",
+    "DUPLICATE_RESOURCE": "यह रिकॉर्ड पहले से मौजूद है।",
+    "DATABASE_VALIDATION_ERROR": "कुछ सबमिट किए गए फ़ील्ड मान्य नहीं हैं।",
+    "TEMPLATE_NOT_FOUND": "अनुरोधित ईमेल टेम्पलेट नहीं मिला।",
+    "EMAIL_DELIVERY_FAILED": "हम अभी ईमेल नहीं भेज सके। कृपया बाद में पुनः प्रयास करें।",
+    "INVALID_PAYLOAD": "अनुरोध डेटा अमान्य या अधूरा है।",
+    "TEMPLATE_CONTENT_MISSING": "ईमेल टेम्पलेट सामग्री उत्पन्न नहीं की जा सकी।",
+    "FEATURE_DISABLED": "यह सुविधा वर्तमान में अक्षम है।"
   },
   "dates": {
     "yesterday": "कल",
@@ -865,6 +1026,10 @@
       "help": {
         "label": "सहायता केंद्र",
         "desc": "चरण-दर-चरण गाइड और समस्या निवारण"
+      },
+      "contact": {
+        "label": "संपर्क करें",
+        "description": "SAMVOX टीम से संपर्क करें"
       }
     },
     "switchToLight": "लाइट थीम पर स्विच करें",
@@ -880,7 +1045,8 @@
       "security": "सुरक्षा केंद्र",
       "help": "सहायता केंद्र",
       "privacy": "गोपनीयता नीति",
-      "terms": "सेवा की शर्तें"
+      "terms": "सेवा की शर्तें",
+      "contact": "संपर्क करें"
     }
   },
   "featuresPage": {
@@ -892,7 +1058,7 @@
     "hero": {
       "eyebrow": "Product Capabilities",
       "title": "Messaging, groups, and sessions—built to work together.",
-      "subtitle": "A closer look at the tools that power your daily conversations and workspace settings.",
+      "subtitle": "A closer look at the tools that power your daily conversations and chat settings.",
       "secondaryAction": "Review Security Controls"
     },
     "demo": {
@@ -1260,7 +1426,7 @@
       },
       "sign-in": {
         "title": "Signing in to SAMVOX",
-        "summary": "Access your workspace using your email/username and password.",
+        "summary": "Access your account using your email/username and password.",
         "steps": [
           "Select Sign In from the navigation bar.",
           "Enter your registered email address or username and password.",
@@ -1272,7 +1438,7 @@
         "title": "Completing your profile",
         "summary": "Add a display name, bio, profile photo, and cover banner.",
         "steps": [
-          "Open your Profile page from the workspace navigation menu.",
+          "Open your Profile page from the navigation menu.",
           "Update your display name, username, or bio and click Save Changes.",
           "Upload a profile avatar (up to 5 MB) or cover banner (up to 8 MB) in JPEG, PNG, WebP, or GIF format."
         ]
@@ -1281,7 +1447,7 @@
         "title": "Starting a conversation",
         "summary": "Find another user and open a direct 1-to-1 chat.",
         "steps": [
-          "Open the Chat workspace and select New Direct Message in the sidebar.",
+          "Open Chats and select New Direct Message in the sidebar.",
           "Search for the user by name or username.",
           "Select the user to open or create the direct conversation and send your first message."
         ]
@@ -1462,7 +1628,7 @@
     "breadcrumb": "Privacy Policy",
     "eyebrow": "Data & Privacy",
     "title": "Understanding how your information is handled.",
-    "subtitle": "A transparent overview of the data SAMVOX processes to operate your messaging workspace.",
+    "subtitle": "A transparent overview of the data SAMVOX processes to operate your messaging app.",
     "lastUpdated": "2026-12-04",
     "sections": {
       "intro": {
@@ -1609,5 +1775,239 @@
       }
     },
     "crossLink": "Read Privacy Policy"
+  },
+  "toast": {
+    "titles": {
+      "signInFailed": "साइन इन विफल रहा",
+      "registerFailed": "हम आपका खाता नहीं बना सके",
+      "resetFailed": "आपका पासवर्ड रीसेट नहीं हो सका",
+      "changePasswordFailed": "आपका पासवर्ड बदला नहीं जा सका",
+      "verifyFailed": "हम उस कोड को सत्यापित नहीं कर सके",
+      "disable2faFailed": "दो-कारक प्रमाणीकरण बंद नहीं हो सका",
+      "deleteAccountFailed": "खाता हटाने का समय निर्धारित नहीं हो सका",
+      "identityVerifyFailed": "हम आपकी पहचान सत्यापित नहीं कर सके",
+      "logoutFailed": "आपको साइन आउट नहीं कर सके",
+      "oauthFailed": "सोशल साइन-इन विफल रहा",
+      "serviceUnavailable": "अभी SAMVOX से संपर्क नहीं हो पा रहा है",
+      "timeout": "अनुरोध में बहुत अधिक समय लगा",
+      "offline": "आप ऑफ़लाइन प्रतीत होते हैं",
+      "createChatFailed": "यह बातचीत शुरू नहीं हो सकी",
+      "pinChatFailed": "यह बातचीत पिन नहीं हो सकी",
+      "muteChatFailed": "इस चैट की सूचनाएं अपडेट नहीं हो सकीं",
+      "archiveChatFailed": "यह बातचीत संग्रहीत नहीं हो सकी",
+      "deleteChatFailed": "यह बातचीत हटाई नहीं जा सकी",
+      "sendFailed": "आपका संदेश भेजा नहीं जा सका",
+      "editMessageFailed": "यह संदेश संपादित नहीं हो सका",
+      "deleteMessageFailed": "यह संदेश हटाया नहीं जा सका",
+      "reactFailed": "आपकी प्रतिक्रिया अपडेट नहीं हो सकी",
+      "pinMessageFailed": "यह संदेश पिन नहीं हो सका",
+      "starMessageFailed": "यह संदेश स्टार नहीं हो सका",
+      "createGroupFailed": "यह समूह बनाया नहीं जा सका",
+      "updateGroupFailed": "समूह विवरण अपडेट नहीं हो सके",
+      "updateGroupIconFailed": "समूह आइकन अपडेट नहीं हो सका",
+      "updateGroupSettingsFailed": "समूह सेटिंग्स सहेजी नहीं जा सकीं",
+      "addMembersFailed": "इन सदस्यों को जोड़ा नहीं जा सका",
+      "removeMemberFailed": "इस सदस्य को हटाया नहीं जा सका",
+      "promoteAdminFailed": "इस सदस्य को पदोन्नत नहीं किया जा सका",
+      "demoteAdminFailed": "इस एडमिन को पदावनत नहीं किया जा सका",
+      "transferOwnershipFailed": "समूह स्वामित्व स्थानांतरित नहीं हो सका",
+      "generateInviteFailed": "आमंत्रण लिंक बनाया नहीं जा सका",
+      "revokeInviteFailed": "यह आमंत्रण रद्द नहीं हो सका",
+      "joinGroupFailed": "इस समूह में शामिल नहीं हो सके",
+      "approveRequestFailed": "यह अनुरोध स्वीकृत नहीं हो सका",
+      "rejectRequestFailed": "यह अनुरोध अस्वीकार नहीं हो सका",
+      "leaveGroupFailed": "यह समूह छोड़ा नहीं जा सका",
+      "deleteGroupFailed": "यह समूह हटाया नहीं जा सका",
+      "updateProfileFailed": "आपकी प्रोफ़ाइल अपडेट नहीं हो सकी",
+      "updateAvatarFailed": "आपकी प्रोफ़ाइल फ़ोटो अपडेट नहीं हो सकी",
+      "updateCoverFailed": "आपकी कवर छवि अपडेट नहीं हो सकी",
+      "removeAvatarFailed": "आपकी प्रोफ़ाइल फ़ोटो हटाई नहीं जा सकी",
+      "revokeSessionFailed": "उस डिवाइस को साइन आउट नहीं किया जा सका",
+      "revokeOtherSessionsFailed": "अन्य डिवाइस साइन आउट नहीं किए जा सके",
+      "revokeAllSessionsFailed": "सभी डिवाइस साइन आउट नहीं किए जा सके",
+      "saveSettingFailed": "वह सेटिंग सहेजी नहीं जा सकी",
+      "resetSettingsFailed": "आपकी सेटिंग्स रीसेट नहीं हो सकीं",
+      "exportDataFailed": "आपका डेटा निर्यात शुरू नहीं हो सका",
+      "markNotificationsReadFailed": "सूचनाओं को पढ़ा हुआ चिह्नित नहीं किया जा सका",
+      "clearNotificationsFailed": "सूचनाएं साफ़ नहीं हो सकीं",
+      "blockUserFailed": "इस उपयोगकर्ता को ब्लॉक नहीं किया जा सका",
+      "unblockUserFailed": "इस उपयोगकर्ता को अनब्लॉक नहीं किया जा सका",
+      "muteUserFailed": "इस उपयोगकर्ता को म्यूट नहीं किया जा सका",
+      "unmuteUserFailed": "इस उपयोगकर्ता को अनम्यूट नहीं किया जा सका",
+      "addContactFailed": "यह संपर्क सहेजा नहीं जा सका",
+      "removeContactFailed": "यह संपर्क हटाया नहीं जा सका",
+      "reportUserFailed": "आपकी रिपोर्ट सबमिट नहीं हो सकी"
+    },
+    "success": {
+      "pinned": "संदेश पिन किया गया",
+      "unpinned": "संदेश अनपिन किया गया",
+      "starred": "संदेश स्टार किया गया",
+      "unstarred": "संदेश से स्टार हटाया गया",
+      "promotedAdmin": "समूह एडमिन के रूप में पदोन्नत किया गया",
+      "demotedAdmin": "एडमिन को सदस्य के रूप में पदावनत किया गया",
+      "transferredOwnership": "समूह स्वामित्व स्थानांतरित किया गया",
+      "inviteGenerated": "आमंत्रण लिंक बनाया गया",
+      "inviteReset": "आमंत्रण लिंक रीसेट किया गया",
+      "inviteRevoked": "आमंत्रण लिंक रद्द किया गया",
+      "joinRequestSent": "{{name}} के लिए शामिल होने का अनुरोध भेजा गया",
+      "joinRequestPendingDesc": "संदेश देखने से पहले एक समूह एडमिन को आपका अनुरोध स्वीकृत करना होगा।",
+      "joinedGroup": "{{name}} में शामिल हुए",
+      "joinRequestApproved": "शामिल होने का अनुरोध स्वीकृत",
+      "joinRequestDeclined": "शामिल होने का अनुरोध अस्वीकृत",
+      "allSessionsRevoked": "सभी डिवाइस से साइन आउट हो गए"
+    },
+    "errors": {
+      "offline": "आप ऑफ़लाइन प्रतीत होते हैं। कृपया अपना इंटरनेट कनेक्शन जांचें।",
+      "serviceUnavailable": "SAMVOX सेवा तक पहुंचने में असमर्थ। सर्वर अस्थायी रूप से बंद हो सकता है।",
+      "timeout": "सर्वर ने जवाब देने में बहुत अधिक समय लिया। कृपया पुनः प्रयास करें।",
+      "serverError": "हमारी ओर से कुछ गलत हो गया। कृपया शीघ्र ही पुनः प्रयास करें।",
+      "maintenance": "SAMVOX में वर्तमान में संक्षिप्त रखरखाव चल रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें।",
+      "rateLimited": "आप यह बहुत बार कर रहे हैं। कृपया कुछ क्षण प्रतीक्षा करें और पुनः प्रयास करें।",
+      "requestFailed": "हम उस अनुरोध को पूरा नहीं कर सके। कृपया अपना विवरण जांचें और पुनः प्रयास करें।",
+      "unexpected": "कुछ अप्रत्याशित हुआ। कृपया पुनः प्रयास करें।",
+      "notFound": "अनुरोधित आइटम नहीं मिल सका।",
+      "duplicateResource": "यह आइटम पहले से मौजूद है।",
+      "validationFailed": "कृपया दर्ज किए गए मान जांचें और पुनः प्रयास करें।",
+      "featureDisabled": "यह सुविधा वर्तमान में अनुपलब्ध है।",
+      "unauthorized": "कृपया जारी रखने के लिए साइन इन करें।",
+      "forbidden": "आपके पास ऐसा करने की अनुमति नहीं है।",
+      "sessionExpired": "आपका सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।",
+      "sessionRevoked": "आपकी सुरक्षा के लिए आपको साइन आउट कर दिया गया है। कृपया पुनः साइन इन करें।",
+      "invalidCredentials": "आपके द्वारा दर्ज किया गया ईमेल या पासवर्ड गलत है।",
+      "emailAlreadyExists": "इस ईमेल के साथ एक खाता पहले से मौजूद है। इसके बजाय साइन इन करने का प्रयास करें।",
+      "emailNotVerified": "जारी रखने के लिए कृपया अपना ईमेल सत्यापित करें। कोड के लिए अपना इनबॉक्स जांचें।",
+      "emailAlreadyVerified": "आपका ईमेल पता पहले से ही सत्यापित है।",
+      "invalidOtp": "वह कोड मान्य नहीं है या समाप्त हो गया है। नया कोड अनुरोध करें।",
+      "tooManyOtpAttempts": "बहुत अधिक प्रयास। कृपया कुछ मिनट प्रतीक्षा करें और पुनः प्रयास करें।",
+      "accountLocked": "बहुत अधिक असफल साइन-इन प्रयास। कृपया कुछ मिनट प्रतीक्षा करें और पुनः प्रयास करें।",
+      "passwordRequired": "कृपया जारी रखने के लिए अपना पासवर्ड दर्ज करें।",
+      "currentPasswordIncorrect": "आपका वर्तमान पासवर्ड गलत है।",
+      "newPasswordSame": "आपका नया पासवर्ड आपके वर्तमान पासवर्ड से अलग होना चाहिए।",
+      "resetLinkExpired": "यह रीसेट लिंक समाप्त हो गया है। नया लिंक अनुरोध करें।",
+      "invalidTwoFactorCode": "वह सत्यापन कोड गलत है। कृपया पुनः प्रयास करें।",
+      "oauthFailed": "हम आपके प्रदाता के साथ साइन-इन पूरा नहीं कर सके। कृपया पुनः प्रयास करें।",
+      "oauthAccessDenied": "पूरा होने से पहले साइन-इन रद्द कर दिया गया था।",
+      "oauthEmailConflict": "इस ईमेल के साथ एक खाता पहले से मौजूद है। पहले अपने पासवर्ड से साइन इन करें।",
+      "oauthDisabled": "सोशल साइन-इन अस्थायी रूप से अनुपलब्ध है। कृपया ईमेल से साइन इन करें।",
+      "accountSuspended": "आपका खाता वर्तमान में अनुपलब्ध है। कृपया सहायता से संपर्क करें।",
+      "accountDeletionPending": "आपका खाता हटाने के लिए निर्धारित है। इसे पुनर्स्थापित करने के लिए वापस साइन इन करें।",
+      "sessionNotFound": "वह डिवाइस पहले से ही साइन आउट है।",
+      "cannotRevokeCurrentSession": "आप यहाँ से वर्तमान डिवाइस को साइन आउट नहीं कर सकते।",
+      "maxSessionsReached": "आप सक्रिय डिवाइस की अधिकतम सीमा तक पहुंच गए हैं। पहले किसी अन्य डिवाइस को साइन आउट करें।",
+      "alreadyBlocked": "यह उपयोगकर्ता पहले से ही ब्लॉक है।",
+      "notBlocked": "यह उपयोगकर्ता ब्लॉक नहीं है।",
+      "alreadyMuted": "इस चैट के लिए सूचनाएं पहले से ही म्यूट हैं।",
+      "notMuted": "इस चैट के लिए सूचनाएं म्यूट नहीं हैं।",
+      "privacyRestricted": "गोपनीयता सेटिंग्स के कारण यह कार्रवाई उपलब्ध नहीं है।",
+      "exportRateLimited": "आपने हाल ही में डेटा निर्यात का अनुरोध किया है। कृपया दूसरा संग्रह अनुरोध करने से पहले प्रतीक्षा करें।",
+      "exportInProgress": "आपका डेटा निर्यात पहले से ही तैयार किया जा रहा है।",
+      "messageNotFound": "वह संदेश हटा दिया गया है या अब मौजूद नहीं है।",
+      "chatNotFound": "यह बातचीत अब उपलब्ध नहीं है।",
+      "chatForbidden": "आपके पास इस बातचीत तक पहुंच नहीं है।",
+      "messageDeleted": "यह संदेश हटा दिया गया है और इसे संशोधित नहीं किया जा सकता।",
+      "editWindowExpired": "इस संदेश को संपादित करने की समय सीमा समाप्त हो गई है।",
+      "pinLimitReached": "आप पिन किए गए आइटम की अधिकतम सीमा तक पहुंच गए हैं।",
+      "alreadyPinned": "यह आइटम पहले से ही पिन किया गया है।",
+      "messageExpired": "यह गायब होने वाला संदेश समाप्त हो गया है।",
+      "chatLocked": "यह बातचीत वर्तमान में लॉक है।",
+      "groupNotFound": "यह समूह अब मौजूद नहीं है।",
+      "groupFull": "यह समूह अपनी सदस्य सीमा तक पहुंच गया है।",
+      "alreadyGroupMember": "आप पहले से ही इस समूह के सदस्य हैं।",
+      "notGroupMember": "आप इस समूह के सदस्य नहीं हैं।",
+      "joinRequestExists": "आपके पास इस समूह में शामिल होने का एक लंबित अनुरोध पहले से है।",
+      "inviteInvalid": "यह आमंत्रण लिंक मान्य नहीं है।",
+      "inviteExpired": "यह आमंत्रण लिंक समाप्त हो गया है। नया लिंक मांगें।",
+      "inviteRevoked": "यह आमंत्रण लिंक अब मान्य नहीं है।",
+      "inviteExhausted": "यह आमंत्रण लिंक अपनी उपयोग सीमा तक पहुंच गया है।",
+      "groupAdminOnly": "केवल समूह एडमिन ही ऐसा कर सकते हैं।",
+      "alreadyAdmin": "यह सदस्य पहले से ही समूह एडमिन है।",
+      "notAdmin": "यह सदस्य समूह एडमिन नहीं है।",
+      "joinNotAllowed": "नए सदस्य अभी इस समूह में शामिल नहीं हो सकते।",
+      "fileTooLarge": "वह फ़ाइल बहुत बड़ी है। कृपया कोई छोटी फ़ाइल चुनें।",
+      "unsupportedFileType": "वह फ़ाइल प्रकार समर्थित नहीं है।",
+      "fileMissing": "कृपया अपलोड करने से पहले एक फ़ाइल चुनें।",
+      "uploadFailed": "हम आपकी फ़ाइल अपलोड नहीं कर सके। कृपया पुनः प्रयास करें।",
+      "tooManyFiles": "आपने एक साथ बहुत अधिक फ़ाइलें चुनी हैं।",
+      "usernameTaken": "यह उपयोगकर्ता नाम पहले से लिया जा चुका है। कृपया कोई अन्य चुनें।",
+      "cannotBlockSelf": "आप स्वयं को ब्लॉक नहीं कर सकते।",
+      "cannotMuteSelf": "आप अपने लिए सूचनाएं म्यूट नहीं कर सकते।",
+      "invalidSearchQuery": "कृपया एक मान्य खोज शब्द दर्ज करें और पुनः प्रयास करें।",
+      "cannotRemoveCreator": "समूह निर्माता को हटाया नहीं जा सकता।",
+      "cannotLeaveAsCreator": "कृपया छोड़ने से पहले समूह स्वामित्व किसी अन्य सदस्य को स्थानांतरित करें।",
+      "cannotDemoteCreator": "समूह निर्माता को पदावनत नहीं किया जा सकता।",
+      "groupArchived": "यह समूह संग्रहीत कर दिया गया है और अब इसे संशोधित नहीं किया जा सकता।",
+      "userBlockedOrSuspended": "इस उपयोगकर्ता को नहीं जोड़ा जा सकता क्योंकि उनका खाता ब्लॉक या अनुपलब्ध है।"
+    }
+  },
+  "contact": {
+    "metaTitle": "संपर्क करें",
+    "metaDesc": "सहायता, फ़ीडबैक या सुरक्षा पूछताछ के लिए SAMVOX टीम से संपर्क करें।",
+    "badge": "SAMVOX से संपर्क करें",
+    "title": "हम आपसे सुनना चाहेंगे",
+    "subtitle": "क्या आपका कोई प्रश्न, सुझाव है या खाते में सहायता चाहिए? हमें संदेश भेजें, हमारी टीम जल्द उत्तर देगी।",
+    "channels": {
+      "supportTitle": "सामान्य सहायता",
+      "supportDetail": "support@samvox.app",
+      "supportDesc": "आपके खाते, ग्रुप या ऐप फ़ीचर्स से जुड़े प्रश्न।",
+      "securityTitle": "सुरक्षा और गोपनीयता",
+      "securityDetail": "security@samvox.app",
+      "securityDesc": "कमज़ोरियों, एन्क्रिप्शन समस्याओं या गोपनीयता अनुरोधों की रिपोर्ट करें।",
+      "responseTitle": "सामान्य उत्तर समय",
+      "responseDetail": "24 घंटों के भीतर",
+      "responseDesc": "सोमवार से शनिवार, सामान्य कार्य समय।"
+    },
+    "helpTitle": "त्वरित उत्तर खोज रहे हैं?",
+    "helpDesc": "सहायता केंद्र में गाइड देखें।",
+    "form": {
+      "nameLabel": "आपका नाम",
+      "namePlaceholder": "अलेक्स शर्मा",
+      "emailLabel": "ईमेल पता",
+      "emailPlaceholder": "you@example.com",
+      "subjectLabel": "विषय",
+      "subjectPlaceholder": "हम आपकी कैसे मदद कर सकते हैं?",
+      "messageLabel": "संदेश",
+      "messagePlaceholder": "अपने प्रश्न या फ़ीडबैक के बारे में कुछ विवरण साझा करें...",
+      "submit": "संदेश भेजें",
+      "toastSuccess": "संदेश भेजा गया! हम जल्द ही आपसे संपर्क करेंगे।",
+      "validationName": "कृपया अपना नाम दर्ज करें।",
+      "validationEmail": "कृपया अपना ईमेल पता दर्ज करें।",
+      "validationEmailInvalid": "कृपया मान्य ईमेल पता दर्ज करें।",
+      "validationSubject": "कृपया विषय दर्ज करें।",
+      "validationMessage": "संदेश कम से कम 10 अक्षरों का होना चाहिए।"
+    },
+    "success": {
+      "title": "संदेश प्राप्त हुआ",
+      "desc": "संपर्क करने के लिए धन्यवाद। हम जल्द ही आपके ईमेल पर उत्तर देंगे।",
+      "another": "एक और संदेश भेजें"
+    }
+  },
+  "wakeup": {
+    "titles": {
+      "authStart": "आपकी बातचीत पुनः कनेक्ट हो रही है...",
+      "guestStart": "SAMVOX शुरू हो रहा है...",
+      "authMid": "सुरक्षित सर्वर सक्रिय हो रहे हैं...",
+      "guestMid": "SAMVOX सर्वर सक्रिय हो रहे हैं...",
+      "authLate": "लगभग तैयार...",
+      "guestLate": "लगभग तैयार...",
+      "error": "SAMVOX तक पहुंच नहीं हो सकी"
+    },
+    "subtitles": {
+      "authStart": "आपका सक्रिय सत्र और रीयल-टाइम सिंक पुनर्स्थापित हो रहा है।",
+      "guestStart": "मैसेजिंग सर्वर तैयार हो रहे हैं। इसमें बस एक क्षण लगेगा।",
+      "authMid": "आपकी एन्क्रिप्टेड चैट और उपस्थिति स्थिति सिंक हो रही है।",
+      "guestMid": "सर्वर स्टैंडबाय से जाग रहे हैं और जल्द ही तैयार होंगे।",
+      "authLate": "आपका रीयल-टाइम कनेक्शन पूरा किया जा रहा है।",
+      "guestLate": "सुरक्षित कनेक्शन स्थापित किए जा रहे हैं। आपके धैर्य के लिए धन्यवाद।",
+      "error": "सर्वर को उत्तर देने में अपेक्षा से अधिक समय लग रहा है। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।"
+    },
+    "steps": {
+      "waking": "सर्वर शुरू हो रहा है",
+      "secure": "सुरक्षित लिंक",
+      "ready": "तैयार"
+    },
+    "autoConnecting": "स्वतः कनेक्ट हो रहा है",
+    "encrypted": "एंड-टू-एंड एन्क्रिप्टेड",
+    "secureConnection": "सुरक्षित कनेक्शन",
+    "retry": "पुनः प्रयास करें"
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
+import { cn } from "@/utils/cn";
 
 /**
  * @param {Object} props
@@ -66,10 +67,14 @@ export function Modal({
       aria-modal="true"
       aria-labelledby={title ? "modal-title" : undefined}
       aria-describedby={description ? "modal-description" : undefined}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none animate-samvox-backdrop-in"
     >
       <div
-        className={`relative w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-2xl transition-all ${resolvedMaxWidth} ${className}`}
+        className={cn(
+          "relative w-full max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-2xl animate-samvox-modal-in",
+          resolvedMaxWidth,
+          className
+        )}
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex flex-col">

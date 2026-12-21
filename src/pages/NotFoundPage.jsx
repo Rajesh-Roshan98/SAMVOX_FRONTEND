@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { Compass, Home } from 'lucide-react';
 import { Button } from '@/components/common/Button';
+import usePageMeta from '@/hooks/usePageMeta';
 
 /**
  * NotFoundPage (404 Fallback)
@@ -10,6 +11,7 @@ import { Button } from '@/components/common/Button';
  */
 function NotFoundPage() {
   const { t } = useTranslation();
+  usePageMeta({ title: 'Page Not Found' });
   return (
     <div className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="max-w-md w-full text-center space-y-5 p-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">

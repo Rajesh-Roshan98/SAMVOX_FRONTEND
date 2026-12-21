@@ -3,13 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/common/Button';
+import usePageMeta from '@/hooks/usePageMeta';
 
 /**
  * UnauthorizedPage (403 Forbidden)
- * Displays when an unauthenticated or permission-deficient session attempts to access a protected workspace route.
+ * Displays when an unauthenticated or permission-deficient session attempts to access a protected app route.
  */
 function UnauthorizedPage() {
   const { t } = useTranslation();
+  usePageMeta({ title: 'Unauthorized' });
   return (
     <div className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="max-w-md w-full text-center space-y-5 p-8 rounded-xl border border-[var(--destructive)]/30 bg-[var(--bg-surface)] shadow-sm">

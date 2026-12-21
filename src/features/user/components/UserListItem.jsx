@@ -31,11 +31,29 @@ export function UserListItem({
     ? user.presenceStatus || "online"
     : "offline";
 
-  const Wrapper = onClick ? "button" : "div";
+  const useButton = Boolean(onClick && !rightAction);
+  const Wrapper = useButton ? "button" : "div";
+
+  const wrapperProps = useButton
+    ? { type: "button", onClick, disabled }
+    : onClick
+    ? {
+        role: "button",
+        tabIndex: disabled ? -1 : 0,
+        "aria-disabled": disabled,
+        onClick: disabled ? undefined : onClick,
+        onKeyDown: (e) => {
+          if (!disabled && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onClick(e);
+          }
+        },
+      }
+    : {};
 
   return (
     <Wrapper
-      {...(onClick ? { type: "button", onClick, disabled } : {})}
+      {...wrapperProps}
       className={cn(
         "w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-150",
         onClick && !disabled && "hover:bg-[var(--bg-subtle)] cursor-pointer",

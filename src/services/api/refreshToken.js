@@ -6,6 +6,7 @@
 import axios from "axios";
 import { API_BASE_URL, API_ENDPOINTS } from "@/constants/apiConstants";
 import { authStore } from "@/features/auth/store/authStore";
+import { chatStore } from "@/features/chat/store/chatStore";
 import { queryClient } from "@/app/providers/QueryProvider";
 import { deviceStorage } from "@/services/storage/deviceStorage";
 import { getCsrfTokenFromCookie, setCsrfToken, clearCsrfToken } from "@/services/api/apiClient";
@@ -43,8 +44,12 @@ export async function handleTokenRefresh(error, client) {
 
   // Prevent infinite loops if the refresh request itself fails with 401
   if (originalRequest.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN)) {
+    socketClient.disconnectSocket();
+    clearCsrfToken();
     authStore.getState().logout();
+    chatStore.getState().resetChatState?.();
     queryClient.clear();
+    if (typeof sessionStorage !== "undefined") sessionStorage.clear();
     return Promise.reject(error);
   }
 
@@ -92,6 +97,9 @@ export async function handleTokenRefresh(error, client) {
     if (refreshData?.csrfToken) {
       setCsrfToken(refreshData.csrfToken);
     }
+    if (refreshData?.deviceId) {
+      deviceStorage.setDeviceId(refreshData.deviceId);
+    }
     const newAccessToken = refreshData.accessToken;
     const newRefreshToken = refreshData.refreshToken || null;
 
@@ -133,8 +141,10 @@ export async function handleTokenRefresh(error, client) {
     }
 
     processQueue(refreshError, null);
+    socketClient.disconnectSocket();
     clearCsrfToken();
     authStore.getState().logout();
+    chatStore.getState().resetChatState?.();
     queryClient.clear();
     if (typeof sessionStorage !== "undefined") sessionStorage.clear();
 

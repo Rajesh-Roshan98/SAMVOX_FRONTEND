@@ -152,7 +152,7 @@ export function useNotifications({ isReadFilter } = {}) {
           context.previousUnread
         );
       }
-      toast.error(i18n.t("notifications.toasts.markReadFailed"), {
+      toast.error(i18n.t("toast.titles.markNotificationsReadFailed"), {
         description: err?.message,
       });
     },
@@ -217,10 +217,10 @@ export function useNotifications({ isReadFilter } = {}) {
       queryClient.setQueryData(queryKeys.notifications.unreadCount(), {
         unreadCount: 0,
       });
-      toast.success(i18n.t("notifications.clearAll"));
+      toast.success(i18n.t("notifications.toasts.clearAllSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("notifications.toasts.markReadFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.clearNotificationsFailed"), { description: err.message });
     },
   });
 

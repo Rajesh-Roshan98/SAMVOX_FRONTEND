@@ -152,6 +152,11 @@ const STATUS_FALLBACK_MESSAGES = {
 // ==========================================
 apiClient.interceptors.response.use(
   (response) => {
+    // Backend responded — clear any transient offline/unreachable banner flags
+    const storeState = authStore.getState();
+    if (storeState.isClientOffline) storeState.setClientOffline(false);
+    if (storeState.isServerUnreachable) storeState.setServerUnreachable(false);
+
     const payload =
       response.data &&
       typeof response.data === "object" &&
@@ -166,6 +171,11 @@ apiClient.interceptors.response.use(
       setCsrfToken(payload.csrfToken);
     }
 
+    // Sync x-device-id with backend-authoritative session deviceId (fixes OAuth cookie vs localStorage mismatch)
+    if (payload && typeof payload === "object" && payload.deviceId) {
+      deviceStorage.setDeviceId(payload.deviceId);
+    }
+
     return payload;
   },
   async (error) => {
@@ -178,11 +188,12 @@ apiClient.interceptors.response.use(
       logger.warn("System", "Backend signaled maintenance mode.");
     }
 
-    // Exclude public authentication endpoints from automatic token rotation
+    // Exclude authentication & logout endpoints from automatic token rotation
     const isAuthRequest =
       originalRequest?.url?.includes(API_ENDPOINTS.AUTH.LOGIN) ||
       originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REFRESH_TOKEN) ||
-      originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REGISTER);
+      originalRequest?.url?.includes(API_ENDPOINTS.AUTH.REGISTER) ||
+      originalRequest?.url?.includes(API_ENDPOINTS.AUTH.LOGOUT);
 
     // Only attempt silent refresh if the user has an active session/token or CSRF session cookie
     const { refreshToken, accessToken, isAuthenticated } = authStore.getState();
@@ -222,6 +233,19 @@ apiClient.interceptors.response.use(
 
     // Normalize error shape before bubbling to TanStack Query / UI callers
     const normalizedError = parseApiError(error);
+
+    // Keep global connectivity state in sync across mid-session network/server drops
+    const storeState = authStore.getState();
+    if (normalizedError.code === "CLIENT_OFFLINE") {
+      storeState.setClientOffline(true);
+    } else if (normalizedError.code === "SERVICE_UNREACHABLE") {
+      storeState.setServerUnreachable(true);
+    } else if (status) {
+      // Any HTTP status response proves the server is reachable
+      if (storeState.isClientOffline) storeState.setClientOffline(false);
+      if (storeState.isServerUnreachable) storeState.setServerUnreachable(false);
+    }
+
     return Promise.reject(normalizedError);
   }
 );

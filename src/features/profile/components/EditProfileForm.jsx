@@ -7,7 +7,6 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Save, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
 import { Input } from "@/components/common/Input";
 import { TextArea } from "@/components/common/TextArea";
 import { Button } from "@/components/common/Button";
@@ -85,7 +84,6 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
 
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
-      toast.error(Object.values(errors)[0]);
       return;
     }
 
@@ -131,6 +129,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
         <Input
           label={t("profile.username")}
           placeholder={t("profile.usernamePlaceholder")}
+          helperText={t("profile.usernameHelper", { min: 3, max: 30 })}
           value={username}
           error={fieldErrors.username}
           onChange={(e) => {
@@ -148,7 +147,11 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           rows={3}
           maxLength={bioMax}
           value={bio}
-          onChange={(e) => setBio(e.target.value)}
+          error={fieldErrors.bio}
+          onChange={(e) => {
+            setBio(e.target.value);
+            if (fieldErrors.bio) setFieldErrors((prev) => ({ ...prev, bio: "" }));
+          }}
         />
         <p className="text-right text-[11px] text-[var(--text-muted)]">
           {bio.length} / {bioMax}
@@ -162,6 +165,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           size="sm"
           disabled={!isDirty || isSaving}
           onClick={handleReset}
+          className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] focus-visible:ring-[var(--brand-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
           {t("common.discard")}
@@ -173,6 +177,7 @@ export function EditProfileForm({ profile, isSaving, onSave }) {
           size="sm"
           disabled={!isDirty}
           isLoading={isSaving}
+          className="bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] focus-visible:ring-[var(--brand-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Save className="w-3.5 h-3.5 mr-1.5" />
           {t("common.save")}

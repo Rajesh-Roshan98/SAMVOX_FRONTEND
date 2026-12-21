@@ -68,8 +68,12 @@ export const APP_CONSTANTS = {
 /**
  * Deep merge utility to copy the backend constants tree into the frontend object
  */
+const BLOCKED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 function deepMerge(target, source) {
   for (const key of Object.keys(source)) {
+    if (BLOCKED_KEYS.has(key)) continue;
+
     if (
       source[key] instanceof Object &&
       !Array.isArray(source[key])

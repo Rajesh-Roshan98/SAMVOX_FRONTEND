@@ -159,4 +159,21 @@ export const uploadApi = {
       createUploadConfig(onProgress)
     );
   },
+
+  /**
+   * Upload E2EE Encrypted Binary Media Payload (Phase 5)
+   * Cloudinary receives only unreadable `application/octet-stream` bytes (resource_type: "raw").
+   * @param {Blob} encryptedBlob
+   * @param {Function} [onProgress]
+   */
+  async uploadEncryptedMedia(encryptedBlob, onProgress) {
+    const formData = new FormData();
+    formData.append("media", encryptedBlob, `enc-${Date.now()}.bin`);
+
+    return apiClient.post(
+      "/uploads/encrypted-media",
+      formData,
+      createUploadConfig(onProgress)
+    );
+  },
 };

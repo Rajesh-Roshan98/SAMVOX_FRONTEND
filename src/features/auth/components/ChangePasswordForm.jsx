@@ -7,6 +7,8 @@ import { useAuth } from "../hooks/useAuth";
 import { PasswordInput } from "@/components/common/PasswordInput";
 import { Button } from "@/components/common/Button";
 import { validators } from "@/utils/validators";
+import { userApi } from "@/features/user/api/userApi";
+import { rewrapPrivateKeyBackup, isE2EESupported } from "@/services/crypto/e2eeService";
 
 export function ChangePasswordForm() {
   const { t } = useTranslation();
@@ -58,10 +60,33 @@ export function ChangePasswordForm() {
         currentPassword: formData.currentPassword,
         newPassword: formData.newPassword,
       });
+
+      // Option 2: Silently re-wrap the same E2EE private key with the new password
+      if (isE2EESupported()) {
+        try {
+          const res = await userApi.getKeyBackup();
+          const backup = res?.data ?? res;
+          if (backup?.ciphertext && backup?.salt && backup?.iv) {
+            const rewrapped = await rewrapPrivateKeyBackup(
+              backup,
+              formData.currentPassword,
+              formData.newPassword,
+              { backupType: "password" }
+            );
+            await userApi.saveKeyBackup({ ...rewrapped, backupType: "password", slot: "primary" });
+          }
+        } catch (cryptoErr) {
+          console.warn("[E2EE] Key backup re-wrap skipped:", cryptoErr?.message || cryptoErr);
+        }
+      }
     } catch (err) {
-      if (["AUTH_007", "INVALID_CREDENTIALS"].includes(err?.code)) {
+      if (
+        ["INVALID_CREDENTIALS", "INVALID_OLD_PASSWORD", "INVALID_PASSWORD_CONFIRMATION"].includes(
+          err?.code
+        )
+      ) {
         setFieldErrors((prev) => ({ ...prev, currentPassword: err.message }));
-      } else if (err?.code === "AUTH_023") {
+      } else if (err?.code === "SAME_PASSWORD_ERROR") {
         setFieldErrors((prev) => ({ ...prev, newPassword: err.message }));
       }
     }

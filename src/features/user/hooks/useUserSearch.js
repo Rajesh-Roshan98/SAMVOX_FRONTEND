@@ -70,7 +70,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
       toast.success(i18n.t("users.toasts.blocked"));
     },
     onError: (err) => {
-      toast.error(i18n.t("users.toasts.blockFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.blockUserFailed"), { description: err.message });
     },
   });
 
@@ -82,7 +82,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
       toast.success(i18n.t("users.toasts.unblocked"));
     },
     onError: (err) => {
-      toast.error(i18n.t("users.toasts.unblockFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.unblockUserFailed"), { description: err.message });
     },
   });
 
@@ -94,7 +94,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
       toast.success(i18n.t("chat.toasts.muteSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.muteUserFailed"), { description: err.message });
     },
   });
 
@@ -106,7 +106,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
       toast.success(i18n.t("chat.toasts.unmuteSuccess"));
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.unmuteUserFailed"), { description: err.message });
     },
   });
 
@@ -115,10 +115,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.contacts(50) });
       queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
-      toast.success(i18n.t("users.toasts.contactAdded", "Contact saved"));
+      toast.success(i18n.t("users.toasts.contactAdded"));
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.addContactFailed"), { description: err.message });
     },
   });
 
@@ -127,10 +127,10 @@ export function useUserSearch(searchTerm = "", options = {}) {
     onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.contacts(50) });
       queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all(), "detail", userId] });
-      toast.success(i18n.t("users.toasts.contactRemoved", "Contact removed"));
+      toast.success(i18n.t("users.toasts.contactRemoved"));
     },
     onError: (err) => {
-      toast.error(i18n.t("common.errorTitle"), { description: err.message });
+      toast.error(i18n.t("toast.titles.removeContactFailed"), { description: err.message });
     },
   });
 
@@ -141,7 +141,7 @@ export function useUserSearch(searchTerm = "", options = {}) {
       toast.success(i18n.t("users.toasts.reported"));
     },
     onError: (err) => {
-      toast.error(i18n.t("users.toasts.reportFailed"), { description: err.message });
+      toast.error(i18n.t("toast.titles.reportUserFailed"), { description: err.message });
     },
   });
 

@@ -71,7 +71,7 @@ export function ProfileCard({
           type="button"
           disabled={isUploadingCover}
           onClick={() => coverInputRef.current?.click()}
-          className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-black/55 text-white backdrop-blur-xs hover:bg-black/70 disabled:opacity-50 transition-colors"
+          className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-black/55 text-white backdrop-blur-xs hover:bg-black/70 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
         >
           <ImagePlus className="w-3.5 h-3.5" />
           {isUploadingCover ? t("profile.uploading") : t("profile.editCover")}

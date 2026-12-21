@@ -8,6 +8,7 @@ import { API_BASE_URL, API_ENDPOINTS } from "@/constants/apiConstants";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
 import { Button } from "@/components/common/Button";
+import usePageMeta from "@/hooks/usePageMeta";
 
 function GoogleLogo({ className = "w-4 h-4" }) {
   return (
@@ -45,10 +46,10 @@ function GithubLogo({ className = "w-4 h-4" }) {
 }
 
 /**
-- LoginPage
-- Two-stage Kaggle-style authentication card:
-- Stage 1: Clean Sign In / Register tabs + stacked provider options (Email, Google, GitHub).
-- Stage 2: Dedicated Email Login or Registration form with a Back button.
+ * LoginPage
+ * Two-stage authentication card:
+ * Stage 1: Differentiated heading + segmented pill tabs + primary Email CTA + OAuth buttons.
+ * Stage 2: Dedicated Email Login or Registration form with smooth transition and Back button.
  */
 export function LoginPage({ initialMode = "login" }) {
   const { t } = useTranslation();
@@ -66,6 +67,10 @@ export function LoginPage({ initialMode = "login" }) {
   );
   const isRegister = mode === "register";
 
+  usePageMeta({
+    title: isRegister ? "Create Account" : "Sign In",
+  });
+
   if (prevInitialMode !== initialMode) {
     setPrevInitialMode(initialMode);
     setMode(initialMode);
@@ -76,12 +81,23 @@ export function LoginPage({ initialMode = "login" }) {
     const oauthError = searchParams.get("oauth_error");
     const mfaToken = searchParams.get("mfaToken");
     if (oauthError) {
-      toast.error(oauthError);
+      const OAUTH_ERROR_KEY_MAP = {
+        access_denied: "toast.errors.oauthAccessDenied",
+        account_suspended: "toast.errors.accountSuspended",
+        email_conflict: "toast.errors.oauthEmailConflict",
+        oauth_disabled: "toast.errors.oauthDisabled",
+      };
+      const normalizedKey = oauthError.trim().toLowerCase();
+      toast.error(t("toast.titles.oauthFailed"), {
+        description: t(
+          OAUTH_ERROR_KEY_MAP[normalizedKey] || "toast.errors.oauthFailed"
+        ),
+      });
       setSearchParams({}, { replace: true });
     } else if (mfaToken) {
       setSearchParams({}, { replace: true });
     }
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, t]);
 
   const handleOAuthRedirect = (provider) => {
     setRedirectingProvider(provider);
@@ -102,68 +118,95 @@ export function LoginPage({ initialMode = "login" }) {
   };
 
   return (
-    <div className="w-full space-y-3.5">
+    <div key={`${mode}-${showEmailForm ? "email" : "picker"}`} className="w-full space-y-4 animate-samvox-fade-up">
       {!showEmailForm ? (
         /* ================= STAGE 1: METHOD PICKER ================= */
         <>
           <div className="text-center space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-              Welcome!
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+              {isRegister ? t("auth.register.title") : t("auth.login.title")}
             </h1>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
               {isRegister ? t("auth.register.subtitle") : t("auth.login.subtitle")}
             </p>
           </div>
 
-          {/* Underline Tab Bar (Sign In | Register) */}
-          <div className="flex items-center justify-center gap-6 border-b border-[var(--border-subtle)]">
+          {/* Segmented Pill Tab Bar (Sign In | Create Account) */}
+          <div
+            role="tablist"
+            className="grid grid-cols-2 p-1 rounded-xl bg-slate-100"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={!isRegister}
               onClick={() => handleSwitchMode("login")}
-              className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors ${
+              className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                 !isRegister
-                  ? "border-[var(--text-primary)] text-[var(--text-primary)]"
-                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-700"
               }`}
             >
               {t("auth.login.submit")}
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={isRegister}
               onClick={() => handleSwitchMode("register")}
-              className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors ${
+              className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                 isRegister
-                  ? "border-[var(--text-primary)] text-[var(--text-primary)]"
-                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-700"
               }`}
             >
               {t("auth.register.submit")}
             </button>
           </div>
 
-          {/* Stacked Provider Buttons with Official Logos */}
-          <div className="space-y-2.5 pt-1">
+          {/* Primary Email CTA */}
+          <div className="pt-1">
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               size="md"
               onClick={() => setShowEmailForm(true)}
-              className="w-full justify-center gap-2.5 rounded-full"
+              className="w-full justify-center gap-2.5 rounded-full shadow-sm focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
             >
-              <Mail className="w-4 h-4" />
-              <span>{isRegister ? "Register with Email" : "Sign in with Email"}</span>
+              <Mail className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {isRegister
+                  ? t("auth.methods.registerEmail")
+                  : t("auth.methods.loginEmail")}
+              </span>
             </Button>
+          </div>
 
+          {/* Subtle Divider */}
+          <div className="relative flex items-center py-0.5">
+            <div className="flex-grow border-t border-[var(--border-subtle)]" />
+            <span className="shrink-0 mx-3 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              {t("auth.oauth.orContinueWith")}
+            </span>
+            <div className="flex-grow border-t border-[var(--border-subtle)]" />
+          </div>
+
+          {/* Secondary OAuth Provider Buttons */}
+          <div className="space-y-2.5">
             <Button
               type="button"
               variant="outline"
               size="md"
               isLoading={redirectingProvider === "google"}
               onClick={() => handleOAuthRedirect("google")}
-              className="w-full justify-center gap-2.5 rounded-full"
+              className="w-full justify-center gap-2.5 rounded-full focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
             >
               <GoogleLogo className="w-4 h-4 shrink-0" />
-              <span>{isRegister ? "Register with Google" : "Sign in with Google"}</span>
+              <span>
+                {isRegister
+                  ? t("auth.methods.registerGoogle")
+                  : t("auth.methods.loginGoogle")}
+              </span>
             </Button>
 
             <Button
@@ -172,32 +215,27 @@ export function LoginPage({ initialMode = "login" }) {
               size="md"
               isLoading={redirectingProvider === "github"}
               onClick={() => handleOAuthRedirect("github")}
-              className="w-full justify-center gap-2.5 rounded-full"
+              className="w-full justify-center gap-2.5 rounded-full focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
             >
               <GithubLogo className="w-4 h-4 shrink-0" />
-              <span>{isRegister ? "Register with GitHub" : "Sign in with GitHub"}</span>
+              <span>
+                {isRegister
+                  ? t("auth.methods.registerGithub")
+                  : t("auth.methods.loginGithub")}
+              </span>
             </Button>
           </div>
-          {/* Bottom Tab Switch Link */}
-          <p className="text-center text-xs text-[var(--text-muted)] pt-1">
-            {isRegister ? t("auth.register.hasAccount") : t("auth.login.noAccount")}{" "}
-            <button
-              type="button"
-              onClick={() => handleSwitchMode(isRegister ? "login" : "register")}
-              className="font-semibold text-[var(--brand-primary)] underline hover:opacity-80"
-            >
-              {isRegister ? t("auth.register.signIn") : t("auth.login.createAccount")}
-            </button>
-          </p>
         </>
       ) : (
         /* ================= STAGE 2: EMAIL FORM + BACK BUTTON ================= */
         <>
           <div className="text-center space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-              {isRegister ? "Register with email" : t("auth.login.submit")}
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+              {isRegister
+                ? t("auth.methods.registerEmailTitle")
+                : t("auth.login.submit")}
             </h1>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
               {isRegister ? t("auth.register.subtitle") : t("auth.login.subtitle")}
             </p>
           </div>
@@ -215,9 +253,9 @@ export function LoginPage({ initialMode = "login" }) {
                 setShowEmailForm(false);
                 setOauthTwoFactorChallenge(null);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-md px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t("common.back")}</span>
             </button>
           </div>

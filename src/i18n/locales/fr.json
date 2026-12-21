@@ -28,7 +28,10 @@
     "done": "Terminé",
     "yes": "Oui",
     "no": "Non",
-    "ok": "OK"
+    "ok": "OK",
+    "reloadPage": "Recharger la page",
+    "backToChats": "Retour aux discussions",
+    "returnToHome": "Retour à l'accueil"
   },
   "nav": {
     "chats": "Discussions",
@@ -36,15 +39,15 @@
     "settings": "Paramètres",
     "connectedDevices": "Appareils connectés",
     "signOut": "Déconnexion",
-    "desktopAriaLabel": "Navigation de l'espace de travail sur ordinateur",
-    "mobileAriaLabel": "Navigation de l'espace de travail mobile",
+    "desktopAriaLabel": "Navigation de chat sur ordinateur",
+    "mobileAriaLabel": "Navigation de chat mobile",
     "userMenuAriaLabel": "Menu de navigation utilisateur",
     "homeAriaLabel": "Accueil SAMVOX"
   },
   "auth": {
     "login": {
       "title": "Bon retour",
-      "subtitle": "Connectez-vous à votre espace de travail SAMVOX",
+      "subtitle": "Connectez-vous à votre compte SAMVOX",
       "identifierLabel": "E-mail ou nom d'utilisateur",
       "identifierPlaceholder": "vous@exemple.com ou @utilisateur",
       "passwordLabel": "Mot de passe",
@@ -73,11 +76,14 @@
       "submitting": "Création du compte...",
       "hasAccount": "Vous avez déjà un compte ?",
       "signIn": "Se connecter",
-      "badge": "Identité sans télémétrie"
+      "badge": "Identité sans télémétrie",
+      "strengthWeak": "Faible",
+      "strengthMedium": "Moyen",
+      "strengthStrong": "Fort"
     },
     "forgotPassword": {
       "title": "Réinitialiser votre mot de passe",
-      "subtitle": "Entrez votre adresse e-mail et nous vous enverrons un code de vérification",
+      "subtitle": "Saisissez votre e-mail. Si un compte existe, nous enverrons un code de réinitialisation.",
       "emailLabel": "Adresse e-mail",
       "emailPlaceholder": "vous@exemple.com",
       "submit": "Envoyer le code",
@@ -86,7 +92,7 @@
     },
     "resetPassword": {
       "title": "Définir un nouveau mot de passe",
-      "subtitle": "Entrez le code envoyé à votre e-mail et choisissez un nouveau mot de passe",
+      "subtitle": "Saisissez votre code et votre nouveau mot de passe.",
       "otpLabel": "Code de vérification",
       "otpPlaceholder": "Entrez le code à 6 chiffres",
       "newPasswordLabel": "Nouveau mot de passe",
@@ -95,7 +101,11 @@
       "confirmPasswordPlaceholder": "Confirmez le nouveau mot de passe",
       "submit": "Réinitialiser le mot de passe",
       "submitting": "Réinitialisation...",
-      "backToLogin": "Retour à la connexion"
+      "backToLogin": "Retour à la connexion",
+      "e2eeNotice": "La réinitialisation de votre mot de passe déverrouille votre compte. Pour lire d'anciennes discussions chiffrées, utilisez votre code de récupération enregistré ou un appareil déjà connecté.",
+      "haveRecoveryCode": "Vous avez un code de récupération ?",
+      "hideRecoveryCode": "Masquer le champ du code de récupération",
+      "recoveryCodeLabel": "Code de récupération (facultatif)"
     },
     "verifyEmail": {
       "title": "Vérifier votre e-mail",
@@ -106,7 +116,8 @@
       "submitting": "Vérification...",
       "resend": "Renvoyer le code",
       "resendIn": "Renvoyer dans {{time}}",
-      "backToLogin": "Retour à la connexion"
+      "backToLogin": "Retour à la connexion",
+      "pageSubtitle": "Entrez le code de vérification à 6 chiffres envoyé dans votre boîte de réception pour activer votre compte SAMVOX."
     },
     "toasts": {
       "loginSuccess": "Bon retour !",
@@ -122,7 +133,13 @@
       "resetFailed": "Échec de la réinitialisation",
       "accountDeleted": "Suppression du compte planifiée",
       "accountDeletedDesc": "Votre compte est programmé pour être supprimé et peut être restauré sous 30 jours en vous reconnectant.",
-      "accountDeleteFailed": "Échec de la suppression du compte"
+      "accountDeleteFailed": "Échec de la suppression du compte",
+      "twoFactorCodeDesc": "Entrez le code de vérification à 6 chiffres envoyé à votre adresse e-mail.",
+      "twoFactorEnabled": "Authentification à deux facteurs activée",
+      "twoFactorDisabled": "Authentification à deux facteurs désactivée",
+      "resetCodeSent": "Si un compte existe, nous avons envoyé un code de réinitialisation à votre e-mail.",
+      "resetCodeFailed": "Impossible d'envoyer le code de réinitialisation. Veuillez réessayer.",
+      "emailNotVerified": "Veuillez vérifier votre adresse e-mail pour continuer."
     },
     "twoFactor": {
       "title": "Authentification à deux facteurs",
@@ -150,6 +167,32 @@
       "successTitle": "Mot de passe mis à jour",
       "successDesc": "Veuillez vous reconnecter avec votre nouveau mot de passe.",
       "failedTitle": "Échec de la modification du mot de passe"
+    },
+    "password": {
+      "show": "Afficher le mot de passe",
+      "hide": "Masquer le mot de passe"
+    },
+    "methods": {
+      "loginEmail": "Se connecter par e-mail",
+      "registerEmail": "S'inscrire par e-mail",
+      "loginGoogle": "Se connecter avec Google",
+      "registerGoogle": "S'inscrire avec Google",
+      "loginGithub": "Se connecter avec GitHub",
+      "registerGithub": "S'inscrire avec GitHub",
+      "registerEmailTitle": "S'inscrire par e-mail"
+    },
+    "layout": {
+      "backToHome": "Retour à l'accueil",
+      "brandTagline": "Là où les conversations connectent",
+      "panelTitle": "Des échanges en temps réel, conçus pour la clarté et la confiance.",
+      "panelSubtitle": "Échangez en tête-à-tête, discutez en groupe, partagez des notes vocales et gardez le contrôle sur tous vos appareils.",
+      "highlightRealtime": "Messagerie instantanée, saisie en direct et vocal",
+      "highlightGroups": "Groupes organisés avec contrôles d'administration",
+      "highlightSecurity": "Authentification 2FA et gestion des sessions",
+      "previewChannel": "Groupe d'amis",
+      "previewLive": "En ligne",
+      "previewTyping": "Alex est en train d'écrire...",
+      "footer": "SAMVOX • Application de chat sécurisée en temps réel"
     }
   },
   "settings": {
@@ -168,7 +211,7 @@
     },
     "appearance": {
       "title": "Apparence et langue",
-      "subtitle": "Personnalisez le thème de votre espace, le format d'heure et la langue de l'interface",
+      "subtitle": "Personnalisez le thème de l'application, le format d'heure et la langue de l'interface",
       "colorTheme": "Thème de couleur",
       "light": "Clair",
       "lightDesc": "Surface lumineuse pour une clarté de jour",
@@ -285,7 +328,57 @@
       "enableTwoFactorTitle": "Activer l'authentification à deux facteurs",
       "disableTwoFactorTitle": "Désactiver l'authentification à deux facteurs",
       "changePassword": "Changer le mot de passe",
-      "changePasswordDesc": "Mettre à jour votre mot de passe actuel"
+      "changePasswordDesc": "Mettre à jour votre mot de passe actuel",
+      "e2eeBackup": {
+        "title": "Sauvegarde chiffrée des discussions",
+        "subtitle": "Protégez votre clé de chiffrement de bout en bout avec une phrase secrète pour restaurer vos anciens messages sur un nouvel appareil.",
+        "statusBackedUp": "Sauvegarde enregistrée",
+        "statusNone": "Aucune sauvegarde",
+        "warning": "Nous ne pouvons pas réinitialiser ni récupérer cette phrase secrète. Si vous l'oubliez, vous ne pourrez plus restaurer vos anciens messages chiffrés.",
+        "createTitle": "Créer une sauvegarde",
+        "updateTitle": "Renouveler la clé et mettre à jour",
+        "restoreTitle": "Restaurer sur cet appareil",
+        "passphraseLabel": "Phrase de récupération",
+        "restorePlaceholder": "Entrez votre phrase secrète",
+        "newPassphraseLabel": "Nouvelle phrase secrète",
+        "newPassphrasePlaceholder": "Au moins 8 caractères",
+        "confirmPassphraseLabel": "Confirmer la phrase",
+        "confirmPassphrasePlaceholder": "Saisissez à nouveau",
+        "createButton": "Enregistrer la sauvegarde",
+        "updateButton": "Mettre à jour",
+        "restoreButton": "Restaurer les clés",
+        "backupSuccess": "Sauvegarde chiffrée enregistrée en sécurité.",
+        "backupFailed": "Impossible d'enregistrer la sauvegarde.",
+        "restoreSuccess": "Clés de chiffrement restaurées sur cet appareil.",
+        "restoreFailed": "Phrase secrète incorrecte ou sauvegarde corrompue.",
+        "errorTooShort": "La phrase secrète doit contenir au moins 8 caractères.",
+        "errorMismatch": "Les phrases secrètes ne correspondent pas.",
+        "errorPassphraseRequired": "Veuillez entrer votre phrase secrète.",
+        "statusAutoSynced": "Synchronisé automatiquement avec votre mot de passe",
+        "statusPinProtected": "Protégé par code PIN de chat",
+        "autoSyncSubtitle": "Vos discussions chiffrées se synchronisent automatiquement avec votre mot de passe.",
+        "oauthSubtitle": "Protégez vos discussions chiffrées sur tous vos appareils avec un code PIN à 6 chiffres.",
+        "recoveryCodeTitle": "Code de récupération facultatif",
+        "recoveryCodeDesc": "Enregistrez un code de secours si vous oubliez un jour votre mot de passe.",
+        "downloadRecoveryCode": "Télécharger le code de récupération",
+        "recoveryCodeDownloaded": "Code de récupération téléchargé et enregistré.",
+        "setPinTitle": "Définir un code PIN à 6 chiffres",
+        "updatePinTitle": "Mettre à jour le code PIN à 6 chiffres",
+        "pinLabel": "Code PIN à 6 chiffres",
+        "confirmPinLabel": "Confirmer le code PIN",
+        "setPinButton": "Enregistrer le PIN",
+        "updatePinButton": "Mettre à jour le PIN",
+        "pinErrorLength": "Le code PIN doit comporter exactement 6 chiffres.",
+        "pinErrorMismatch": "Les codes PIN ne correspondent pas.",
+        "pinSaved": "Code PIN enregistré.",
+        "unlockButton": "Déverrouiller",
+        "pinUnlockFailed": "Code PIN incorrect.",
+        "oauthBannerSetup": "Définissez un code PIN à 6 chiffres pour synchroniser vos discussions chiffrées.",
+        "oauthBannerUnlock": "Saisissez votre code PIN à 6 chiffres pour déverrouiller vos anciennes discussions.",
+        "setPinAction": "Définir le PIN",
+        "notNow": "Pas maintenant",
+        "skipForNow": "Ignorer pour l'instant"
+      }
     },
     "account": {
       "title": "Compte et stockage",
@@ -376,7 +469,11 @@
       "avatarUpdated": "Photo de profil mise à jour",
       "avatarRemoved": "Photo de profil supprimée",
       "coverUpdated": "Image de couverture mise à jour"
-    }
+    },
+    "usernameHelper": "{{min}}–{{max}} lettres, chiffres ou tirets bas",
+    "cropCoverTitle": "Recadrer la couverture",
+    "changePhoto": "Changer la photo",
+    "cropAvatarTitle": "Recadrer la photo de profil"
   },
   "sessions": {
     "title": "Appareils et sessions connectés",
@@ -414,7 +511,8 @@
         "unread": "Non lus",
         "groups": "Groupes",
         "archived": "Archivés"
-      }
+      },
+      "inboxOptions": "Options de la boîte de réception"
     },
     "window": {
       "selectChat": "Sélectionnez une conversation",
@@ -427,7 +525,8 @@
       "typingMultiple_other": "{{count}} personnes écrivent...",
       "unreadCount_one": "{{count}} message non lu",
       "unreadCount_other": "{{count}} messages non lus",
-      "scrollToBottom": "Aller aux derniers messages"
+      "scrollToBottom": "Aller aux derniers messages",
+      "secureConnection": "Connexion temps réel sécurisée"
     },
     "header": {
       "online": "En ligne",
@@ -483,14 +582,36 @@
       "muteSuccess": "Notifications désactivées",
       "unmuteSuccess": "Notifications activées",
       "archiveSuccess": "Conversation archivée",
-      "unarchiveSuccess": "Conversation désarchivée"
+      "unarchiveSuccess": "Conversation désarchivée",
+      "chatDeleteSuccess": "Conversation supprimée",
+      "copyFailed": "Impossible de copier le texte",
+      "invalidFileTitle": "Fichier invalide",
+      "micDeniedTitle": "Accès au microphone refusé",
+      "micDeniedDesc": "Veuillez autoriser l'accès au microphone dans votre navigateur pour enregistrer des notes vocales."
+    },
+    "attachMenu": {
+      "menuAriaLabel": "Options de pièce jointe",
+      "mediaLabel": "Photos et vidéos",
+      "mediaHint": "JPG, PNG, WEBP, GIF, MP4, WEBM, MOV • jusqu'à 10 Mo",
+      "documentLabel": "Document",
+      "documentHint": "PDF, DOC, DOCX, PPT, PPTX, ZIP, TXT • jusqu'à 25 Mo",
+      "audioLabel": "Audio",
+      "audioHint": "MP3, WAV, OGG, M4A • jusqu'à 10 Mo"
+    },
+    "e2ee": {
+      "mediaUnavailable": "Média chiffré — clé indisponible",
+      "audioUnavailable": "Audio chiffré — clé indisponible",
+      "fileUnavailable": "Fichier chiffré — clé indisponible",
+      "decryptingImage": "Déchiffrement de l'image…",
+      "decryptingVideo": "Déchiffrement de la vidéo…",
+      "decryptingAudio": "Déchiffrement de l'audio…"
     }
   },
   "groups": {
     "create": {
       "title": "Créer un nouveau groupe",
       "nameLabel": "Nom du groupe",
-      "namePlaceholder": "ex. Équipe Design Produit",
+      "namePlaceholder": "ex. Sortie du week-end",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Quel est le sujet de ce groupe ?",
       "selectMembers": "Sélectionner les membres",
@@ -531,7 +652,14 @@
       "memberAdded_other": "{{count}} membres ajoutés",
       "memberRemoved": "Membre retiré du groupe",
       "leftGroup": "Vous avez quitté le groupe",
-      "deletedGroup": "Groupe supprimé"
+      "deletedGroup": "Groupe supprimé",
+      "createPartialIcon": "Votre groupe est prêt, mais la photo du groupe n'a pas pu être téléversée. Vous pourrez l'ajouter plus tard dans les infos du groupe.",
+      "maxBulkAdd": "Vous pouvez ajouter jusqu'à {{count}} membres à la fois.",
+      "maxInitialMembers": "Vous pouvez sélectionner jusqu'à {{count}} membres initiaux.",
+      "invalidIconTitle": "Icône de groupe invalide",
+      "nameLengthRange": "Le nom du groupe doit contenir entre {{min}} et {{max}} caractères.",
+      "selectOneMember": "Veuillez sélectionner au moins un membre.",
+      "memberAdded": "Membre ajouté au groupe"
     },
     "members": "membres",
     "join": {
@@ -599,7 +727,9 @@
         "EXPIRED": "Expiré",
         "EXHAUSTED": "Limite atteinte",
         "REVOKED": "Révoqué"
-      }
+      },
+      "linkLabel": "Lien d'invitation",
+      "codeLabel": "Code d'invitation"
     }
   },
   "notifications": {
@@ -612,7 +742,8 @@
     "clearAll": "Tout effacer",
     "toasts": {
       "markReadFailed": "Échec du marquage comme lu",
-      "markAllReadSuccess": "Toutes les notifications marquées comme lues"
+      "markAllReadSuccess": "Toutes les notifications marquées comme lues",
+      "clearAllSuccess": "Toutes les notifications ont été effacées"
     }
   },
   "users": {
@@ -683,7 +814,7 @@
     "navAriaLabel": "Navigation vitrine",
     "signIn": "Se connecter",
     "getStarted": "Commencer",
-    "openWorkspace": "Ouvrir l'espace",
+    "openChats": "Ouvrir les discussions",
     "heroTitle": "Des conversations qui rapprochent.",
     "heroSubtitle": "Échangez via la messagerie en temps réel, les discussions de groupe, les notes vocales et l'accès multi-appareils—conçu pour vous garder connecté et maître de vos échanges.",
     "hero": {
@@ -693,10 +824,11 @@
       "features": "Fonctionnalités",
       "howItWorks": "Fonctionnement",
       "multiDevice": "Multi-appareils",
-      "security": "Sécurité"
+      "security": "Sécurité",
+      "contact": "Contact"
     },
     "preview": {
-      "windowTitle": "Espace SAMVOX",
+      "windowTitle": "SAMVOX Chat",
       "badge": "Aperçu de l'interface SAMVOX",
       "sidebarTitle": "Conversations",
       "contact1Snippet": "Note vocale (0:24)",
@@ -770,7 +902,7 @@
         },
         "transparency": {
           "title": "Transparence des données",
-          "description": "Vos données servent uniquement à faire fonctionner votre espace SAMVOX, sans traceurs publicitaires tiers. Exportez votre archive ou planifiez la suppression du compte à tout moment."
+          "description": "Vos données servent uniquement à faire fonctionner votre compte SAMVOX, sans traceurs publicitaires tiers. Exportez votre archive ou planifiez la suppression du compte à tout moment."
         }
       },
       "exploreSecurity": "Explorer le Centre de sécurité"
@@ -786,8 +918,12 @@
       "resources": "Sécurité et aide",
       "account": "Compte",
       "accountRecovery": "Récupération de compte",
-      "tagline": "Conçu pour une communication ciblée."
-    }
+      "tagline": "Conçu pour une communication ciblée.",
+      "links": {
+        "contact": "Contact"
+      }
+    },
+    "metaTitle": "SAMVOX — Là où les conversations connectent"
   },
   "validation": {
     "emailRequired": "L'adresse e-mail est requise.",
@@ -820,7 +956,32 @@
     "INVALID_CREDENTIALS": "Nom d'utilisateur/e-mail ou mot de passe invalide.",
     "UNAUTHORIZED_ACCESS": "Vous devez être connecté pour effectuer cette action.",
     "FORBIDDEN_ACTION": "Vous n'avez pas la permission d'exécuter cette opération.",
-    "ACCOUNT_DELETION_PENDING": "Ce compte est programmé pour suppression."
+    "ACCOUNT_DELETION_PENDING": "Ce compte est programmé pour suppression.",
+    "ACCOUNT_LOCKED": "Votre compte est temporairement verrouillé suite à trop de tentatives. Veuillez réessayer plus tard.",
+    "PASSWORD_REQUIRED_FOR_DELETION": "Veuillez saisir votre mot de passe pour confirmer la suppression du compte.",
+    "INVALID_PASSWORD_CONFIRMATION": "La confirmation du mot de passe ne correspond pas.",
+    "EMAIL_NOT_VERIFIED": "Veuillez vérifier votre adresse e-mail avant de vous connecter.",
+    "OTP_INVALID": "Le code de vérification saisi est incorrect.",
+    "OTP_EXPIRED": "Ce code de vérification a expiré. Veuillez en demander un nouveau.",
+    "OTP_MAX_ATTEMPTS_EXCEEDED": "Trop de tentatives incorrectes. Veuillez demander un nouveau code.",
+    "OTP_RESEND_COOLDOWN": "Veuillez patienter un instant avant de demander un autre code.",
+    "REFRESH_TOKEN_INVALID": "Votre session a expiré. Veuillez vous reconnecter.",
+    "REFRESH_TOKEN_REUSED": "Votre session a été invalidée par sécurité. Veuillez vous reconnecter.",
+    "TWO_FACTOR_REQUIRED": "Un code d'authentification à deux facteurs est requis.",
+    "INVALID_TWO_FACTOR_CODE": "Le code de vérification à deux facteurs est invalide.",
+    "OAUTH_AUTHENTICATION_FAILED": "Impossible de finaliser la connexion avec votre fournisseur.",
+    "MAGIC_LINK_EXPIRED": "Ce lien de connexion a expiré. Veuillez en demander un nouveau.",
+    "EMAIL_ALREADY_VERIFIED": "Cette adresse e-mail est déjà vérifiée.",
+    "INVALID_OLD_PASSWORD": "Votre mot de passe actuel est incorrect.",
+    "SAME_PASSWORD_ERROR": "Votre nouveau mot de passe doit être différent de l'actuel.",
+    "INVALID_ID_FORMAT": "Le format d'identifiant fourni est invalide.",
+    "DUPLICATE_RESOURCE": "Cet enregistrement existe déjà.",
+    "DATABASE_VALIDATION_ERROR": "Certains champs soumis n'ont pas passé la validation.",
+    "TEMPLATE_NOT_FOUND": "Le modèle d'e-mail demandé est introuvable.",
+    "EMAIL_DELIVERY_FAILED": "Impossible d'envoyer l'e-mail pour le moment. Veuillez réessayer plus tard.",
+    "INVALID_PAYLOAD": "Les données de la requête sont invalides ou incomplètes.",
+    "TEMPLATE_CONTENT_MISSING": "Le contenu du modèle d'e-mail n'a pas pu être généré.",
+    "FEATURE_DISABLED": "Cette fonctionnalité est actuellement désactivée."
   },
   "dates": {
     "yesterday": "Hier",
@@ -865,6 +1026,10 @@
       "help": {
         "label": "Centre d'aide",
         "desc": "Guides détaillés et dépannage"
+      },
+      "contact": {
+        "label": "Contact",
+        "description": "Contactez l'équipe SAMVOX"
       }
     },
     "switchToLight": "Passer au thème clair",
@@ -880,7 +1045,8 @@
       "security": "Centre de sécurité",
       "help": "Centre d'aide",
       "privacy": "Confidentialité",
-      "terms": "Conditions d'utilisation"
+      "terms": "Conditions d'utilisation",
+      "contact": "Contact"
     }
   },
   "featuresPage": {
@@ -892,7 +1058,7 @@
     "hero": {
       "eyebrow": "Product Capabilities",
       "title": "Messaging, groups, and sessions—built to work together.",
-      "subtitle": "A closer look at the tools that power your daily conversations and workspace settings.",
+      "subtitle": "A closer look at the tools that power your daily conversations and chat settings.",
       "secondaryAction": "Review Security Controls"
     },
     "demo": {
@@ -1260,7 +1426,7 @@
       },
       "sign-in": {
         "title": "Signing in to SAMVOX",
-        "summary": "Access your workspace using your email/username and password.",
+        "summary": "Access your account using your email/username and password.",
         "steps": [
           "Select Sign In from the navigation bar.",
           "Enter your registered email address or username and password.",
@@ -1272,7 +1438,7 @@
         "title": "Completing your profile",
         "summary": "Add a display name, bio, profile photo, and cover banner.",
         "steps": [
-          "Open your Profile page from the workspace navigation menu.",
+          "Open your Profile page from the navigation menu.",
           "Update your display name, username, or bio and click Save Changes.",
           "Upload a profile avatar (up to 5 MB) or cover banner (up to 8 MB) in JPEG, PNG, WebP, or GIF format."
         ]
@@ -1281,7 +1447,7 @@
         "title": "Starting a conversation",
         "summary": "Find another user and open a direct 1-to-1 chat.",
         "steps": [
-          "Open the Chat workspace and select New Direct Message in the sidebar.",
+          "Open Chats and select New Direct Message in the sidebar.",
           "Search for the user by name or username.",
           "Select the user to open or create the direct conversation and send your first message."
         ]
@@ -1462,7 +1628,7 @@
     "breadcrumb": "Privacy Policy",
     "eyebrow": "Data & Privacy",
     "title": "Understanding how your information is handled.",
-    "subtitle": "A transparent overview of the data SAMVOX processes to operate your messaging workspace.",
+    "subtitle": "A transparent overview of the data SAMVOX processes to operate your messaging app.",
     "lastUpdated": "2026-12-04",
     "sections": {
       "intro": {
@@ -1609,5 +1775,239 @@
       }
     },
     "crossLink": "Read Privacy Policy"
+  },
+  "toast": {
+    "titles": {
+      "signInFailed": "Échec de la connexion",
+      "registerFailed": "Impossible de créer votre compte",
+      "resetFailed": "Impossible de réinitialiser votre mot de passe",
+      "changePasswordFailed": "Impossible de modifier votre mot de passe",
+      "verifyFailed": "Impossible de vérifier ce code",
+      "disable2faFailed": "Impossible de désactiver l'authentification à deux facteurs",
+      "deleteAccountFailed": "Impossible de planifier la suppression du compte",
+      "identityVerifyFailed": "Impossible de vérifier votre identité",
+      "logoutFailed": "Impossible de vous déconnecter",
+      "oauthFailed": "Échec de la connexion sociale",
+      "serviceUnavailable": "Impossible de joindre SAMVOX pour le moment",
+      "timeout": "La requête a pris trop de temps",
+      "offline": "Vous semblez être hors ligne",
+      "createChatFailed": "Impossible de démarrer cette conversation",
+      "pinChatFailed": "Impossible d'épingler cette conversation",
+      "muteChatFailed": "Impossible de mettre à jour les notifications de cette discussion",
+      "archiveChatFailed": "Impossible d'archiver cette conversation",
+      "deleteChatFailed": "Impossible de supprimer cette conversation",
+      "sendFailed": "Impossible d'envoyer votre message",
+      "editMessageFailed": "Impossible de modifier ce message",
+      "deleteMessageFailed": "Impossible de supprimer ce message",
+      "reactFailed": "Impossible de mettre à jour votre réaction",
+      "pinMessageFailed": "Impossible d'épingler ce message",
+      "starMessageFailed": "Impossible d'ajouter ce message aux favoris",
+      "createGroupFailed": "Impossible de créer ce groupe",
+      "updateGroupFailed": "Impossible de mettre à jour les détails du groupe",
+      "updateGroupIconFailed": "Impossible de mettre à jour l'icône du groupe",
+      "updateGroupSettingsFailed": "Impossible d'enregistrer les paramètres du groupe",
+      "addMembersFailed": "Impossible d'ajouter ces membres",
+      "removeMemberFailed": "Impossible de retirer ce membre",
+      "promoteAdminFailed": "Impossible de promouvoir ce membre",
+      "demoteAdminFailed": "Impossible de rétrograder cet administrateur",
+      "transferOwnershipFailed": "Impossible de transférer la propriété du groupe",
+      "generateInviteFailed": "Impossible de créer un lien d'invitation",
+      "revokeInviteFailed": "Impossible de révoquer cette invitation",
+      "joinGroupFailed": "Impossible de rejoindre ce groupe",
+      "approveRequestFailed": "Impossible d'approuver cette demande",
+      "rejectRequestFailed": "Impossible de refuser cette demande",
+      "leaveGroupFailed": "Impossible de quitter ce groupe",
+      "deleteGroupFailed": "Impossible de supprimer ce groupe",
+      "updateProfileFailed": "Impossible de mettre à jour votre profil",
+      "updateAvatarFailed": "Impossible de mettre à jour votre photo de profil",
+      "updateCoverFailed": "Impossible de mettre à jour votre image de couverture",
+      "removeAvatarFailed": "Impossible de supprimer votre photo de profil",
+      "revokeSessionFailed": "Impossible de déconnecter cet appareil",
+      "revokeOtherSessionsFailed": "Impossible de déconnecter les autres appareils",
+      "revokeAllSessionsFailed": "Impossible de déconnecter tous les appareils",
+      "saveSettingFailed": "Impossible d'enregistrer ce paramètre",
+      "resetSettingsFailed": "Impossible de réinitialiser vos paramètres",
+      "exportDataFailed": "Impossible de démarrer l'exportation de vos données",
+      "markNotificationsReadFailed": "Impossible de marquer les notifications comme lues",
+      "clearNotificationsFailed": "Impossible d'effacer les notifications",
+      "blockUserFailed": "Impossible de bloquer cet utilisateur",
+      "unblockUserFailed": "Impossible de débloquer cet utilisateur",
+      "muteUserFailed": "Impossible de mettre cet utilisateur en sourdine",
+      "unmuteUserFailed": "Impossible de réactiver les notifications pour cet utilisateur",
+      "addContactFailed": "Impossible d'enregistrer ce contact",
+      "removeContactFailed": "Impossible de supprimer ce contact",
+      "reportUserFailed": "Impossible d'envoyer votre signalement"
+    },
+    "success": {
+      "pinned": "Message épinglé",
+      "unpinned": "Message désépinglé",
+      "starred": "Message ajouté aux favoris",
+      "unstarred": "Message retiré des favoris",
+      "promotedAdmin": "Promu administrateur du groupe",
+      "demotedAdmin": "Administrateur rétrogradé en membre",
+      "transferredOwnership": "Propriété du groupe transférée",
+      "inviteGenerated": "Lien d'invitation généré",
+      "inviteReset": "Lien d'invitation réinitialisé",
+      "inviteRevoked": "Lien d'invitation révoqué",
+      "joinRequestSent": "Demande d'adhésion envoyée pour {{name}}",
+      "joinRequestPendingDesc": "Un administrateur du groupe doit approuver votre demande avant que vous puissiez voir les messages.",
+      "joinedGroup": "Vous avez rejoint {{name}}",
+      "joinRequestApproved": "Demande d'adhésion approuvée",
+      "joinRequestDeclined": "Demande d'adhésion refusée",
+      "allSessionsRevoked": "Déconnecté de tous les appareils"
+    },
+    "errors": {
+      "offline": "Vous semblez être hors ligne. Veuillez vérifier votre connexion Internet.",
+      "serviceUnavailable": "Impossible de joindre le service SAMVOX. Le serveur est peut-être temporairement indisponible.",
+      "timeout": "Le serveur a mis trop de temps à répondre. Veuillez réessayer.",
+      "serverError": "Un problème est survenu de notre côté. Veuillez réessayer sous peu.",
+      "maintenance": "SAMVOX fait actuellement l'objet d'une brève maintenance. Veuillez réessayer dans un instant.",
+      "rateLimited": "Vous effectuez cette action trop souvent. Veuillez patienter un instant et réessayer.",
+      "requestFailed": "Nous n'avons pas pu finaliser cette requête. Veuillez vérifier vos informations et réessayer.",
+      "unexpected": "Quelque chose d'inattendu s'est produit. Veuillez réessayer.",
+      "notFound": "L'élément demandé est introuvable.",
+      "duplicateResource": "Cet élément existe déjà.",
+      "validationFailed": "Veuillez vérifier les valeurs saisies et réessayer.",
+      "featureDisabled": "Cette fonctionnalité est actuellement indisponible.",
+      "unauthorized": "Veuillez vous connecter pour continuer.",
+      "forbidden": "Vous n'avez pas la permission d'effectuer cette action.",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+      "sessionRevoked": "Vous avez été déconnecté pour votre sécurité. Veuillez vous reconnecter.",
+      "invalidCredentials": "L'adresse e-mail ou le mot de passe saisi est incorrect.",
+      "emailAlreadyExists": "Un compte avec cette adresse e-mail existe déjà. Essayez plutôt de vous connecter.",
+      "emailNotVerified": "Veuillez vérifier votre adresse e-mail pour continuer. Consultez votre boîte de réception pour le code.",
+      "emailAlreadyVerified": "Votre adresse e-mail est déjà vérifiée.",
+      "invalidOtp": "Ce code n'est pas valide ou a expiré. Demandez-en un nouveau.",
+      "tooManyOtpAttempts": "Trop de tentatives. Veuillez patienter quelques minutes et réessayer.",
+      "accountLocked": "Trop de tentatives de connexion infructueuses. Veuillez patienter quelques minutes et réessayer.",
+      "passwordRequired": "Veuillez saisir votre mot de passe pour continuer.",
+      "currentPasswordIncorrect": "Votre mot de passe actuel est incorrect.",
+      "newPasswordSame": "Votre nouveau mot de passe doit être différent de l'actuel.",
+      "resetLinkExpired": "Ce lien de réinitialisation a expiré. Demandez-en un nouveau.",
+      "invalidTwoFactorCode": "Ce code de vérification est incorrect. Veuillez réessayer.",
+      "oauthFailed": "Nous n'avons pas pu finaliser la connexion avec votre fournisseur. Veuillez réessayer.",
+      "oauthAccessDenied": "La connexion a été annulée avant d'être terminée.",
+      "oauthEmailConflict": "Un compte avec cette adresse e-mail existe déjà. Connectez-vous d'abord avec votre mot de passe.",
+      "oauthDisabled": "La connexion sociale est temporairement indisponible. Veuillez vous connecter par e-mail.",
+      "accountSuspended": "Votre compte est actuellement indisponible. Veuillez contacter l'assistance.",
+      "accountDeletionPending": "La suppression de votre compte est planifiée. Reconnectez-vous pour le restaurer.",
+      "sessionNotFound": "Cet appareil est déjà déconnecté.",
+      "cannotRevokeCurrentSession": "Vous ne pouvez pas déconnecter l'appareil actuel depuis ici.",
+      "maxSessionsReached": "Vous avez atteint le nombre maximal d'appareils actifs. Déconnectez d'abord un autre appareil.",
+      "alreadyBlocked": "Cet utilisateur est déjà bloqué.",
+      "notBlocked": "Cet utilisateur n'est pas bloqué.",
+      "alreadyMuted": "Les notifications sont déjà en sourdine pour cette discussion.",
+      "notMuted": "Les notifications ne sont pas en sourdine pour cette discussion.",
+      "privacyRestricted": "Cette action n'est pas disponible en raison des paramètres de confidentialité.",
+      "exportRateLimited": "Vous avez récemment demandé une exportation de données. Veuillez patienter avant de demander une autre archive.",
+      "exportInProgress": "L'exportation de vos données est déjà en cours de préparation.",
+      "messageNotFound": "Ce message a été supprimé ou n'existe plus.",
+      "chatNotFound": "Cette conversation n'est plus disponible.",
+      "chatForbidden": "Vous n'avez pas accès à cette conversation.",
+      "messageDeleted": "Ce message a été supprimé et ne peut pas être modifié.",
+      "editWindowExpired": "Le délai pour modifier ce message est dépassé.",
+      "pinLimitReached": "Vous avez atteint le nombre maximal d'éléments épinglés.",
+      "alreadyPinned": "Cet élément est déjà épinglé.",
+      "messageExpired": "Ce message éphémère a expiré.",
+      "chatLocked": "Cette conversation est actuellement verrouillée.",
+      "groupNotFound": "Ce groupe n'existe plus.",
+      "groupFull": "Ce groupe a atteint sa limite de membres.",
+      "alreadyGroupMember": "Vous êtes déjà membre de ce groupe.",
+      "notGroupMember": "Vous n'êtes pas membre de ce groupe.",
+      "joinRequestExists": "Vous avez déjà une demande d'adhésion en attente pour ce groupe.",
+      "inviteInvalid": "Ce lien d'invitation n'est pas valide.",
+      "inviteExpired": "Ce lien d'invitation a expiré. Demandez-en un nouveau.",
+      "inviteRevoked": "Ce lien d'invitation n'est plus valide.",
+      "inviteExhausted": "Ce lien d'invitation a atteint sa limite d'utilisation.",
+      "groupAdminOnly": "Seuls les administrateurs du groupe peuvent faire cela.",
+      "alreadyAdmin": "Ce membre est déjà administrateur du groupe.",
+      "notAdmin": "Ce membre n'est pas administrateur du groupe.",
+      "joinNotAllowed": "Les nouveaux membres ne peuvent pas rejoindre ce groupe pour le moment.",
+      "fileTooLarge": "Ce fichier est trop volumineux. Veuillez en choisir un plus petit.",
+      "unsupportedFileType": "Ce type de fichier n'est pas pris en charge.",
+      "fileMissing": "Veuillez sélectionner un fichier avant de téléverser.",
+      "uploadFailed": "Nous n'avons pas pu téléverser votre fichier. Veuillez réessayer.",
+      "tooManyFiles": "Vous avez sélectionné trop de fichiers à la fois.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre.",
+      "cannotBlockSelf": "Vous ne pouvez pas vous bloquer vous-même.",
+      "cannotMuteSelf": "Vous ne pouvez pas désactiver les notifications pour vous-même.",
+      "invalidSearchQuery": "Veuillez saisir un terme de recherche valide et réessayer.",
+      "cannotRemoveCreator": "Le créateur du groupe ne peut pas être retiré.",
+      "cannotLeaveAsCreator": "Veuillez transférer la propriété du groupe à un autre membre avant de quitter.",
+      "cannotDemoteCreator": "Le créateur du groupe ne peut pas être rétrogradé.",
+      "groupArchived": "Ce groupe a été archivé et ne peut plus être modifié.",
+      "userBlockedOrSuspended": "Cet utilisateur ne peut pas être ajouté car son compte est bloqué ou indisponible."
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "metaDesc": "Contactez l'équipe SAMVOX pour toute assistance, suggestion ou question de sécurité.",
+    "badge": "Contacter SAMVOX",
+    "title": "Nous serions ravis de vous lire",
+    "subtitle": "Une question, un retour ou besoin d'aide avec votre compte ? Envoyez-nous un message et nous vous répondrons rapidement.",
+    "channels": {
+      "supportTitle": "Support général",
+      "supportDetail": "support@samvox.app",
+      "supportDesc": "Questions sur votre compte, vos groupes ou les fonctionnalités.",
+      "securityTitle": "Sécurité et confidentialité",
+      "securityDetail": "security@samvox.app",
+      "securityDesc": "Signalez des vulnérabilités, des problèmes de chiffrement ou des demandes de confidentialité.",
+      "responseTitle": "Délai de réponse habituel",
+      "responseDetail": "Sous 24 heures",
+      "responseDesc": "Du lundi au samedi, heures ouvrables."
+    },
+    "helpTitle": "Besoin d'une réponse rapide ?",
+    "helpDesc": "Parcourez les guides du Centre d'aide.",
+    "form": {
+      "nameLabel": "Votre nom",
+      "namePlaceholder": "Alex Sharma",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "you@example.com",
+      "subjectLabel": "Objet",
+      "subjectPlaceholder": "Comment pouvons-nous vous aider ?",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Partagez quelques détails sur votre question ou votre retour...",
+      "submit": "Envoyer le message",
+      "toastSuccess": "Message envoyé ! Nous vous répondrons bientôt.",
+      "validationName": "Veuillez saisir votre nom.",
+      "validationEmail": "Veuillez saisir votre adresse e-mail.",
+      "validationEmailInvalid": "Veuillez saisir une adresse e-mail valide.",
+      "validationSubject": "Veuillez saisir un objet.",
+      "validationMessage": "Le message doit contenir au moins 10 caractères."
+    },
+    "success": {
+      "title": "Message reçu",
+      "desc": "Merci de nous avoir contactés. Nous vous répondrons par e-mail dès que possible.",
+      "another": "Envoyer un autre message"
+    }
+  },
+  "wakeup": {
+    "titles": {
+      "authStart": "Reconnexion de vos discussions...",
+      "guestStart": "Démarrage de SAMVOX...",
+      "authMid": "Réveil des serveurs sécurisés...",
+      "guestMid": "Réveil des serveurs SAMVOX...",
+      "authLate": "Presque prêt...",
+      "guestLate": "Presque prêt...",
+      "error": "Impossible de joindre SAMVOX"
+    },
+    "subtitles": {
+      "authStart": "Restauration de votre session active et de la synchronisation en temps réel.",
+      "guestStart": "Préparation des serveurs de messagerie. Cela ne prend qu'un instant.",
+      "authMid": "Synchronisation de vos discussions chiffrées et de votre statut.",
+      "guestMid": "Les serveurs sortent de veille et seront bientôt prêts.",
+      "authLate": "Finalisation de votre connexion en temps réel.",
+      "guestLate": "Établissement de connexions sécurisées. Merci de votre patience.",
+      "error": "Le serveur met plus de temps que prévu à répondre. Veuillez vérifier votre connexion et réessayer."
+    },
+    "steps": {
+      "waking": "Démarrage serveur",
+      "secure": "Lien sécurisé",
+      "ready": "Prêt"
+    },
+    "autoConnecting": "Connexion automatique",
+    "encrypted": "Chiffré de bout en bout",
+    "secureConnection": "Connexion sécurisée",
+    "retry": "Réessayer la connexion"
   }
 }

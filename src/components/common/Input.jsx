@@ -68,7 +68,7 @@ export const Input = forwardRef(function Input(
           } ${rightIcon ? "pr-9" : "pr-3.5"} ${
             hasError
               ? "border-[var(--destructive)] focus:ring-[var(--destructive)]/20 focus:border-[var(--destructive)]"
-              : "border-[var(--border-default)] hover:border-[var(--border-subtle)] focus:border-[var(--brand-primary)] focus:ring-[var(--brand-primary)]/20"
+              : "border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[var(--brand-primary)] focus:ring-[var(--brand-primary)]/20"
           } ${className}`}
           {...props}
         />

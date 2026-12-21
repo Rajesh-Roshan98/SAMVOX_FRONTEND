@@ -9,7 +9,6 @@ import { Button } from "@/components/common/Button";
 import { validators } from "@/utils/validators";
 import { formatCooldownTimer } from "@/utils/dateUtils";
 import { APP_CONSTANTS } from "@/constants/appConstants";
-import successCheckSvg from "@/assets/animations/success-check.svg";
 
 export const PENDING_VERIFY_EMAIL_KEY = "samvox_pending_verify_email";
 export const PENDING_VERIFY_COOLDOWN_KEY = "samvox_pending_verify_cooldown_until";
@@ -42,7 +41,6 @@ export function VerifyEmailForm() {
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [cooldown, setCooldown] = useState(getInitialRemainingSeconds);
   const [isOtpLocked, setIsOtpLocked] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const inputRefs = useRef([]);
 
@@ -158,13 +156,12 @@ export function VerifyEmailForm() {
       });
       sessionStorage.removeItem(PENDING_VERIFY_EMAIL_KEY);
       sessionStorage.removeItem(PENDING_VERIFY_COOLDOWN_KEY);
-      setIsVerified(true);
     } catch (err) {
       const errorCode = err?.code;
       if (errorCode === "OTP_EXPIRED") {
         setDigits(["", "", "", "", "", ""]);
         setFieldErrors({
-          otp: "Verification code expired. Please request a new code below.",
+          otp: t("toast.errors.invalidOtp"),
         });
       } else if (
         errorCode === "OTP_RESEND_COOLDOWN" ||
@@ -172,31 +169,17 @@ export function VerifyEmailForm() {
       ) {
         setIsOtpLocked(true);
         setFieldErrors({
-          otp: "Maximum attempts reached. Please click Resend Code for a new OTP.",
+          otp: t("toast.errors.tooManyOtpAttempts"),
         });
-      } else {
+      } else if (errorCode === "OTP_INVALID") {
         setFieldErrors({
-          otp: err?.message || "Invalid or expired verification code.",
+          otp: err?.message || t("toast.errors.invalidOtp"),
         });
       }
     }
   };
 
   const otpValue = digits.join("");
-
-  if (isVerified) {
-    return (
-      <div className="flex flex-col items-center justify-center py-6 text-center space-y-3">
-        <img src={successCheckSvg} alt="" aria-hidden="true" className="h-14 w-14" />
-        <h3 className="text-base font-bold text-[var(--text-primary)]">
-          Email Verified
-        </h3>
-        <p className="text-xs text-[var(--text-muted)]">
-          Redirecting you to SAMVOX...
-        </p>
-      </div>
-    );
-  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -250,6 +233,8 @@ export function VerifyEmailForm() {
               value={digit}
               disabled={isVerifyingEmail || isOtpLocked}
               aria-label={`Verification digit ${index + 1}`}
+              aria-invalid={Boolean(fieldErrors.otp)}
+              aria-describedby={fieldErrors.otp ? "verify-otp-error" : undefined}
               onChange={(e) => handleDigitChange(index, e.target.value)}
               onKeyDown={(e) => handleDigitKeyDown(index, e)}
               className="h-11 w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-center text-base font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)] focus:border-[var(--brand-primary)] disabled:opacity-50 transition-all"
@@ -257,7 +242,9 @@ export function VerifyEmailForm() {
           ))}
         </div>
         {fieldErrors.otp && (
-          <p className="text-[11px] text-rose-500 mt-1">{fieldErrors.otp}</p>
+          <p id="verify-otp-error" role="alert" className="text-[11px] text-rose-500 mt-1">
+            {fieldErrors.otp}
+          </p>
         )}
       </div>
 

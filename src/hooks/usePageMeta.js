@@ -17,7 +17,7 @@ export function usePageMeta({ title, description, path }) {
       ? title.includes(brandName)
         ? title
         : `${title} | ${brandName}`
-      : `${brandName} — ${APP_CONFIG?.TAGLINE || "Where Conversations Connect"}`;
+      : `${brandName}: ${APP_CONFIG?.TAGLINE || "Where Conversations Connect"}`;
 
     document.title = fullTitle;
 

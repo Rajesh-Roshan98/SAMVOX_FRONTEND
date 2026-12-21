@@ -11,7 +11,7 @@ import { validators } from "@/utils/validators";
 import { formatCooldownTimer } from "@/utils/dateUtils";
 import { APP_CONSTANTS } from "@/constants/appConstants";
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ onStepChange }) {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const initialEmail = searchParams.get("email") || "";
@@ -25,6 +25,10 @@ export function ForgotPasswordForm() {
   } = useAuth();
 
   const [step, setStep] = useState(initialStep);
+
+  useEffect(() => {
+    onStepChange?.(step);
+  }, [step, onStepChange]);
   const [cooldown, setCooldown] = useState(
     initialStep === "reset"
       ? APP_CONSTANTS.AUTH?.RESEND_OTP_COOLDOWN_SECONDS || 60
@@ -37,6 +41,8 @@ export function ForgotPasswordForm() {
     confirmPassword: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
+  const [showRecoveryCode, setShowRecoveryCode] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState("");
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -67,10 +73,8 @@ export function ForgotPasswordForm() {
       setFieldErrors({});
       setCooldown(APP_CONSTANTS.AUTH?.RESEND_OTP_COOLDOWN_SECONDS || 60);
       setStep("reset");
-    } catch (err) {
-      setFieldErrors({
-        email: err?.message || "Could not dispatch recovery code.",
-      });
+    } catch {
+      // Operation/network failure toast is handled by useAuth forgotPasswordMutation
     }
   };
 
@@ -120,11 +124,13 @@ export function ForgotPasswordForm() {
         newPassword: formData.newPassword,
       });
     } catch (err) {
-      if (err?.code === "AUTH_023") {
+      if (err?.code === "SAME_PASSWORD_ERROR") {
         setFieldErrors((prev) => ({ ...prev, newPassword: err.message }));
-      } else if (["AUTH_009", "AUTH_010", "AUTH_012"].includes(err?.code)) {
+      } else if (
+        ["OTP_INVALID", "OTP_EXPIRED", "OTP_MAX_ATTEMPTS_EXCEEDED"].includes(err?.code)
+      ) {
         setFieldErrors((prev) => ({ ...prev, otp: err.message }));
-      } else if (err?.code === "USER_001") {
+      } else if (err?.code === "USER_NOT_FOUND") {
         setFieldErrors((prev) => ({ ...prev, email: err.message }));
       }
     }
@@ -133,10 +139,6 @@ export function ForgotPasswordForm() {
   if (step === "request") {
     return (
       <form onSubmit={handleRequestSubmit} className="space-y-4" noValidate>
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-          {t("auth.forgotPassword.subtitle")}
-        </p>
-
         <Input
           label={t("auth.forgotPassword.emailLabel")}
           name="email"
@@ -196,37 +198,72 @@ export function ForgotPasswordForm() {
         label={t("auth.resetPassword.otpLabel")}
         name="otp"
         type="text"
+        inputMode="numeric"
         maxLength={6}
         placeholder="123456"
         value={formData.otp}
         onChange={handleChange}
         error={fieldErrors.otp}
         leftIcon={<KeyRound className="w-4 h-4" />}
+        className="tracking-widest font-mono"
         required
       />
 
-      <PasswordInput
-        label={t("auth.resetPassword.newPasswordLabel")}
-        name="newPassword"
-        placeholder="••••••••"
-        autoComplete="new-password"
-        value={formData.newPassword}
-        onChange={handleChange}
-        error={fieldErrors.newPassword}
-        leftIcon={<Lock className="w-4 h-4" />}
-        required
-      />
+      <div className="space-y-3">
+        <PasswordInput
+          label={t("auth.resetPassword.newPasswordLabel")}
+          name="newPassword"
+          placeholder="••••••••"
+          autoComplete="new-password"
+          value={formData.newPassword}
+          onChange={handleChange}
+          error={fieldErrors.newPassword}
+          leftIcon={<Lock className="w-4 h-4" />}
+          required
+        />
 
-      <PasswordInput
-        label={t("auth.resetPassword.confirmPasswordLabel")}
-        name="confirmPassword"
-        placeholder="••••••••"
-        autoComplete="new-password"
-        value={formData.confirmPassword}
-        onChange={handleChange}
-        error={fieldErrors.confirmPassword}
-        required
-      />
+        <PasswordInput
+          label={t("auth.resetPassword.confirmPasswordLabel")}
+          name="confirmPassword"
+          placeholder="••••••••"
+          autoComplete="new-password"
+          value={formData.confirmPassword}
+          onChange={handleChange}
+          error={fieldErrors.confirmPassword}
+          leftIcon={<Lock className="w-4 h-4" />}
+          required
+        />
+      </div>
+
+      <div
+        role="note"
+        className="space-y-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-muted)]"
+      >
+        <div className="flex items-start gap-2">
+          <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--text-secondary)]" aria-hidden="true" />
+          <span>{t("auth.resetPassword.e2eeNotice")}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowRecoveryCode((prev) => !prev)}
+          className="font-medium text-[var(--brand-primary)] hover:underline"
+        >
+          {showRecoveryCode
+            ? t("auth.resetPassword.hideRecoveryCode")
+            : t("auth.resetPassword.haveRecoveryCode")}
+        </button>
+        {showRecoveryCode && (
+          <Input
+            label={t("auth.resetPassword.recoveryCodeLabel")}
+            name="recoveryCode"
+            type="text"
+            placeholder="SAMVOX-XXXX-XXXX-XXXX-XXXX"
+            value={recoveryCode}
+            onChange={(e) => setRecoveryCode(e.target.value)}
+            leftIcon={<KeyRound className="w-4 h-4" />}
+          />
+        )}
+      </div>
 
       <Button
         type="submit"
@@ -239,7 +276,7 @@ export function ForgotPasswordForm() {
           !formData.newPassword ||
           !formData.confirmPassword
         }
-        className="w-full mt-2"
+        className="w-full mt-2 disabled:cursor-not-allowed"
       >
         {t("auth.resetPassword.submit")}
       </Button>

@@ -10,9 +10,11 @@ import { EditProfileForm } from "@/features/profile/components/EditProfileForm";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { Skeleton } from "@/components/common/Skeleton";
 import { ErrorState } from "@/components/common/ErrorState";
+import usePageMeta from "@/hooks/usePageMeta";
 
 function ProfilePage() {
   const { t } = useTranslation();
+  usePageMeta({ title: "Profile" });
   const {
     profile,
     isLoading,

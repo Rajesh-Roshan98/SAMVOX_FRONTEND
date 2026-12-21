@@ -149,6 +149,38 @@ export const userApi = {
     if (!userId) throw new Error("User ID is required.");
     return apiClient.post(API_ENDPOINTS.USERS.REPORT(userId), { reason, details });
   },
+
+  /**
+   * Publish authenticated user's ECDH P-256 SPKI public key (E2EE Phase 1).
+   * @param {{ publicKey: string, keyVersion?: number }} payload
+   */
+  async publishPublicKey({ publicKey, keyVersion = 1 }) {
+    return apiClient.put("/users/me/keys", { publicKey, keyVersion });
+  },
+
+  /**
+   * Fetch another user's public key for ECDH shared-secret derivation (E2EE Phase 1).
+   * @param {string} userId
+   */
+  async getPublicKey(userId) {
+    if (!userId) throw new Error("User ID is required.");
+    return apiClient.get(`/users/${userId}/public-key`);
+  },
+
+  /**
+   * Save passphrase-encrypted private key backup blob (E2EE Phase 1/3).
+   * @param {{ salt: string, iv: string, ciphertext: string, version?: number }} payload
+   */
+  async saveKeyBackup(payload) {
+    return apiClient.put("/users/me/key-backup", payload);
+  },
+
+  /**
+   * Fetch authenticated user's encrypted private key backup blob (E2EE Phase 1/3).
+   */
+  async getKeyBackup() {
+    return apiClient.get("/users/me/key-backup");
+  },
 };
 
 export default userApi;

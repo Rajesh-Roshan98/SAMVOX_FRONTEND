@@ -8,6 +8,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { authStore } from "@/features/auth/store/authStore";
 import { chatStore } from "@/features/chat/store/chatStore";
 import { deviceStorage } from "@/services/storage/deviceStorage";
+import { clearCsrfToken } from "@/services/api/apiClient";
+import { socketClient } from "@/services/socket/socketClient";
 import { toast } from "sonner";
 import i18n from "@/i18n";
 import { logger } from "@/utils/logger";
@@ -252,13 +254,17 @@ export function registerSocketHandlers(socket, queryClient) {
 
     if (isTargetedToThisDevice) {
       logger.warn("SocketHandlers", "Remote session eviction order received.");
-      toast.error("Session Revoked", {
-        description: "Your session was terminated remotely from another device.",
+      toast.error(i18n.t("socket.sessionRevokedTitle"), {
+        description: i18n.t("socket.sessionRevokedDesc"),
       });
 
       // Tear down local state immediately
+      socketClient.disconnectSocket();
+      clearCsrfToken();
       authStore.getState().logout();
+      chatStore.getState().resetChatState?.();
       queryClient.clear();
+      if (typeof sessionStorage !== "undefined") sessionStorage.clear();
       window.location.assign("/login");
     } else {
       // Invalidate active session management list for the current user
@@ -277,9 +283,9 @@ export function registerSocketHandlers(socket, queryClient) {
   // ========================================================
   // 4. RATE LIMITING & SECURITY FEEDBACK
   // ========================================================
-  socket.on(SOCKET_EVENTS.SOCKET_RATE_LIMITED, (payload) => {
+  socket.on(SOCKET_EVENTS.SOCKET_RATE_LIMITED, () => {
     toast.warning(i18n.t("socket.rateLimitTitle"), {
-      description: payload?.message || i18n.t("socket.rateLimitDesc"),
+      description: i18n.t("socket.rateLimitDesc"),
     });
   });
 
@@ -358,7 +364,33 @@ export function registerSocketHandlers(socket, queryClient) {
         : { unreadCount: next };
     });
 
-    if (notification.title) {
+    const ALLOWED_TOAST_NOTIFICATION_TYPES = new Set([
+      "message",
+      "new_message",
+      "mention",
+      "user_mentioned",
+      "reply",
+      "message_reply",
+      "chat_created",
+      "group_invite",
+      "group_join_request",
+      "group_join_approved",
+      "group_request_approved",
+      "group_request_rejected",
+      "added_to_group",
+      "removed_from_group",
+      "group_role_updated",
+      "group_ownership_transferred",
+      "security_alert",
+      "new_device_login",
+    ]);
+    const notifType = (notification.type || "").toString().toLowerCase();
+    const notifCategory = (notification.category || "").toString().toLowerCase();
+    const isAllowedToast =
+      ALLOWED_TOAST_NOTIFICATION_TYPES.has(notifType) ||
+      ALLOWED_TOAST_NOTIFICATION_TYPES.has(notifCategory);
+
+    if (notification.title && isAllowedToast) {
       toast.info(notification.title, {
         description: notification.body || undefined,
       });

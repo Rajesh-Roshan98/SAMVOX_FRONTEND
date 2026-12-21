@@ -1,14 +1,19 @@
+import { useTranslation } from "react-i18next";
 import { VerifyEmailForm } from "@/features/auth/components/VerifyEmailForm";
+import usePageMeta from "@/hooks/usePageMeta";
 
 export function VerifyEmailPage() {
+  const { t } = useTranslation();
+  usePageMeta({ title: "Verify Email" });
+
   return (
     <div className="space-y-5">
       <div className="space-y-1 text-center">
-        <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-          Verify your email
-        </h2>
-        <p className="text-xs text-[var(--text-muted)]">
-          Enter the 6-digit verification code sent to your inbox to activate your SAMVOX account.
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          {t("auth.verifyEmail.title")}
+        </h1>
+        <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          {t("auth.verifyEmail.pageSubtitle")}
         </p>
       </div>
 

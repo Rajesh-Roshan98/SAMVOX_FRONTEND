@@ -1,81 +1,91 @@
-import { useState, useRef, useEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { Smile } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { useTheme } from "@/hooks/useTheme";
+import { Spinner } from "./Spinner";
+import { cn } from "@/utils/cn";
 
-const FREQUENT_EMOJIS = [
-  "👍", "❤️", "😂", "🔥", "🎉", "👏", "😮", "😢", "🙏", "🚀",
-  "💯", "✅", "✨", "🤔", "👀", "🙌", "😊", "🥳", "🤝", "💪"
-];
+const LazyEmojiPicker = lazy(() => import("emoji-picker-react"));
 
 /**
+ * Controlled OS-native Unicode Emoji Picker popover.
+ * Lazy-loads `emoji-picker-react` on demand, syncs with SAMVOX light/dark theme tokens,
+ * and dismisses on Escape or click outside. Strictly Unicode emojis (no GIFs/stickers).
+ *
  * @param {Object} props
  * @param {(emoji: string) => void} props.onSelect
+ * @param {() => void} [props.onClose]
+ * @param {'left' | 'right'} [props.align='left']
  * @param {string} [props.className='']
- * @param {string} [props.buttonClassName='']
+ * @param {number} [props.width=320]
+ * @param {number} [props.height=360]
  */
 export function EmojiPicker({
   onSelect,
-  align = "right",
+  onClose,
+  align = "left",
   className = "",
-  buttonClassName = "",
+  width = 320,
+  height = 360,
 }) {
-  const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
+  const { resolvedTheme } = useTheme();
   const containerRef = useRef(null);
 
   useEffect(() => {
-    function handleClickOutside(event) {
+    const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setIsOpen(false);
+        onClose?.();
       }
-    }
+    };
 
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [onClose]);
 
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`}>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={t("chat.input.insertEmoji")}
-        className={`rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-primary)] ${buttonClassName}`}
-      >
-        <Smile className="h-5 w-5" />
-      </button>
-
-      {isOpen && (
-        <div
-          className={`absolute bottom-full mb-2 z-50 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 shadow-xl ${
-            align === "left" ? "left-0" : "right-0"
-          }`}
-        >
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Quick Reactions
-          </div>
-          <div className="grid grid-cols-5 gap-1.5">
-            {FREQUENT_EMOJIS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => {
-                  onSelect(emoji);
-                  setIsOpen(false);
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-lg hover:bg-[var(--bg-surface-elevated)] transition-colors"
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div
+      ref={containerRef}
+      className={cn(
+        "samvox-emoji-picker relative z-50 overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl w-[min(320px,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] animate-samvox-modal-in",
+        align === "right" ? "origin-bottom-right" : "origin-bottom-left",
+        className
       )}
+    >
+      <Suspense
+        fallback={
+          <div
+            style={{ width: Math.min(width, 320), height }}
+            className="flex items-center justify-center bg-[var(--bg-surface)]"
+          >
+            <Spinner size="md" />
+          </div>
+        }
+      >
+        <LazyEmojiPicker
+          theme={resolvedTheme === "dark" ? "dark" : "light"}
+          emojiStyle="native"
+          lazyLoadEmojis={true}
+          searchDisabled={false}
+          skinTonesDisabled={true}
+          previewConfig={{ showPreview: false }}
+          width={width}
+          height={height}
+          onEmojiClick={(emojiData) => {
+            if (emojiData?.emoji) {
+              onSelect?.(emojiData.emoji);
+            }
+          }}
+        />
+      </Suspense>
     </div>
   );
 }

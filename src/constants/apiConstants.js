@@ -41,8 +41,14 @@ const API_TIMEOUTS = Object.freeze({
 });
 
 const API_ENDPOINTS = Object.freeze({
-  // System Bootstrap & Config
+  // System Bootstrap & Health
   CONFIG: "/config/client",
+  HEALTH: "/health",
+
+  // Public Contact Us
+  CONTACT: {
+    SUBMIT: "/contacts",
+  },
 
   // Security & CSRF
   CSRF: {

@@ -4,7 +4,7 @@ import MobileNavbar from "@/components/navbar/MobileNavbar";
 
 /**
  * ChatLayout
- * Authenticated application shell providing top workspace navigation,
+ * Authenticated application shell providing top chat navigation,
  * mobile bottom navigation on the chat list, and dynamic viewport height.
  */
 export function ChatLayout() {
@@ -12,10 +12,10 @@ export function ChatLayout() {
 
   return (
     <div className="h-dvh flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] overflow-hidden">
-      {/* Universal Workspace Navigation */}
+      {/* Universal App Navigation */}
       <Navbar />
 
-      {/* Workspace Timeline Outlet */}
+      {/* Chat View Outlet */}
       <main className={`flex-1 overflow-hidden ${!chatId ? "pb-14 sm:pb-0" : ""}`}>
         <Outlet />
       </main>

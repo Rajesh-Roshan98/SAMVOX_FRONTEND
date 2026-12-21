@@ -34,7 +34,6 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
     password: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
-  const [formError, setFormError] = useState("");
   const [twoFactorChallenge, setTwoFactorChallenge] = useState(initialTwoFactorChallenge);
   const [twoFactorOtp, setTwoFactorOtp] = useState("");
 
@@ -53,7 +52,6 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (formError) setFormError("");
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: "" }));
     }
@@ -75,7 +73,6 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormError("");
     if (!validate()) return;
 
     try {
@@ -89,11 +86,8 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
     } catch (err) {
       if (err?.code === "EMAIL_NOT_VERIFIED") {
         handleGoToVerifyEmail();
-      } else if (err?.code === "INVALID_CREDENTIALS" || err?.code === "ACCOUNT_LOCKED") {
-        setFieldErrors({ identifier: err.message });
-      } else {
-        setFormError(err?.message || t("auth.login.genericError", "Unable to sign in. Please try again."));
       }
+      // Error toast is handled by useAuth login mutation onError
     }
   };
 
@@ -162,15 +156,6 @@ export function LoginForm({ initialTwoFactorChallenge = null }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {formError && (
-        <div
-          role="alert"
-          className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-500 font-medium"
-        >
-          {formError}
-        </div>
-      )}
-
       <Input
         label={t("auth.login.identifierLabel")}
         name="identifier"

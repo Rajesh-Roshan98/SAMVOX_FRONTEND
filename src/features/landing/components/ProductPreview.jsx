@@ -6,7 +6,7 @@ const VOICE_BAR_HEIGHTS = [10, 18, 12, 24, 16, 26, 14, 22, 18, 12, 20, 14];
 
 /**
  * ProductPreview
- * Illustrative workspace mockup demonstrating the SAMVOX messaging interface with subtle CSS audio motion.
+ * Illustrative chat mockup demonstrating the SAMVOX messaging interface with subtle CSS audio motion.
  */
 function ProductPreview() {
   const { t } = useTranslation();
@@ -38,7 +38,7 @@ function ProductPreview() {
         </span>
       </div>
 
-      {/* Workspace Grid */}
+      {/* Chat Preview Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 min-h-[400px]">
         {/* Left: Conversation Sidebar */}
         <div className="hidden md:flex md:col-span-4 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/40 p-3 space-y-2">

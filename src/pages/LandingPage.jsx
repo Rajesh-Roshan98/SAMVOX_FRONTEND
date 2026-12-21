@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowDown, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import usePageMeta from "@/hooks/usePageMeta";
 import { ROUTES } from "@/constants/routes";
 
@@ -19,7 +19,7 @@ function LandingPage() {
   const { t } = useTranslation();
 
   usePageMeta({
-    title: "SAMVOX — Where Conversations Connect",
+    title: t("landing.metaTitle"),
     description: t("landing.heroSubtitle"),
     path: ROUTES.LANDING,
   });
@@ -43,16 +43,6 @@ function LandingPage() {
             <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl mx-auto lg:mx-0">
               {t("landing.heroSubtitle")}
             </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
-              <a
-                href="#capabilities"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:bg-[var(--brand-primary-hover)] hover:-translate-y-0.5 transition-all duration-200 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-              >
-                <span>{t("landing.nav.features")}</span>
-                <ArrowDown className="w-4 h-4" aria-hidden="true" />
-              </a>
-            </div>
           </Reveal>
 
           {/* Right: Illustrated Hero Showcase with Ambient Motion */}
